@@ -55,6 +55,11 @@ summary {
   margin: auto;
   padding: var(--af-space-48) 4vw var(--af-space-80);
 }
+.project-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--af-space-12);
+}
 .project-intro {
   margin-bottom: var(--af-space-32);
 }

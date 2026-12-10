@@ -12,7 +12,7 @@ type AssetPickerOptions = {
 /** Shared content for a standalone picker and the catalog's Materials tab. */
 export function mountAssetPicker(
   host: HTMLElement,
-  apply: (src: string) => void,
+  apply: (src: string, description?: string) => void,
   options: AssetPickerOptions = {},
 ) {
   const body = el('div', 'asset-picker'),
@@ -72,7 +72,7 @@ export function mountAssetPicker(
   const confirm = button(
     options.confirmLabel ?? 'Выбрать материал',
     () => {
-      if (selected) pick(selected.src);
+      if (selected) pick(selected.src, selected.name);
     },
     'af-btn',
   );
@@ -86,7 +86,7 @@ export function mountAssetPicker(
   selectionBar.append(selectionPreview, selection, confirm);
   const choose = (item: Item) => {
     if (!options.confirmLabel) {
-      pick(item.src);
+      pick(item.src, item.name);
       return;
     }
     selected = item;
@@ -100,10 +100,10 @@ export function mountAssetPicker(
       card.closest('.asset-item')!.classList.toggle('is-selected', active);
     }
   };
-  const pick = (src: string) => {
+  const pick = (src: string, description?: string) => {
     if (closed || options.signal?.aborted) return;
     try {
-      apply(src);
+      apply(src, description);
     } catch (e) {
       error.textContent = (e as Error).message;
     }
@@ -232,7 +232,7 @@ export function mountAssetPicker(
           filter.value = 'local';
           filter.dispatchEvent(new Event('change', { bubbles: true }));
           choose(item);
-        } else pick(src);
+        } else pick(src, file.name);
       } catch (e) {
         error.textContent = (e as Error).message;
       } finally {

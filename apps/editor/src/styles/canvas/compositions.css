@@ -26,6 +26,17 @@
 .editor-canvas .af-flow .af-widget__content {
   overflow: visible;
 }
+.editor-canvas .af-flow .af-widget--image > .af-widget__content {
+  overflow: hidden;
+  min-height: 0;
+  flex: 1;
+}
+.editor-canvas .af-flow .af-widget--image .af-image {
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  height: 100%;
+}
 .editor-canvas .af-flow > .af-panel {
   grid-auto-rows: minmax(24px, auto) !important;
 }

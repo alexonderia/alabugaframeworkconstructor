@@ -210,7 +210,10 @@ html[data-block-cursor] * {
   grid-column: var(--constructor-widget-column) !important;
   grid-row: var(--constructor-widget-row) !important;
   width: auto;
-  height: auto !important;
+  height: calc(
+    var(--af-widget-rows) * (var(--af-row-height) + var(--af-panel-gap)) - var(--af-panel-gap)
+  ) !important;
+  align-self: start;
 }
 #canvas .af-layout-grid.af-slide > .af-panel {
   position: absolute;

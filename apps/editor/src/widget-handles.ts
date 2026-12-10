@@ -241,21 +241,17 @@ export function bindWidgetHandle(
       const editing = target.closest<HTMLElement>('[contenteditable]');
       if (options.surface) {
         const box = boxNow();
-        if (!box.classList.contains('is-selected')) {
-          if (target.closest('button,input,select,textarea')) return;
-          event.preventDefault();
-          if (!options.flush()) return;
-          options.select(id, index);
-          box.focus({ preventScroll: true });
-          lastTextClick = editing ? { field: editing, time: performance.now() } : undefined;
-          return;
-        }
         if (
           target.closest('.widget-handle,button,input,select,textarea') ||
           (editing && box.dataset.textEditing === 'true')
         )
           return;
-        if (locked()) return;
+        if (!box.classList.contains('is-selected')) lastTextClick = undefined;
+        if (locked()) {
+          if (!options.flush()) return;
+          options.select(id, index);
+          return;
+        }
         if (
           editing &&
           lastTextClick?.field === editing &&
@@ -357,6 +353,8 @@ export function bindWidgetHandle(
       const properties = [
         'grid-column',
         'grid-row',
+        '--constructor-widget-column',
+        '--constructor-widget-row',
         '--af-precise-x',
         '--af-precise-y',
         '--af-precise-width',
@@ -473,6 +471,43 @@ export function bindWidgetHandle(
             moved = resizing
               ? JSON.stringify(size) !== JSON.stringify(initialSize)
               : targetOrder !== initialOrder;
+            return;
+          }
+          if (resizing && g.frame && snap.mode === 'strict' && !initial.free) {
+            const gridDeltaX = Math.round(dx / scale / stepX / snap.x) * snap.x;
+            const gridDeltaY = Math.round(dy / scale / stepY / snap.y) * snap.y;
+            const resized = resizePosition(
+              initial,
+              current().type,
+              g,
+              direction,
+              gridDeltaX,
+              gridDeltaY,
+            );
+            moved = JSON.stringify(resized) !== JSON.stringify(initial);
+            const independentImage =
+              moved &&
+              doc.kind === 'page' &&
+              current().type === 'image' &&
+              !!box.closest('.af-flow');
+            position = independentImage ? { ...resized, free: true } : resized;
+            if (independentImage) {
+              box.setAttribute('data-free-position', '');
+              for (const [key, value] of Object.entries({
+                x: position.col - 1,
+                y: position.row - 1,
+                width: position.width,
+                height: position.height,
+              }))
+                box.style.setProperty('--af-precise-' + key, String(value));
+              return;
+            }
+            const column = `${position.col} / span ${position.width}`;
+            const row = `${position.row} / span ${position.height}`;
+            box.style.gridColumn = column;
+            box.style.gridRow = row;
+            box.style.setProperty('--constructor-widget-column', column);
+            box.style.setProperty('--constructor-widget-row', row);
             return;
           }
           const result = manipulateRect(

@@ -32,10 +32,6 @@
 .asset-picker > :is([role='status'], [role='alert']):empty {
   display: none;
 }
-.asset-item.is-selected {
-  border-radius: var(--af-radius-8);
-  box-shadow: 0 0 0 2px var(--af-border-focus);
-}
 .asset-picker-confirm {
   position: sticky;
   bottom: 0;

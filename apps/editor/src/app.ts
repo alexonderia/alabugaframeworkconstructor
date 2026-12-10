@@ -577,8 +577,9 @@ async function gallery(trash = false) {
 }
 
 async function view(id: string, fromEditor: boolean) {
-  const p = await storage.getProject(id),
-    doc = await storage.hydrate(p.document),
+  const p = await storage.getProject(id);
+  if (p.deletedAt) throw new Error('Проект в корзине. Восстановите его перед просмотром.');
+  const doc = await storage.hydrate(p.document),
     savedView = readViewState(id),
     state = {
       section: fromEditor ? (savedView?.section ?? 0) : 0,
@@ -615,8 +616,20 @@ async function view(id: string, fromEditor: boolean) {
     slide: state.section,
   });
   let stopped = false;
+  const lifetime = new AbortController();
+  storage.subscribeProjectChanges((change) => {
+    if (change.id !== id || !change.deleted || stopped) return;
+    stopped = true;
+    lifetime.abort();
+    surface.destroy();
+    host.remove();
+    bar.remove();
+    status.textContent = 'Проект в корзине. Восстановите его перед просмотром.';
+    main.append(status);
+  }, lifetime.signal);
   dispose = () => {
     stopped = true;
+    lifetime.abort();
     surface.destroy();
   };
   if (doc.kind === 'presentation')
@@ -662,20 +675,6 @@ async function view(id: string, fromEditor: boolean) {
         });
         if (stopped) return;
         status.remove();
-        if (doc.kind === 'page' && fromEditor && state.section > 0) {
-          const section = surface.root?.querySelector<HTMLElement>(
-            '[data-section-id="' +
-              doc.pages[Math.min(state.section, doc.pages.length - 1)].id +
-              '"]',
-          );
-          if (section)
-            window.scrollTo(
-              0,
-              window.scrollY +
-                surface.frame.getBoundingClientRect().top +
-                section.getBoundingClientRect().top,
-            );
-        }
       }
     })
     .catch((e) => {
@@ -720,10 +719,14 @@ async function show(path: string, previousRoute = '') {
       await view(id, previousRoute === '/edit/' + id);
     } else await gallery(path === '/trash');
   } catch (e) {
-    const main = shell('Не удалось открыть проекты', errorText(e));
-    main.append(
+    const main = shell('Не удалось открыть проекты', errorText(e)),
+      actions = el('div', 'project-error-actions');
+    actions.append(
       button('Повторить', protect(refresh), 'af-btn'),
       button('В проекты', () => go('/projects'), 'af-btn af-btn--secondary'),
+    );
+    main.append(
+      actions,
     );
   }
 }

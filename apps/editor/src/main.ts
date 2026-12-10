@@ -388,7 +388,20 @@ export async function mountEditor(
       const d = session.document,
         copy = structuredClone(d.pages[index].widgets.find((w) => w.id === id)!);
       copy.id = uid();
-      copy.position = findSpace(d, index, copy.position.width, copy.position.height);
+      const position = copy.position;
+      copy.position = findSpace(
+        d,
+        index,
+        Math.min(d.pages[index].grid.columns, Math.ceil(position.width)),
+        Math.ceil(position.height),
+      );
+      if (position.free)
+        copy.position = {
+          ...copy.position,
+          width: position.width,
+          height: position.height,
+          free: true,
+        };
       selected = copy.id;
       pageIndex = index;
       commit((doc) => doc.pages[index].widgets.push(copy), 'Блок скопирован.');

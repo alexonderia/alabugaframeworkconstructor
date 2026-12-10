@@ -1,4 +1,15 @@
 /* Framework applies widget alignment as inline text-align. Navigation uses flex. */
+.af-widget--text[style*='text-align: center'] .af-prose > p {
+  margin-inline: auto;
+}
+.af-widget--text[style*='text-align: right'] .af-prose > p {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+.af-widget--text[style*='text-align: left'] .af-prose > p {
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}
 .af-layout-grid.af-composition > .af-panel {
   max-width: none;
 }

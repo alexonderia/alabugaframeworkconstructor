@@ -73,7 +73,7 @@ export async function hydrate(document: AFDocument) {
     if (!src.startsWith('asset:')) return src;
     const asset = assets.get(src.slice(6));
     if (!asset) throw new Error('Не найден материал ' + src);
-    return asset.data;
+    return embedLocalImage(asset.data);
   });
   return doc;
 }

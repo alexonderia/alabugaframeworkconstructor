@@ -89,10 +89,14 @@ export function editorCatalog(
     description.textContent = message;
     actions.error(message);
   };
-  function addWidget(type: Widget['type'], src?: string) {
+  function addWidget(type: Widget['type'], src?: string, description?: string) {
     try {
       const widget = createWidget(type, actions.document(), widgetIndex);
-      if (widget.type === 'image' && src) widget.src = src;
+      if (widget.type === 'image' && src) {
+        widget.src = src;
+        widget.fit = 'contain';
+        if (description) widget.alt = description;
+      }
       if (!actions.change((doc) => doc.pages[widgetIndex].widgets.push(widget), 'Блок добавлен.'))
         return false;
       if (dialog.open) dialog.close();
@@ -203,8 +207,8 @@ export function editorCatalog(
       get('catalog-empty').hidden = true;
       materialsPicker ??= mountAssetPicker(
         get('catalog-materials-pane'),
-        (src) => {
-          if (signal.aborted || !addWidget('image', src))
+        (src, description) => {
+          if (signal.aborted || !addWidget('image', src, description))
             throw new Error('Не удалось добавить изображение в текущий раздел.');
         },
         { signal, initialCategory: '', confirmLabel: 'Добавить изображение' },
@@ -263,6 +267,8 @@ export function editorCatalog(
         ).find((node) => visible(node))
       );
     });
+    dialog.scrollTop = 0;
+    dialog.querySelector('.library-dialog-body')!.scrollTop = 0;
     void loadSaved();
   };
   async function loadSaved() {
