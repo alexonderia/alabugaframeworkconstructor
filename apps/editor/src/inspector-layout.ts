@@ -21,7 +21,8 @@ export function inspectorLayout(drawer: HTMLElement, signal: AbortSignal) {
   window.addEventListener('scroll', schedule, { capture: true, passive: true, signal });
   const observer = new MutationObserver(() => {
     for (const node of drawer.querySelectorAll('.af-btn--sm,.af-input--sm,.af-select--sm'))
-      node.classList.remove('af-btn--sm', 'af-input--sm', 'af-select--sm');
+      if (!node.matches('.settings-input-reset'))
+        node.classList.remove('af-btn--sm', 'af-input--sm', 'af-select--sm');
     schedule();
   });
   observer.observe(drawer, {

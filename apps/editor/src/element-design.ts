@@ -10,7 +10,7 @@ export function elementDesign(
   refresh: () => void,
 ) {
   const group = el('fieldset', 'block-editor');
-  group.append(el('legend', '', 'Фирменное оформление элемента'));
+  group.append(el('legend', '', 'Оформление блока'));
   host.append(group);
   const select = (
     label: string,
@@ -23,6 +23,34 @@ export function elementDesign(
       w.style = { ...w.style, locked: true };
       changed();
     });
+  selectField(
+    group,
+    'Пресет оформления',
+    w.surface === 'card'
+      ? 'card'
+      : w.style?.color === 'blue'
+        ? 'accent'
+        : w.style?.color === 'muted'
+          ? 'muted'
+          : w.surface === 'plain'
+            ? 'plain'
+            : 'theme',
+    {
+      theme: 'По теме секции',
+      plain: 'Без рамки',
+      accent: 'Акцент',
+      muted: 'Второстепенное',
+      card: 'Карточка',
+    },
+    (value) => {
+      w.surface = value === 'card' ? 'card' : value === 'plain' ? 'plain' : undefined;
+      w.style = {
+        ...w.style,
+        color: value === 'accent' ? 'blue' : value === 'muted' ? 'muted' : 'inherit',
+      };
+      refresh();
+    },
+  );
   if (doc.kind === 'presentation') {
     const roles: Record<keyof SlideTypography, [string, number[]]> = {
       heading: ['Размер заголовка', [64, 80, 96, 112]],
@@ -57,7 +85,7 @@ export function elementDesign(
         },
       );
     }
-  } else
+  } else if (w.type !== 'text')
     select(
       'Масштаб текста',
       w.style?.size ?? '',
@@ -66,20 +94,21 @@ export function elementDesign(
         w.style = { ...w.style, size: v ? (v as 'compact' | 'normal' | 'large') : undefined };
       },
     );
-  select(
-    'Цвет текста',
-    w.style?.color ?? 'inherit',
-    {
-      inherit: 'Из темы',
-      ink: 'Тёмно-синий',
-      blue: 'Фирменный синий',
-      white: 'Белый',
-      muted: 'Второстепенный',
-    },
-    (v) => {
-      w.style = { ...w.style, color: v as NonNullable<Widget['style']>['color'] };
-    },
-  );
+  if (doc.kind !== 'page' || w.type !== 'text')
+    select(
+      'Цвет текста',
+      w.style?.color ?? 'inherit',
+      {
+        inherit: 'Из темы',
+        ink: 'Тёмно-синий',
+        blue: 'Фирменный синий',
+        white: 'Белый',
+        muted: 'Второстепенный',
+      },
+      (v) => {
+        w.style = { ...w.style, color: v as NonNullable<Widget['style']>['color'] };
+      },
+    );
   select(
     'Внутренние отступы',
     w.style?.padding ?? '',
@@ -98,13 +127,17 @@ export function elementDesign(
     },
   );
   group.append(
-    el('p', 'af-help', 'Ручное оформление закреплено: автоподбор сохранит выбранные параметры.'),
+    el(
+      'p',
+      'af-help',
+      'Параметры «Из темы» следуют секции. Ручные значения действуют только для этого блока.',
+    ),
     button(
-      'Вернуть оформление композиции',
+      'Вернуть оформление по теме секции',
       () => {
         delete w.style;
-        if (doc.kind === 'presentation') w.typography = { ...slideTypeDefaults };
-        else delete w.typography;
+        delete w.typography;
+        if (w.type === 'text') delete w.textStyle;
         delete w.align;
         delete w.surface;
         refresh();

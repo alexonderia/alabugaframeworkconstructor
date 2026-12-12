@@ -9,6 +9,7 @@ import { fitSlide as fit, type FitSlideOptions } from '@alabuga/framework/slide-
 import { validateDocument } from '@alabuga/framework/schema';
 import { documentContent } from './document-content';
 import { frameworkDocument, type EditorDocument } from './template-metadata';
+import { sectionThemeCSS } from './section-theme';
 export type { DocumentController, AFDocument };
 export const frameworkDom = Object.freeze({
   panel: '.af-panel',
@@ -44,25 +45,46 @@ function readDocument(input: unknown) {
       : input;
   const result = validateDocument(source);
   if (!result.success) throw new Error(result.issues.map((issue) => issue.message).join('; '));
-  return result.data;
+  return {
+    ...result.data,
+    ...((input as EditorDocument)?.templateInfo
+      ? { templateInfo: (input as EditorDocument).templateInfo }
+      : {}),
+  };
 }
+let themeHost = 0;
 export const renderDocument: typeof render = (container, input, options = {}) => {
+  const themeId = 'theme-' + ++themeHost;
+  container.setAttribute('data-section-theme-host', themeId);
   let document = readDocument(input);
   const controller = render(container, documentContent(document), {
     assetsBaseUrl: assetsBaseUrl(),
     ...options,
   });
+  const applyTheme = () => {
+    container.querySelector('[data-section-theme]')?.remove();
+    const css = sectionThemeCSS(document, `[data-section-theme-host="${themeId}"]`);
+    if (css) {
+      const style = container.ownerDocument.createElement('style');
+      style.dataset.sectionTheme = '';
+      style.textContent = css;
+      container.append(style);
+    }
+  };
+  applyTheme();
   return {
     ...controller,
     update(input) {
       const next = readDocument(input);
       controller.update(documentContent(next));
       document = next;
+      applyTheme();
     },
     synchronize(input) {
       const next = readDocument(input);
       controller.synchronize(documentContent(next));
       document = next;
+      applyTheme();
     },
     getDocument() {
       return structuredClone(document);

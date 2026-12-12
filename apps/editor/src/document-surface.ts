@@ -2,6 +2,7 @@ import type { AFDocument, DocumentController } from '@alabuga/framework';
 import { assetsBaseUrl } from './framework-adapter';
 import { hydrate } from './storage';
 import { documentContent } from './document-content';
+import { sectionThemeCSS } from './section-theme';
 import documentAlignment from './styles/document-alignment.css?raw';
 
 let runtime: Promise<{ css: string; script: string }> | undefined;
@@ -82,6 +83,7 @@ export function documentSurface(
     const [stored, source] = await Promise.all([hydrate(input), standaloneRuntime()]);
     abort.signal.throwIfAborted();
     const data = documentContent(stored);
+    const sourceCSS = source.css + '\n' + sectionThemeCSS(stored);
     const title = document.createElement('title');
     title.textContent = input.title;
     const load = new Promise<void>((resolve, reject) => {
@@ -105,7 +107,7 @@ export function documentSurface(
       frame.addEventListener('load', done);
       abort.signal.addEventListener('abort', cancelled, { once: true });
     });
-    frame.srcdoc = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${title.outerHTML}<style>${source.css.replace(/<\/style/gi, '<\\/style')}html,body{margin:0;padding:0;background:white}main{width:100%;margin:auto}</style></head><body><main id="document"></main><script>${source.script.replace(/<\/script/gi, '<\\/script')}</script><script>window.alabugaSurface=Alabuga.renderDocument(document.getElementById('document'),${json(data)},{assetsBaseUrl:${json(assetsBaseUrl())}});document.addEventListener('click',function(e){const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href');if(href&&href.startsWith('#')){e.preventDefault();let id=href.slice(1);try{id=decodeURIComponent(id)}catch{}if(id)document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'});return}try{if(/^https?:$/.test(new URL(href,document.baseURI).protocol)){a.target='_blank';a.rel='noopener noreferrer'}}catch{}});</script></body></html>`;
+    frame.srcdoc = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${title.outerHTML}<style>${sourceCSS.replace(/<\/style/gi, '<\\/style')}html,body{margin:0;padding:0;background:white}main{width:100%;margin:auto}</style></head><body><main id="document"></main><script>${source.script.replace(/<\/script/gi, '<\\/script')}</script><script>window.alabugaSurface=Alabuga.renderDocument(document.getElementById('document'),${json(data)},{assetsBaseUrl:${json(assetsBaseUrl())}});document.addEventListener('click',function(e){const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href');if(href&&href.startsWith('#')){e.preventDefault();let id=href.slice(1);try{id=decodeURIComponent(id)}catch{}if(id)document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'});return}try{if(/^https?:$/.test(new URL(href,document.baseURI).protocol)){a.target='_blank';a.rel='noopener noreferrer'}}catch{}});</script></body></html>`;
     await load;
     abort.signal.throwIfAborted();
     root = frame.contentDocument!.getElementById('document')!;

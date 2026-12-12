@@ -974,7 +974,7 @@ export async function mountEditor(
       );
     return (
       inspector
-        .querySelector<HTMLElement>('select[aria-label="Цвет текста"]')
+        .querySelector<HTMLElement>('select[aria-label="Пресет оформления"]')
         ?.closest<HTMLElement>('.af-select-box') ?? undefined
     );
   };
@@ -1035,10 +1035,6 @@ export async function mountEditor(
             : `#properties details[data-setting="${step === 3 ? 'style' : 'content'}"]`,
         );
         if (group) group.open = true;
-        if (step === 3) {
-          const theme = group?.querySelector<HTMLDetailsElement>('[data-setting="theme-style"]');
-          if (theme) theme.open = true;
-        }
         scrollSection(index);
         const control = learningControl(step, target);
         control?.scrollIntoView({ block: 'nearest' });

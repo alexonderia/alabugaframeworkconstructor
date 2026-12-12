@@ -26,6 +26,9 @@
   margin-top: var(--af-space-8);
   color: var(--af-feedback-danger-text);
 }
+.field-error[hidden] {
+  display: none;
+}
 .save-conflict-actions {
   display: flex;
   flex-wrap: wrap;

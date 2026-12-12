@@ -2,6 +2,7 @@ import { validateDocument } from '@alabuga/framework/schema';
 import { z } from 'zod';
 import { frameworkDocument, type EditorDocument, type TemplateInfo } from './template-metadata';
 import { validatedGrid } from './document-grid';
+import { sectionStyleSchema } from './section-theme';
 
 const ref = z.strictObject({
   id: z
@@ -11,6 +12,7 @@ const ref = z.strictObject({
   version: z.number().int().positive(),
 });
 const metadataSchema = z.strictObject({
+  sectionStyles: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), sectionStyleSchema).optional(),
   document: ref.optional(),
   sections: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), ref).optional(),
   unplaced: z.array(z.unknown()).max(100).optional(),
@@ -37,6 +39,14 @@ export function checked(input: unknown): EditorDocument {
   const document = checkedFramework(frameworkDocument(source));
   const { document: origin, sections, unplaced, documentGrid, gridOverrides } = parsed.data;
   const info: TemplateInfo = {};
+  if (parsed.data.sectionStyles) {
+    const ids = new Set(
+      [...document.pages, ...((unplaced as typeof document.pages) ?? [])].map((s) => s.id),
+    );
+    info.sectionStyles = Object.fromEntries(
+      Object.entries(parsed.data.sectionStyles).filter(([id]) => ids.has(id)),
+    );
+  }
   if (origin) info.document = origin;
   if (sections) {
     const entries = document.pages.flatMap(({ id }) =>

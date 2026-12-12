@@ -2,6 +2,7 @@ import type { AFDocument } from '@alabuga/framework/schema';
 import { hydrate } from './storage';
 import { standaloneRuntime } from './document-surface';
 import { documentContent } from './document-content';
+import { sectionThemeCSS } from './section-theme';
 export function projectFilename(title: string, extension: 'html' | 'json') {
   return (
     (title
@@ -50,8 +51,9 @@ export async function exportHTML(input: AFDocument) {
     standaloneRuntime(),
     import('@alabuga/framework/export'),
   ]);
-  return renderExport(documentContent(await hydrate(input)), {
-    runtime,
+  const hydrated = await hydrate(input);
+  return renderExport(documentContent(hydrated), {
+    runtime: { ...runtime, css: runtime.css + '\n' + sectionThemeCSS(hydrated) },
     assetsBaseUrl: new URL('../assets/', location.href).href,
   });
 }

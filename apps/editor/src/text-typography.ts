@@ -1,6 +1,6 @@
 import type { Widget } from '@alabuga/framework/schema';
 import { el, button } from './ui';
-import { inputField, selectField } from './ui-fields';
+import { colorField, numberField, selectField } from './ui-fields';
 
 type TextWidget = Extract<Widget, { type: 'text' }>;
 type TextStyle = NonNullable<TextWidget['textStyle']>;
@@ -13,9 +13,26 @@ export function textTypography(
 ) {
   const group = el('fieldset', 'text-typography');
   group.append(el('legend', '', 'Типографика'));
+  group.append(
+    el(
+      'p',
+      'af-help',
+      'Пустые поля наследуют оформление секции. Заполненные поля задают ручные значения для этого блока.',
+    ),
+  );
+  if (widget.style?.size || (widget.style?.color && widget.style.color !== 'inherit'))
+    group.append(
+      el(
+        'p',
+        'af-help',
+        'Сохранён прежний масштаб или цвет блока. Изменение соответствующего поля заменит его; сброс вернёт настройки секции.',
+      ),
+    );
   host.append(group);
 
   const set = <Key extends keyof TextStyle>(key: Key, value: TextStyle[Key]) => {
+    if (key === 'size' && widget.style) delete widget.style.size;
+    if (key === 'color' && widget.style) delete widget.style.color;
     const style = { ...widget.textStyle };
     if (value === undefined) delete style[key];
     else style[key] = value;
@@ -31,17 +48,11 @@ export function textTypography(
     max: number,
     step: number,
   ) => {
-    const control = inputField(
-      row,
-      label,
-      widget.textStyle?.[key] ?? '',
-      (value) => set(key, value === '' ? undefined : Number(value)),
-      'number',
+    const cell = el('div');
+    row.append(cell);
+    numberField(cell, label, widget.textStyle?.[key], { min, max, step }, (value) =>
+      set(key, value),
     );
-    control.min = String(min);
-    control.max = String(max);
-    control.step = String(step);
-    control.placeholder = 'Авто';
   };
   selectField(
     group,
@@ -60,26 +71,11 @@ export function textTypography(
 
   const sizeAndColor = el('div', 'settings-pair');
   number(sizeAndColor, 'size', 'Размер, px', 8, 160, 1);
-  const colorField = el('div', 'typography-color');
-  const swatch = el('input', 'af-input typography-color-swatch');
-  swatch.type = 'color';
-  swatch.setAttribute('aria-label', 'Выбрать цвет текста');
-  swatch.value = widget.textStyle?.color ?? '#111827';
-  const color = inputField(colorField, 'Цвет, HEX', widget.textStyle?.color ?? '', (value) => {
-    if (/^#[0-9a-fA-F]{6}$/.test(value)) swatch.value = value;
-    if (!value) swatch.value = '#111827';
-    set('color', value || undefined);
-  });
-  color.placeholder = 'Из темы';
-  color.pattern = '#[0-9a-fA-F]{6}';
-  color.maxLength = 7;
-  color.title = 'Шестизначный HEX-цвет, например #111827';
-  swatch.addEventListener('input', () => {
-    color.value = swatch.value;
-    set('color', swatch.value);
-  });
-  colorField.append(swatch);
-  sizeAndColor.append(colorField);
+  const colorCell = el('div');
+  sizeAndColor.append(colorCell);
+  colorField(colorCell, 'Цвет, HEX', widget.textStyle?.color, '#111827', (value) =>
+    set('color', value),
+  );
   group.append(sizeAndColor);
 
   selectField(
@@ -113,9 +109,13 @@ export function textTypography(
   );
   group.append(
     button(
-      'Вернуть типографику композиции',
+      'Вернуть типографику по теме секции',
       () => {
         delete widget.textStyle;
+        if (widget.style) {
+          delete widget.style.size;
+          delete widget.style.color;
+        }
         delete widget.align;
         refresh();
       },

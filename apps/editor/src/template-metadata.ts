@@ -3,6 +3,7 @@ import type { AFDocument, Section } from '@alabuga/framework/schema';
 
 export type TemplateRef = { id: string; version: number };
 export type TemplateInfo = {
+  sectionStyles?: Record<string, import('./section-theme-schema').SectionStyle>;
   document?: TemplateRef;
   sections?: Record<string, TemplateRef>;
   unplaced?: Section[];

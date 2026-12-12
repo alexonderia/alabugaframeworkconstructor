@@ -37,6 +37,8 @@ export const documentModules = new Set([
   'apps/editor/src/section-name.ts',
   'apps/editor/src/sections.ts',
   'apps/editor/src/document-content.ts',
+  'apps/editor/src/section-theme.ts',
+  'apps/editor/src/section-theme-schema.ts',
   'apps/editor/src/document-validation.ts',
   'apps/editor/src/template-metadata.ts',
   'apps/editor/src/templates.ts',

@@ -1,4 +1,5 @@
 import { elementDesign } from './element-design';
+import { sectionThemeControls } from './section-theme-controls';
 import { textTypography } from './text-typography';
 import { layoutChooser } from './layout-chooser';
 import { sectionVariant } from './layout/placement';
@@ -79,15 +80,7 @@ export function widgetDesign(
     changed();
   };
   if (w.type === 'text' && doc.kind === 'page') textTypography(host, w, changed, refresh);
-  select(host, 'Поверхность', w.surface ?? 'card', { plain: 'Без рамки', card: 'Карточка' }, (v) =>
-    update(() => (w.surface = v as 'plain' | 'card')),
-  );
-  if (doc.kind === 'page') {
-    const { group, body } = settingsGroup('Настройки темы', 'property-group');
-    group.dataset.setting = 'theme-style';
-    elementDesign(body, w, doc, changed, refresh);
-    host.append(group);
-  } else elementDesign(host, w, doc, changed, refresh);
+  elementDesign(host, w, doc, changed, refresh);
   for (const [key, title] of [
     ['tabletOrder', 'Порядок на планшете'],
     ['mobileOrder', 'Порядок на телефоне'],
@@ -384,7 +377,7 @@ export function sectionDesign(
   }
   host.replaceChildren();
   const structure = designGroup(host, 'structure', 'Размер и расположение', opened, true),
-    style = designGroup(host, 'style', 'Внешний вид', opened, true),
+    style = designGroup(host, 'style', 'Оформление секции', opened, true),
     extras = tools.sectionExtras;
   extras.replaceChildren();
   const appearance = structuredClone(
@@ -419,6 +412,7 @@ export function sectionDesign(
       appearance.backgroundPlacement = v === 'image' ? 'full' : 'none';
     apply();
   });
+  sectionThemeControls(style, doc, index, commit);
   select(
     structure,
     'Высота секции',
@@ -944,6 +938,7 @@ function slideDesign(
       apply();
     },
   );
+  sectionThemeControls(current, doc, index, commit);
   select(
     current,
     'Декор',

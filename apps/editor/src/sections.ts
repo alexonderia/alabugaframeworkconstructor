@@ -100,6 +100,8 @@ export function placeUnplacedWidget(
 export function duplicateSection(document: AFDocument, index: number) {
   const source = document.pages[index];
   const copy = copySection(source);
+  const style = templateInfo(document)?.sectionStyles?.[source.id];
+  if (style) (editTemplateInfo(document).sectionStyles ??= {})[copy.id] = structuredClone(style);
   const origin = sectionTemplateRef(document, source.id);
   if (origin) setSectionTemplate(document, copy.id, origin);
   document.pages.splice(index + 1, 0, copy);

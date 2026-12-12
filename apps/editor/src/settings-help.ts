@@ -194,12 +194,12 @@ export function inspectorHelp(drawer: HTMLElement, signal: AbortSignal) {
     frame = 0;
     const restoreFocus = captureFocus(drawer);
     for (const label of drawer.querySelectorAll<HTMLElement>(
-      '.inspector-body label.af-field, .inspector-body label.af-check',
+      '.inspector-body .af-field, .inspector-body label.af-check',
     )) {
       if (label.dataset.explained) continue;
       const caption = label.querySelector<HTMLElement>('.af-label');
       const control = label.querySelector<HTMLInputElement>(
-        'input:not([type=hidden]),textarea,select',
+        'input:not([type=hidden]):not([type=color]),textarea,select',
       );
       if (!control) continue;
       const name =
