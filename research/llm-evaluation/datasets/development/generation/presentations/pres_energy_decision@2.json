@@ -1,0 +1,51 @@
+{
+  "id": "pres_energy_decision",
+  "version": 2,
+  "family": {
+    "id": "fam_energy_decision",
+    "version": 2
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 6,
+  "scale": "document",
+  "goal": "justify",
+  "topic": "energy_decision",
+  "audience": "Руководство производственного участка",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text",
+    "cards",
+    "metric"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 747,
+      "parts": 6,
+      "requirements": 5,
+      "facts": 15,
+      "free_choices": 3,
+      "dependencies": 2,
+      "transformations": 1,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Подготовь для руководства производственного участка презентацию из шести слайдов о предложении проверить управление освещением. Объясни проблему, показатели наблюдений, основания, предложение, ограничения и решение, которое требуется принять. Выбери порядок и формы слайдов самостоятельно.",
+  "source_refs": [
+    {
+      "id": "src_energy_decision",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_energy_decision",
+    "version": 2
+  },
+  "split": "development"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "pres_service_repeat_clean",
+  "version": 2,
+  "family": {
+    "id": "fam_service_repeat",
+    "version": 2
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 4,
+  "scale": "document",
+  "goal": "report",
+  "topic": "service_repeat",
+  "audience": "Руководители службы обслуживания",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text",
+    "metric",
+    "table"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 434,
+      "parts": 4,
+      "requirements": 4,
+      "facts": 9,
+      "free_choices": 3,
+      "dependencies": 2,
+      "transformations": 1,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Подготовь для руководителей службы обслуживания отчёт из четырёх слайдов о приёме заявок. Покажи показатели поступления, различия типов заявок, ограничение наблюдений и следующий шаг. Выдели общие тезисы, не теряя различий; порядок и форму выбери самостоятельно.",
+  "source_refs": [
+    {
+      "id": "src_service_repeat",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_service_repeat_clean",
+    "version": 2
+  },
+  "split": "development"
+}

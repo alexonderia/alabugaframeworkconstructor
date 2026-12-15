@@ -1,0 +1,51 @@
+{
+  "id": "web_workshop_compare",
+  "version": 2,
+  "family": {
+    "id": "fam_workshop_compare",
+    "version": 2
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 4,
+  "scale": "document",
+  "goal": "choose",
+  "topic": "workshop_compare",
+  "audience": "Сотрудники, выбирающие учебный модуль",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text",
+    "cards",
+    "table"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 613,
+      "parts": 4,
+      "requirements": 5,
+      "facts": 15,
+      "free_choices": 3,
+      "dependencies": 0,
+      "transformations": 1,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Создай страницу из четырёх секций для сотрудников, выбирающих один из трёх учебных модулей. Сопоставь модули по назначению, длительности, формату и подготовке. Заверши подсказкой, как сделать выбор исходя из цели. Форму представления выбери самостоятельно.",
+  "source_refs": [
+    {
+      "id": "src_workshop_compare",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_workshop_compare",
+    "version": 2
+  },
+  "split": "development"
+}

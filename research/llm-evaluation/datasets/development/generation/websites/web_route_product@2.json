@@ -1,0 +1,52 @@
+{
+  "id": "web_route_product",
+  "version": 2,
+  "family": {
+    "id": "fam_route_product",
+    "version": 2
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 5,
+  "scale": "document",
+  "goal": "showcase",
+  "topic": "route_product",
+  "audience": "Руководители учебных мастерских",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text",
+    "cards",
+    "metric",
+    "table"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 767,
+      "parts": 5,
+      "requirements": 6,
+      "facts": 16,
+      "free_choices": 3,
+      "dependencies": 3,
+      "transformations": 1,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Подготовь страницу из пяти секций для руководителей учебных мастерских о пробном сервисе «Контур». Объясни назначение, возможности, показатели участия, порядок пробного запуска и выбор между двумя режимами. Выдели ограничения и следующий шаг. Самостоятельно выбери порядок и формы представления.",
+  "source_refs": [
+    {
+      "id": "src_route_product",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_route_product",
+    "version": 2
+  },
+  "split": "development"
+}

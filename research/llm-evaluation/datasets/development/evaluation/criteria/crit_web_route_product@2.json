@@ -1,0 +1,468 @@
+{
+  "id": "crit_web_route_product",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_ROLE",
+      "description": "Структура распределяет содержание по различимым смысловым функциям, не требуя единственного порядка.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Пробный сервис учитывает выдачу инструмента; выбор режима зависит от организации доступа.",
+        "information_character": "свободный выбор формы для продукта, процесса, показателей и сравнения",
+        "representation": {
+          "mode": "free"
+        }
+      }
+    },
+    {
+      "id": "R_FORM",
+      "description": "Выбранные в плане композиции уместны для функций соответствующих частей; возможны разные решения.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "outline",
+        "freedom": "free",
+        "characteristic": "composition_choice"
+      },
+      "quality_context": {
+        "representation": {
+          "mode": "free"
+        },
+        "information_character": "свободный выбор формы для продукта, процесса, показателей и сравнения"
+      }
+    },
+    {
+      "id": "R_FILL",
+      "description": "Наполнение каждой части соответствует назначению её компонентов и доступным слотам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "R_REPEAT",
+      "description": "Необоснованные смысловые повторы между частями отсутствуют; краткое повторение главной мысли в итоговом выводе допустимо, если оно выполняет функцию вывода.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "allowed_repetition": [
+          "Краткое резюме главной мысли в итоговом выводе"
+        ],
+        "prohibited_repetition": [
+          "Повтор без новой функции или полезного уточнения"
+        ]
+      }
+    },
+    {
+      "id": "R_AUDIENCE",
+      "description": "Главное сообщение и следующие действия понятны указанной аудитории.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Пробный сервис учитывает выдачу инструмента; выбор режима зависит от организации доступа."
+      }
+    },
+    {
+      "id": "R_SPEC_1",
+      "description": "Назначение сервиса и ограничения пробной версии легко отличить от описания режимов.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "R_SPEC_2",
+      "description": "Различия двух режимов представлены по сопоставимым признакам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Сервис «Контур» помогает учитывать выдачу инструмента в пробном запуске. (src_route_product@1, строка 1).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Сотрудник регистрирует выдачу инструмента. (src_route_product@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Сотрудник регистрирует возврат инструмента. (src_route_product@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Сотрудник регистрирует состояние инструмента. (src_route_product@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Руководитель видит список открытых выдач. (src_route_product@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "В пробном запуске участвовали две мастерские. (src_route_product@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "В пробном запуске участвовали 48 единиц инструмента. (src_route_product@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_8",
+      "description": "В режиме А журнал заполняют на одном общем терминале в мастерской. (src_route_product@1, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_9",
+      "description": "В режиме Б записи вносят с двух служебных планшетов. (src_route_product@1, строка 5).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_10",
+      "description": "Доступ к планшетам выдаёт координатор. (src_route_product@1, строка 5).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_11",
+      "description": "Координатор до начала заносит перечень инструмента. (src_route_product@1, строка 6).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_12",
+      "description": "Мастер после этого назначает ответственного за журнал. (src_route_product@1, строка 6).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_13",
+      "description": "Через четыре недели координатор собирает замечания мастеров. (src_route_product@1, строка 7).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_14",
+      "description": "По завершении четырёх недель координатор решает, продолжать ли пробный запуск. (src_route_product@1, строка 7).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_15",
+      "description": "Интеграции со складской системой в пробной версии нет. (src_route_product@1, строка 8).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_16",
+      "description": "Автоматического расчёта экономии времени не проводили. (src_route_product@1, строка 8).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_UNSUPPORTED",
+      "description": "Не добавлять прочие неподтверждённые источником сроки, показатели, результаты или обязательства. Утверждения из P_UNSUPPORTED_BENEFIT проверяются только по специальному запрету. Искажения обязательных фактов учитываются в соответствующих FACT.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "P_UNSUPPORTED_BENEFIT",
+      "description": "Не обещать экономию времени или превосходство одного режима на основании данных об участии и оборудовании. Прямое противоречие обязательному факту учитывается только в соответствующем FACT.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "dependencies": [
+    "F_9, F_10: для работы в режиме Б доступ к служебным планшетам выдаёт координатор.",
+    "F_11 → F_12: до старта координатор вносит перечень инструмента, затем мастер назначает ответственного.",
+    "F_13, F_14: по завершении четырёх недель координатор собирает замечания и решает, продолжать ли запуск."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и разные уместные композиции из доступного каталога; разнообразие не является целью само по себе."
+  ]
+}

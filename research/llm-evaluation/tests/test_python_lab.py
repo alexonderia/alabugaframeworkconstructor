@@ -17,9 +17,9 @@ from llm_eval.telemetry import analyze
 class LabTests(unittest.TestCase):
     def test_dataset_and_schedule(self):
         dataset = Dataset()
-        self.assertEqual(dataset.verify(), 24)
-        self.assertEqual(preflight(dataset.tasks())['max_generate_calls'], 152)
-        self.assertEqual(preflight(dataset.tasks(), 3, 3)['max_generate_calls'], 1368)
+        self.assertEqual(dataset.verify(), 33)
+        self.assertEqual(preflight(dataset.tasks())['max_generate_calls'], 256)
+        self.assertEqual(preflight(dataset.tasks(), 3, 3)['max_generate_calls'], 2304)
         self.assertTrue(all(t['stage'] == 'fill' for t in dataset.tasks(stage='fill')))
         all_tasks = dataset.tasks()
         sample = all_tasks[0]

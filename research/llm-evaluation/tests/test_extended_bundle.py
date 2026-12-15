@@ -1,4 +1,4 @@
-"""Check real export boundary for the extended release with an offline fixture."""
+"""Check the dataset export boundary with offline fixtures."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -62,7 +62,7 @@ class TableFixture(FixtureProvider):
 
 class ExtendedBundleBoundary(unittest.TestCase):
     def test_generation_bundle_excludes_evaluation_contents_and_rubric(self):
-        dataset = Dataset(LAB / 'datasets' / 'development_extended_2026_v2')
+        dataset = Dataset(LAB / 'datasets' / 'development')
         tasks = dataset.tasks(id='pres_welcome_image_fill')
         model = model_config('fixture_model', 'fixture', 'fixture')
         host = hardware_profile('fixture_host', 'inference_host')
@@ -98,7 +98,7 @@ class ExtendedBundleBoundary(unittest.TestCase):
                 self.assertNotIn('Применение общих рубрик качества'.encode(), data, path)
 
     def test_new_task_bundle_excludes_rules_and_rubric(self):
-        dataset = Dataset(LAB / 'datasets' / 'development_extended_2026_v2')
+        dataset = Dataset(LAB / 'datasets' / 'development')
         tasks = dataset.tasks(id='web_route_product_table')
         model = model_config('fixture_model', 'fixture', 'fixture')
         host = hardware_profile('fixture_host', 'inference_host')
@@ -124,7 +124,7 @@ class ExtendedBundleBoundary(unittest.TestCase):
             bundle = Path(parent) / 'bundle'
             export_experiment(experiment, dataset, bundle, config)
             manifest = verify_bundle(bundle)['manifest']
-            self.assertTrue(any('web_route_product_table@1' in path for path in manifest['files']))
+            self.assertTrue(any(f"web_route_product_table@{tasks[0]['ref']['version']}.json" in path for path in manifest['files']))
             self.assertFalse(any('/evaluation/' in path for path in manifest['files']))
             for path in manifest['files']:
                 data = (bundle / path).read_bytes()

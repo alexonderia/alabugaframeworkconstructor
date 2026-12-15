@@ -207,7 +207,7 @@ atomic_facts = json.loads((HERE/'stage3_working'/'ATOMIC_FACTS.json').read_text(
 atomic_facts['pres_service_repeat_echo'] = atomic_facts['pres_service_repeat_clean']
 atomic_facts['web_route_product_table'] = atomic_facts['web_route_product']
 
-old_manifest=load(OLD/'release.json')
+old_manifest=load(HERE/'stage3_working'/'pilot_manifest.json')
 if OUT.exists():
     existing = load(OUT/'release.json')
     if existing.get('release_id') != 'development_extended_2026_v1':

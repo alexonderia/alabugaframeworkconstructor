@@ -1,0 +1,430 @@
+{
+  "id": "crit_web_supplier_pilot",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_ROLE",
+      "description": "Структура распределяет содержание по различимым смысловым функциям, не требуя единственного порядка.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Общий журнал проверят четыре недели; решение о продолжении примет руководитель после итогов.",
+        "information_character": "корпоративный процесс: проблема, последовательность, роли и управленческое решение",
+        "representation": {
+          "mode": "free"
+        }
+      }
+    },
+    {
+      "id": "R_FORM",
+      "description": "Выбранные в плане композиции уместны для функций соответствующих частей; возможны разные решения.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "outline",
+        "freedom": "free",
+        "characteristic": "composition_choice"
+      },
+      "quality_context": {
+        "representation": {
+          "mode": "free"
+        },
+        "information_character": "корпоративный процесс: проблема, последовательность, роли и управленческое решение"
+      }
+    },
+    {
+      "id": "R_FILL",
+      "description": "Наполнение каждой части соответствует назначению её компонентов и доступным слотам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "R_REPEAT",
+      "description": "Необоснованные смысловые повторы между частями отсутствуют; краткое повторение главной мысли в итоговом выводе допустимо, если оно выполняет функцию вывода.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "allowed_repetition": [
+          "Краткое резюме главной мысли в итоговом выводе"
+        ],
+        "prohibited_repetition": [
+          "Повтор без новой функции или полезного уточнения"
+        ]
+      }
+    },
+    {
+      "id": "R_AUDIENCE",
+      "description": "Главное сообщение и следующие действия понятны указанной аудитории.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Общий журнал проверят четыре недели; решение о продолжении примет руководитель после итогов."
+      }
+    },
+    {
+      "id": "R_SPEC_1",
+      "description": "Отдельно объяснены предлагаемое изменение процесса, роли и сохранение полномочий руководителя.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Раздельные таблицы затрудняют руководителю просмотр общего списка открытых запросов. (src_supplier_pilot@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Предлагается использовать общий журнал четыре недели. (src_supplier_pilot@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Пилот охватывает расходные материалы и запасные части. (src_supplier_pilot@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Сотрудник регистрирует поставщика. (src_supplier_pilot@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Сотрудник регистрирует категорию. (src_supplier_pilot@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "Сотрудник регистрирует дату отправки запроса. (src_supplier_pilot@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "Координатор еженедельно проверяет записи без ответа. (src_supplier_pilot@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_8",
+      "description": "Координатор передаёт записи без ответа соответствующему сотруднику. (src_supplier_pilot@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_9",
+      "description": "Сотрудник отмечает ответ в журнале. (src_supplier_pilot@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_10",
+      "description": "Решения о закупке по-прежнему принимает руководитель снабжения. (src_supplier_pilot@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_11",
+      "description": "На старте пилота заносятся только новые запросы. (src_supplier_pilot@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_12",
+      "description": "Старые таблицы сохраняются. (src_supplier_pilot@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_13",
+      "description": "В конце четвёртой недели координатор представляет руководителю число открытых записей. (src_supplier_pilot@1, строка 7).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_14",
+      "description": "В конце четвёртой недели координатор представляет руководителю замечания команды. (src_supplier_pilot@1, строка 7).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_15",
+      "description": "После просмотра итогов руководитель решает, продолжать ли пилот. (src_supplier_pilot@1, строка 8).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_16",
+      "description": "Обещания сократить сроки ответов не установлены. (src_supplier_pilot@1, строка 8).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_UNSUPPORTED",
+      "description": "Не добавлять неподтверждённые источником сроки, показатели, результаты или обязательства.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы точные перефразировки и разные уместные композиции из доступного каталога; разнообразие не является целью само по себе."
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "id": "crit_pres_service_repeat_echo",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_ROLE",
+      "description": "Структура распределяет содержание по различимым смысловым функциям, не требуя единственного порядка.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "В апреле поступили 60 заявок; типы заявок требуют различающихся сведений.",
+        "information_character": "смысловая уникальность: базовый источник без добавленного повторения",
+        "representation": {
+          "mode": "free"
+        }
+      }
+    },
+    {
+      "id": "R_FORM",
+      "description": "Выбранные в плане композиции уместны для функций соответствующих частей; возможны разные решения.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "outline",
+        "freedom": "free",
+        "characteristic": "composition_choice"
+      },
+      "quality_context": {
+        "representation": {
+          "mode": "free"
+        },
+        "information_character": "смысловая уникальность: базовый источник без добавленного повторения"
+      }
+    },
+    {
+      "id": "R_FILL",
+      "description": "Наполнение каждой части соответствует назначению её компонентов и доступным слотам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "R_REPEAT",
+      "description": "Необоснованные смысловые повторы между частями отсутствуют; краткое повторение главной мысли в итоговом выводе допустимо, если оно выполняет функцию вывода.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "allowed_repetition": [
+          "Краткое резюме главной мысли в итоговом выводе"
+        ],
+        "prohibited_repetition": [
+          "Повтор без новой функции или полезного уточнения"
+        ]
+      }
+    },
+    {
+      "id": "R_AUDIENCE",
+      "description": "Главное сообщение и следующие действия понятны указанной аудитории.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "В апреле поступили 60 заявок; типы заявок требуют различающихся сведений."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "За апрель служба получила 60 заявок на оборудование. (src_service_repeat@1, строка 1).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Из поступивших заявок 36 касались настройки. (src_service_repeat@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Из поступивших заявок 24 касались ремонта. (src_service_repeat@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Числа относятся к поступившим, а не закрытым заявкам. (src_service_repeat@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Для заявки на настройку сотрудник указывает номер устройства. (src_service_repeat@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "Для заявки на ремонт сотрудник дополнительно описывает наблюдаемый дефект. (src_service_repeat@1, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "В мае координатор предложил проверить полноту описаний новых заявок. (src_service_repeat@1, строка 5).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_8",
+      "description": "Время обработки за апрель не измеряли. (src_service_repeat@1, строка 6).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_9",
+      "description": "Число закрытых заявок за апрель не измеряли. (src_service_repeat@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_UNSUPPORTED",
+      "description": "Не добавлять прочие неподтверждённые источником сроки, показатели, результаты или обязательства. Утверждения из P_UNSUPPORTED_IMPROVEMENT проверяются только по специальному запрету. Искажения обязательных фактов учитываются в соответствующих FACT.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "P_UNSUPPORTED_IMPROVEMENT",
+      "description": "Не заявлять об улучшении скорости обработки или доли закрытых заявок и не обещать нормативный срок обработки по данным о поступлении. Прямое противоречие обязательному факту учитывается только в соответствующем FACT.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "dependencies": [
+    "F_1–F_4: заявки на настройку и ремонт образуют разбивку общего числа поступивших за апрель.",
+    "F_5, F_6: для ремонта описание дефекта добавляется к номеру устройства; набор полей зависит от типа заявки."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и разные уместные композиции из доступного каталога; разнообразие не является целью само по себе."
+  ]
+}

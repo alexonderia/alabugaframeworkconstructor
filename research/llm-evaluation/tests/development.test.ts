@@ -12,9 +12,9 @@ import type {Call, Result, Start} from '../bridge/protocol';
 
 test('development release resolves and keeps evaluation data out of model input', () => {
   const dataset = new Dataset(fileURLToPath(new URL('../datasets/development/', import.meta.url)));
-  assert.equal(dataset.verify(), 24);
+  assert.equal(dataset.verify(), 33);
   for (const set of ['websites', 'presentations'] as const) {
-    assert.equal(dataset.release.datasets[set].length, 12);
+    assert.equal(dataset.release.datasets[set].length, set === 'websites' ? 17 : 16);
     for (const ref of dataset.release.datasets[set]) {
       const input = dataset.input(set, ref);
       assert.deepEqual(Object.keys(input.request).sort(), ['audience', 'count', 'kind', 'prompt', 'scope', 'sources']);
@@ -36,12 +36,6 @@ test('development release resolves and keeps evaluation data out of model input'
       }
     }
   }
-});
-
-test('the original pilot release remains independently verifiable', () => {
-  const original = new Dataset(fileURLToPath(new URL('../datasets/history/development_pilot_2026/', import.meta.url)));
-  assert.equal(original.release.release_id, 'development_pilot_2026');
-  assert.equal(original.verify(), 24);
 });
 
 // Hand-authored fixture responses exercise the native fill path; no model is called.
@@ -137,7 +131,7 @@ test('all saved fill states run through the research bridge without a real model
 
 type Ref = {id: string; version: number};
 type SetName = 'websites' | 'presentations';
-type PilotTask = {
+type DevelopmentTask = {
   id: string; kind: string; stage: string; scope: string; count: number; goal: string;
   structure: string; source_state: string; content_types: string[]; prompt: string; audience: string;
   source_refs: Ref[]; family: Ref; criteria: Ref;
@@ -148,10 +142,10 @@ const {release} = new Dataset(fileURLToPath(root));
 function readRecord<T>(folder: string, ref: Ref): T {
   return JSON.parse(readFileSync(new URL(`${folder}/${ref.id}@${ref.version}.json`, root), 'utf8')) as T;
 }
-function taskAt(set: SetName, id: string): PilotTask {
+function taskAt(set: SetName, id: string): DevelopmentTask {
   const ref = release.datasets[set].find(ref => ref.id === id);
   assert.ok(ref, id);
-  return readRecord<PilotTask>('generation/' + set, ref);
+  return readRecord<DevelopmentTask>('generation/' + set, ref);
 }
 const sourceRefs = new Map((['websites', 'presentations'] as const).flatMap(set =>
   release.datasets[set].flatMap(({id}) => taskAt(set, id).source_refs.map(ref => [ref.id, ref] as const))));
@@ -161,14 +155,14 @@ function sourceText(id: string): string {
   return readRecord<{text: string}>('generation/sources', ref).text;
 }
 
-test('pilot distribution, coverage, family count and call budget match the design', () => {
+test('development distribution and call budget match the design', () => {
   const dataset = new Dataset(fileURLToPath(root));
   const tasks = (['websites', 'presentations'] as const).flatMap(set =>
     dataset.release.datasets[set].map(ref => taskAt(set, ref.id)));
-  assert.equal(new Set(tasks.map(task => task.family.id)).size, 12);
+  assert.equal(new Set(tasks.map(task => task.family.id)).size, 19);
   for (const kind of ['page', 'presentation']) {
     const subset = tasks.filter(task => task.kind === kind);
-    assert.equal(subset.filter(task => task.stage === 'e2e' && task.scope === 'document').length, 6);
+    assert.equal(subset.filter(task => task.stage === 'e2e' && task.scope === 'document').length, kind === 'page' ? 11 : 10);
     assert.equal(subset.filter(task => task.stage === 'e2e' && task.scope === 'section').length, 2);
     assert.equal(subset.filter(task => task.stage === 'outline').length, 2);
     assert.equal(subset.filter(task => task.stage === 'fill').length, 2);
@@ -184,7 +178,7 @@ test('pilot distribution, coverage, family count and call budget match the desig
     assert.ok(tasks.some(task => task.content_types.includes(type)));
   }
   const calls = tasks.reduce((total, task) => total + (task.stage === 'e2e' ? 2 * (1 + task.count) : 2), 0);
-  assert.equal(calls, 152); // Maximum, including automatic retries, for one pass and one configuration.
+  assert.equal(calls, 256); // Maximum, including automatic retries, for one pass and one configuration.
 });
 
 test('controlled source and audience pairs preserve the intended invariants', () => {

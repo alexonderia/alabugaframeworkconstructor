@@ -1,0 +1,31 @@
+{
+  "id": "fam_service_repeat",
+  "version": 1,
+  "split": "development",
+  "base_task": {
+    "id": "pres_service_repeat_clean",
+    "version": 1
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_service_repeat_echo",
+        "version": 1
+      },
+      "factor": "source_repetition",
+      "held": [
+        "kind",
+        "scope",
+        "count",
+        "goal",
+        "audience",
+        "prompt",
+        "stage",
+        "structure",
+        "content_types",
+        "base_source",
+        "mandatory_facts"
+      ]
+    }
+  ]
+}

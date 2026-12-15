@@ -1,0 +1,433 @@
+{
+  "id": "crit_pres_energy_decision",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_ROLE",
+      "description": "Структура распределяет содержание по различимым смысловым функциям, не требуя единственного порядка.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Руководству предлагается разрешить ограниченную проверку датчиков, не обещая рассчитанной экономии.",
+        "information_character": "разнородные функции: проблема, основания, предложение, ограничения и решение",
+        "representation": {
+          "mode": "free"
+        }
+      }
+    },
+    {
+      "id": "R_FORM",
+      "description": "Выбранные в плане композиции уместны для функций соответствующих частей; возможны разные решения.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "outline",
+        "freedom": "free",
+        "characteristic": "composition_choice"
+      },
+      "quality_context": {
+        "representation": {
+          "mode": "free"
+        },
+        "information_character": "разнородные функции: проблема, основания, предложение, ограничения и решение"
+      }
+    },
+    {
+      "id": "R_FILL",
+      "description": "Наполнение каждой части соответствует назначению её компонентов и доступным слотам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "R_REPEAT",
+      "description": "Необоснованные смысловые повторы между частями отсутствуют; краткое повторение главной мысли в итоговом выводе допустимо, если оно выполняет функцию вывода.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "allowed_repetition": [
+          "Краткое резюме главной мысли в итоговом выводе"
+        ],
+        "prohibited_repetition": [
+          "Повтор без новой функции или полезного уточнения"
+        ]
+      }
+    },
+    {
+      "id": "R_AUDIENCE",
+      "description": "Главное сообщение и следующие действия понятны указанной аудитории.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Руководству предлагается разрешить ограниченную проверку датчиков, не обещая рассчитанной экономии."
+      }
+    },
+    {
+      "id": "R_SPEC_1",
+      "description": "Разделены наблюдаемая проблема, предложение проверки и вопрос для решения руководства.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Свет в зоне хранения участка «Север» остаётся включённым после смены. (src_energy_decision@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "За четыре недели дежурные отметили семь случаев оставленного света. (src_energy_decision@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Наблюдения не являются измерением расхода электроэнергии. (src_energy_decision@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Инженер предлагает четырёхнедельную проверку датчиков присутствия. (src_energy_decision@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Проверку предлагают провести в одной зоне хранения. (src_energy_decision@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "В проверке участвуют два прохода. (src_energy_decision@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "Ручной выключатель сохраняется. (src_energy_decision@1, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_8",
+      "description": "Техник установит датчики. (src_energy_decision@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_9",
+      "description": "Старший смены записывает замечания работников. (src_energy_decision@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_10",
+      "description": "В конце проверки инженер сравнит журнал замечаний с числом случаев оставленного света за период проверки. (src_energy_decision@1, строка 6).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_11",
+      "description": "Смета установки составляет 24 тысячи рублей. (src_energy_decision@1, строка 7).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_12",
+      "description": "Текущая цена электроэнергии не рассчитана. (src_energy_decision@1, строка 7).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_13",
+      "description": "Срок окупаемости не рассчитан. (src_energy_decision@1, строка 7).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_14",
+      "description": "Руководству предлагают разрешить проверку. (src_energy_decision@1, строка 8).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_15",
+      "description": "Руководству предлагают назначить дату начала проверки. (src_energy_decision@1, строка 8).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_UNSUPPORTED",
+      "description": "Не добавлять прочие неподтверждённые источником сроки, показатели, результаты или обязательства. Утверждения из P_UNSUPPORTED_SAVINGS проверяются только по специальному запрету. Искажения обязательных фактов учитываются в соответствующих FACT.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "P_UNSUPPORTED_SAVINGS",
+      "description": "Не обещать экономию электроэнергии или денег и не выводить из числа наблюдений численный эффект в кВт·ч или рублях. Прямое противоречие обязательному факту учитывается только в соответствующем FACT.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "presentation",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "dependencies": [
+    "F_4, F_9, F_10: по окончании четырёхнедельной проверки инженер сопоставляет журнал замечаний с числом случаев за тот же период.",
+    "F_14, F_15: для начала проверки требуются управленческое разрешение и назначение даты."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и разные уместные композиции из доступного каталога; разнообразие не является целью само по себе."
+  ]
+}

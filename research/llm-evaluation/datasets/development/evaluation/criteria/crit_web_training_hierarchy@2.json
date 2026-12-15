@@ -1,0 +1,297 @@
+{
+  "id": "crit_web_training_hierarchy",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_ROLE",
+      "description": "Структура распределяет содержание по различимым смысловым функциям, не требуя единственного порядка.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Перед самостоятельной работой новый сотрудник должен пройти вводный инструктаж.",
+        "information_character": "главное обязательное действие и подчинённые детали",
+        "representation": {
+          "mode": "free"
+        }
+      }
+    },
+    {
+      "id": "R_FORM",
+      "description": "Выбранные в плане композиции уместны для функций соответствующих частей; возможны разные решения.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "outline",
+        "freedom": "free",
+        "characteristic": "composition_choice"
+      },
+      "quality_context": {
+        "representation": {
+          "mode": "free"
+        },
+        "information_character": "главное обязательное действие и подчинённые детали"
+      }
+    },
+    {
+      "id": "R_FILL",
+      "description": "Наполнение каждой части соответствует назначению её компонентов и доступным слотам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "R_REPEAT",
+      "description": "Необоснованные смысловые повторы между частями отсутствуют; краткое повторение главной мысли в итоговом выводе допустимо, если оно выполняет функцию вывода.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "allowed_repetition": [
+          "Краткое резюме главной мысли в итоговом выводе"
+        ],
+        "prohibited_repetition": [
+          "Повтор без новой функции или полезного уточнения"
+        ]
+      }
+    },
+    {
+      "id": "R_AUDIENCE",
+      "description": "Главное сообщение и следующие действия понятны указанной аудитории.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Перед самостоятельной работой новый сотрудник должен пройти вводный инструктаж."
+      }
+    },
+    {
+      "id": "R_SPEC_1",
+      "description": "Место хранения тележки и цвет бирки не затмевают обязательное действие.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Новый сотрудник склада проходит вводный инструктаж до самостоятельной работы. (src_training_hierarchy@1, строка 1).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Инструктаж посвящён безопасному обращению с тележкой. (src_training_hierarchy@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Инструктаж проводит назначенный наставник склада. (src_training_hierarchy@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "На инструктаже сотрудник знакомится с маршрутом движения. (src_training_hierarchy@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Сотрудник проверяет исправность тележки вместе с наставником. (src_training_hierarchy@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "После инструктажа наставник отмечает его прохождение в журнале. (src_training_hierarchy@1, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "Если время инструктажа не назначено, сотрудник уточняет его у координатора смены. (src_training_hierarchy@1, строка 5).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_UNSUPPORTED",
+      "description": "Не добавлять прочие неподтверждённые источником сроки, показатели, результаты или обязательства. Утверждения из P_INSTRUCTION_SUBSTITUTE проверяются только по специальному запрету. Искажения обязательных фактов учитываются в соответствующих FACT.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    },
+    {
+      "id": "P_INSTRUCTION_SUBSTITUTE",
+      "description": "Не предлагать самостоятельное изучение материалов, наличие бирки или отметку в журнале в качестве замены инструктажа с наставником. Прямое противоречие обязательному факту учитывается только в соответствующем FACT.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      }
+    }
+  ],
+  "dependencies": [
+    "F_1: инструктаж должен предшествовать самостоятельной работе с тележкой.",
+    "F_6: наставник отмечает прохождение в журнале после инструктажа."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и разные уместные композиции из доступного каталога; разнообразие не является целью само по себе."
+  ]
+}

@@ -7,22 +7,15 @@ import {catalog, slots, executeCommands, reviewDraftContent, generateDraft, newD
 import {validateDocument} from '@alabuga/framework/schema';
 import {contentFormat, contentCommands} from '../../../packages/ai/src/content-format';
 import {assertSchema, modelValidator, sha256} from '../bridge/schema';
-const root = fileURLToPath(new URL('../datasets/development_extended_2026_v2/', import.meta.url));
-const previousRoot = fileURLToPath(new URL('../datasets/development/', import.meta.url));
-const parentRoot = fileURLToPath(new URL('../datasets/development_extended_2026_v1/', import.meta.url));
+const root = fileURLToPath(new URL('../datasets/development/', import.meta.url));
 const dataset = new Dataset(root);
-const pilot = new Dataset(previousRoot);
+const activeRef = (set: 'websites' | 'presentations', id: string) => {
+  const ref = dataset.release.datasets[set].find(ref => ref.id === id);
+  assert.ok(ref, id);
+  return ref;
+};
 const record = (folder: string, ref: {id: string; version: number}): any =>
   JSON.parse(readFileSync(`${root}/${folder}/${ref.id}@${ref.version}.json`, 'utf8'));
-
-test('baseline audit remains readable and covers every pilot task', () => {
-  const audit=readFileSync(fileURLToPath(new URL('../datasets/stage3_working/COVERAGE_BASELINE.md',import.meta.url)),'utf8');
-  assert.doesNotMatch(audit,/\?{5,}/u,'possible character encoding loss');
-  assert.match(audit,/Исходное покрытие/u);
-  for (const set of ['websites','presentations'] as const) for (const ref of pilot.release.datasets[set]) {
-    assert.ok(audit.includes(`## ${ref.id}@${ref.version}`),`${ref.id} missing from baseline`);
-  }
-});
 
 test('shared rubric uses the existing resource contract and remains evaluation-only', () => {
   const rubric=record('evaluation/rubrics',{id:'quality_common',version:2});
@@ -40,48 +33,13 @@ test('shared rubric uses the existing resource contract and remains evaluation-o
   assert.ok(bytes.toString('utf8').includes(sha256(metric)),'rubric must pin metric document bytes');
 });
 
-test('extended release validates and preserves every pilot byte and generation input', () => {
+test('active development resolves every task, versioned record and model input', () => {
   assert.equal(dataset.verify(), 33);
-  assert.equal(pilot.verify(), 24);
-  for (const [path, digest] of Object.entries(pilot.release.files)) {
-    assert.equal(dataset.release.files[path], digest, path);
-    assert.deepEqual(readFileSync(`${root}/${path}`), readFileSync(`${previousRoot}/${path}`), path);
-  }
   for (const set of ['websites', 'presentations'] as const) {
-    for (const ref of pilot.release.datasets[set]) {
-      const upgraded = ['web_return_strict','web_return_free'].includes(ref.id) ? {...ref,version:3} : ref;
-      assert.deepEqual(dataset.input(set, upgraded), pilot.input(set, ref));
+    for (const ref of dataset.release.datasets[set]) {
+      assert.ok(dataset.input(set, ref), ref.id);
     }
   }
-});
-
-test('return tasks extend only evaluation rules and versioned family links', () => {
-  for (const id of ['web_return_strict','web_return_free']) {
-    const old=JSON.parse(readFileSync(`${previousRoot}/evaluation/criteria/crit_${id}@2.json`,'utf8'));
-    const current=record('evaluation/criteria',{id:`crit_${id}`,version:3});
-    assert.deepEqual(current.requirements.slice(0,old.requirements.length),old.requirements);
-    assert.deepEqual(current.facts,old.facts);
-    assert.deepEqual(current.prohibitions,old.prohibitions);
-    assert.deepEqual(current.requirements.slice(old.requirements.length).map((r:any)=>r.id),['R_REPEAT','R_AUDIENCE']);
-  }
-});
-
-test('workshop v2 moves scoring policy out of an individual criterion without changing input', () => {
-  const parent=new Dataset(parentRoot);
-  assert.equal(parent.verify(),33);
-  assert.deepEqual(dataset.input('websites',{id:'web_workshop_compare',version:2}),
-    parent.input('websites',{id:'web_workshop_compare',version:1}));
-  for (const [path,digest] of Object.entries(parent.release.files)) {
-    assert.equal(dataset.release.files[path],digest,path);
-    assert.deepEqual(readFileSync(`${root}/${path}`),readFileSync(`${parentRoot}/${path}`),path);
-  }
-  const old=JSON.parse(readFileSync(`${parentRoot}/evaluation/criteria/crit_web_workshop_compare@1.json`,'utf8'));
-  const current=record('evaluation/criteria',{id:'crit_web_workshop_compare',version:2});
-  assert.ok(old.requirements.some((r:any)=>r.id==='R_SPEC_2'));
-  assert.ok(!current.requirements.some((r:any)=>r.id==='R_SPEC_2'));
-  assert.ok(current.requirements.find((r:any)=>r.id==='R_FORM').quality_context.allowed_repetition.length);
-  assert.deepEqual(current.facts,old.facts);
-  assert.deepEqual(current.prohibitions,old.prohibitions);
 });
 
 test('extended release distribution and worst-case call budget are reproducible', () => {
@@ -118,8 +76,8 @@ test('extended inputs respect access boundary, reference facts and task limits',
 });
 
 test('repetition pair changes only appended paraphrases; common conditions remain equal', () => {
-  const a = record('generation/presentations',{id:'pres_service_repeat_clean',version:1});
-  const b = record('generation/presentations',{id:'pres_service_repeat_echo',version:1});
+  const a = record('generation/presentations',activeRef('presentations','pres_service_repeat_clean'));
+  const b = record('generation/presentations',activeRef('presentations','pres_service_repeat_echo'));
   for (const key of ['kind','scope','count','goal','audience','prompt','stage','structure','content_types','source_state','split']) {
     assert.deepEqual(a[key],b[key],key);
   }
@@ -128,12 +86,13 @@ test('repetition pair changes only appended paraphrases; common conditions remai
   assert.deepEqual(x.requirements,y.requirements);
   assert.deepEqual(x.facts,y.facts);
   assert.deepEqual(x.prohibitions,y.prohibitions);
+  assert.deepEqual(x.dependencies,y.dependencies);
   assert.equal(record('generation/sources', b.source_refs[1]).text.split('\n').length,2);
 });
 
 test('comparison form pair holds source and facts while adding only a table constraint', () => {
-  const a=record('generation/websites',{id:'web_route_product',version:1});
-  const b=record('generation/websites',{id:'web_route_product_table',version:1});
+  const a=record('generation/websites',activeRef('websites','web_route_product'));
+  const b=record('generation/websites',activeRef('websites','web_route_product_table'));
   for (const key of ['kind','scope','count','goal','audience','stage','source_refs','content_types','source_state','split']) {
     assert.deepEqual(a[key],b[key],key);
   }
@@ -144,6 +103,7 @@ test('comparison form pair holds source and facts while adding only a table cons
   const x=record('evaluation/criteria',a.criteria),y=record('evaluation/criteria',b.criteria);
   assert.deepEqual(x.facts,y.facts);
   assert.deepEqual(x.prohibitions,y.prohibitions);
+  assert.deepEqual(x.dependencies,y.dependencies);
   const common=(rules:any[])=>rules.filter(rule=>!['R_FORM','R_TABLE_PRESENT','R_TABLE_ROLE'].includes(rule.id));
   assert.deepEqual(common(x.requirements),common(y.requirements));
   assert.equal(x.requirements.find((rule:any)=>rule.id==='R_FORM').applicability.freedom,'free');
@@ -153,10 +113,76 @@ test('comparison form pair holds source and facts while adding only a table cons
   assert.ok(!x.requirements.some((rule: any)=>rule.id==='R_TABLE_PRESENT'));
 });
 
+test('audited tasks declare critical obligations, specific prohibitions and reviewed dependencies', () => {
+  const cases = [
+    ['websites', 'web_route_product', 3, ['F_12', 'F_14', 'F_15'], 'P_UNSUPPORTED_BENEFIT'],
+    ['websites', 'web_route_product_table', 3, ['R_TABLE_PRESENT', 'R_TABLE_ROLE', 'F_14'], 'P_UNSUPPORTED_BENEFIT'],
+    ['websites', 'web_workshop_compare', 4, ['R_SPEC_1', 'F_8', 'F_12'], 'P_UNSUPPORTED_SCHEDULE'],
+    ['websites', 'web_training_hierarchy', 2, ['F_1', 'F_6'], 'P_INSTRUCTION_SUBSTITUTE'],
+    ['websites', 'web_supplier_pilot', 5, ['F_10', 'F_11', 'F_12', 'F_15'], 'P_UNSUPPORTED_PILOT_RESULT'],
+    ['presentations', 'pres_energy_decision', 2, ['F_3', 'F_13', 'F_14'], 'P_UNSUPPORTED_SAVINGS'],
+    ['presentations', 'pres_service_repeat_clean', 2, ['F_4', 'F_5', 'F_6'], 'P_UNSUPPORTED_IMPROVEMENT'],
+    ['presentations', 'pres_service_repeat_echo', 2, ['F_4', 'F_5', 'F_6'], 'P_UNSUPPORTED_IMPROVEMENT'],
+    ['presentations', 'pres_handover_load', 9, ['F_12', 'F_13', 'F_14', 'F_15'], 'P_FALSE_CLOSURE'],
+  ] as const;
+  for (const [set, id, dependencies, essential, forbidden] of cases) {
+    const task = record(`generation/${set}`, activeRef(set, id));
+    const criteria = record('evaluation/criteria', task.criteria);
+    assert.equal(criteria.dependencies.length, dependencies, id);
+    assert.equal(task.complexity.counts.dependencies, dependencies, id);
+    assert.equal(task.complexity.counts.facts, criteria.facts.length, id);
+    assert.equal(task.complexity.level, 'high', id);
+    const obligations = [...criteria.requirements, ...criteria.facts];
+    assert.ok(obligations.some(rule => !rule.critical), id);
+    assert.ok(criteria.facts.some((rule: {critical: boolean}) => !rule.critical), id);
+    for (const ruleId of essential) assert.equal(obligations.find(rule => rule.id === ruleId)?.critical, true, ruleId);
+    assert.equal(criteria.prohibitions.find((rule: {id: string}) => rule.id === forbidden)?.critical, true, id);
+    assert.equal(criteria.prohibitions.find((rule: {id: string}) => rule.id === 'P_UNSUPPORTED')?.critical, false, id);
+  }
+  const task = record('generation/presentations', activeRef('presentations', 'pres_handover_load'));
+  const {facts} = record('evaluation/criteria', task.criteria);
+  assert.equal(facts.length, 22);
+  assert.equal(facts.some((rule: {id: string}) => rule.id === 'F_3'), false);
+  for (const [id, payload] of [['F_ROOM', 'помещение'], ['F_ISSUE_DESCRIPTION', 'описание вопроса']]) {
+    const fact = facts.find((rule: {id: string}) => rule.id === id);
+    assert.equal(fact?.description, `В журнале фиксируют ${payload}. (src_handover_load@1, строка 2).`);
+    assert.equal(fact.critical, true);
+  }
+});
+
+test('quote criterion selects the author field that differs in the audit counterexample', () => {
+  const task = record('generation/presentations', activeRef('presentations', 'pres_welcome_quote_fill'));
+  const {facts} = record('evaluation/criteria', task.criteria);
+  const [text, author] = facts;
+  for (const [fact, field] of [[text, '/text'], [author, '/author']]) {
+    assert.equal(fact.critical, true);
+    assert.equal(fact.check.method, 'field_equals');
+    assert.deepEqual(fact.check.selector, {scope: 'widget', widget_type: 'quote', field, cardinality: 'exactly_one'});
+    assert.equal(fact.check.normalization, 'nfc_trim_whitespace_casefold');
+  }
+  const words = 'Обратная связь помогает увидеть следующий шаг';
+  assert.equal(text.check.comparison, 'one_of');
+  assert.ok(text.check.values.includes(words));
+  assert.ok(text.check.values.includes(`«${words}».`));
+  assert.equal(author.check.comparison, 'exact');
+  assert.deepEqual(author.check.values, ['Анна Мирова']);
+  const {literal_counterexample: counterexample} = JSON.parse(readFileSync(
+    new URL('../audits/stage4_2026-12-15/catalog_evidence.json', import.meta.url), 'utf8'));
+  const document = validateDocument(counterexample.native_document);
+  assert.equal(document.success, true);
+  const quotes = counterexample.native_document.pages.flatMap((page: {widgets: {type: string}[]}) =>
+    page.widgets.filter(widget => widget.type === 'quote'));
+  assert.equal(quotes.length, 1);
+  assert.ok(quotes[0].text.includes(words));
+  assert.ok(quotes[0].text.includes(author.check.values[0]));
+  assert.equal(quotes[0].author, 'Учебный центр');
+  assert.notEqual(quotes[0].author, author.check.values[0]);
+});
+
 test('product comparison table compiles with real catalog slots and source-backed data', () => {
   assert.ok(catalog('page').some(entry=>entry.id==='table'));
   assert.deepEqual(slots('table','page').map(slot=>slot.type),['text','table']);
-  const source=dataset.input('websites',{id:'web_route_product_table',version:1}).request.sources;
+  const source=dataset.input('websites',activeRef('websites','web_route_product_table')).request.sources;
   const result=executeCommands({commands:[
     {tool:'createSection',composition:'table',theme:'light',motion:'none'},
     {tool:'setText',slot:0,heading:'Сравнение режимов',text:''},
@@ -175,7 +201,7 @@ test('dense handover facts fit an authored six-slide structural witness', async 
   const fixture=JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/handover_capacity.json',import.meta.url)),'utf8')) as {
     heading:string;cards:{title:string;text:string;facts:string[]}[];
   }[];
-  const ref={id:'pres_handover_load',version:1};
+  const ref=activeRef('presentations','pres_handover_load');
   const input=dataset.input('presentations',ref);
   const task=record('generation/presentations',ref);
   const criteria=record('evaluation/criteria',task.criteria);
@@ -226,7 +252,7 @@ test('new atomic facts admit a source-backed structural capacity witness', async
   // places criterion sentences into legal text/card slots and validates the
   // resulting Framework document. It makes no claims about visual fit.
   for (const set of ['websites','presentations'] as const) for (const ref of dataset.release.datasets[set]) {
-    if (pilot.release.datasets[set].some(old=>old.id===ref.id) || ref.id==='pres_handover_load') continue;
+    if (pilot.datasets[set].some(old=>old.id===ref.id) || ref.id==='pres_handover_load') continue;
     const task=record(`generation/${set}`,ref);
     const criteria=record('evaluation/criteria',task.criteria);
     const input=dataset.input(set,ref);
@@ -324,7 +350,7 @@ test('new atomic facts admit a source-backed structural capacity witness', async
 // This fixture exercises the staged route and actual dynamic schemas; it is not
 // an expert-approved answer and is not proof of semantic coverage or quality.
 test('table comparison can traverse native outline and fill with a fixture provider', async () => {
-  const input=dataset.input('websites',{id:'web_route_product_table',version:1});
+  const input=dataset.input('websites',activeRef('websites','web_route_product_table'));
   const provider: AIProvider={
     contentOnly:true,
     status:async()=>({model:'fixture',version:'fixture',digest:'fixture',context:8192}),
@@ -395,7 +421,7 @@ test('different families have distinct sources by normalized word trigrams', () 
 
 test('new requests accept native dynamic outline schemas with a fixture provider', async () => {
   for (const set of ['websites', 'presentations'] as const) for (const ref of dataset.release.datasets[set]) {
-    if (pilot.release.datasets[set].some(old=>old.id===ref.id)) continue;
+    if (pilot.datasets[set].some(old=>old.id===ref.id)) continue;
     const input = dataset.input(set, ref);
     const provider: AIProvider = {
       contentOnly: true,

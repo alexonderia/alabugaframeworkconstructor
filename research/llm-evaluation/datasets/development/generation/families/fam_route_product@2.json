@@ -1,0 +1,29 @@
+{
+  "id": "fam_route_product",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "web_route_product",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "web_route_product_table",
+        "version": 2
+      },
+      "factor": "comparison_representation",
+      "held": [
+        "kind",
+        "scope",
+        "count",
+        "goal",
+        "audience",
+        "stage",
+        "content_types",
+        "source_refs",
+        "mandatory_facts"
+      ]
+    }
+  ]
+}

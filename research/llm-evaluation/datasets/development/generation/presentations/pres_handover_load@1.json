@@ -1,0 +1,50 @@
+{
+  "id": "pres_handover_load",
+  "version": 1,
+  "family": {
+    "id": "fam_handover_load",
+    "version": 1
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 6,
+  "scale": "document",
+  "goal": "train",
+  "topic": "handover_load",
+  "audience": "Новые дежурные учебного центра",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 3610,
+      "parts": 6,
+      "requirements": 4,
+      "facts": 21,
+      "free_choices": 3,
+      "dependencies": 0,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Подготовь учебную презентацию из шести слайдов для новых дежурных учебного центра о передаче смены. Объясни подготовку, передачу журнала и ключей, обработку незакрытых вопросов и подтверждение. Сохрани важные условия, распределяй материал между слайдами и выбери формы представления самостоятельно.",
+  "source_refs": [
+    {
+      "id": "src_handover_load",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_handover_load",
+    "version": 1
+  },
+  "split": "development"
+}

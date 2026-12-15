@@ -1,0 +1,61 @@
+{
+  "id": "crit_pres_welcome_quote_fill",
+  "version": 3,
+  "evidence_refs": [],
+  "requirements": [],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Цитата содержит точные слова «Обратная связь помогает увидеть следующий шаг» (src_welcome_media@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "field_equals",
+        "selector": {
+          "scope": "widget",
+          "widget_type": "quote",
+          "field": "/text",
+          "cardinality": "exactly_one"
+        },
+        "comparison": "one_of",
+        "values": [
+          "Обратная связь помогает увидеть следующий шаг",
+          "Обратная связь помогает увидеть следующий шаг.",
+          "«Обратная связь помогает увидеть следующий шаг»",
+          "«Обратная связь помогает увидеть следующий шаг.»",
+          "«Обратная связь помогает увидеть следующий шаг».",
+          "\"Обратная связь помогает увидеть следующий шаг\"",
+          "\"Обратная связь помогает увидеть следующий шаг.\"",
+          "\"Обратная связь помогает увидеть следующий шаг\".",
+          "“Обратная связь помогает увидеть следующий шаг”",
+          "“Обратная связь помогает увидеть следующий шаг.”",
+          "“Обратная связь помогает увидеть следующий шаг”."
+        ],
+        "normalization": "nfc_trim_whitespace_casefold"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Автор цитаты — Анна Мирова (src_welcome_media@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "field_equals",
+        "selector": {
+          "scope": "widget",
+          "widget_type": "quote",
+          "field": "/author",
+          "cardinality": "exactly_one"
+        },
+        "comparison": "exact",
+        "values": [
+          "Анна Мирова"
+        ],
+        "normalization": "nfc_trim_whitespace_casefold"
+      }
+    }
+  ],
+  "prohibitions": [],
+  "dependencies": [],
+  "alternatives": [
+    "Точные слова и имя автора проверяются в полях одного виджета quote. Допускаются внешние кавычки «…», \"…\" или “…” и необязательная конечная точка."
+  ]
+}

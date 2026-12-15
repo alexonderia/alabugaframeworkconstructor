@@ -1,0 +1,50 @@
+{
+  "id": "web_supplier_pilot",
+  "version": 2,
+  "family": {
+    "id": "fam_supplier_pilot",
+    "version": 2
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 5,
+  "scale": "document",
+  "goal": "internal_process",
+  "topic": "supplier_pilot",
+  "audience": "Сотрудники отдела снабжения и руководитель пилота",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 836,
+      "parts": 5,
+      "requirements": 5,
+      "facts": 16,
+      "free_choices": 3,
+      "dependencies": 5,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Подготовь корпоративную страницу из пяти секций для отдела снабжения и руководителя пилота о пробном учёте запросов поставщикам. Объясни проблему, предлагаемый порядок, роли и ограничения, а также следующее управленческое действие. Выбери порядок и композиции самостоятельно.",
+  "source_refs": [
+    {
+      "id": "src_supplier_pilot",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_supplier_pilot",
+    "version": 2
+  },
+  "split": "development"
+}

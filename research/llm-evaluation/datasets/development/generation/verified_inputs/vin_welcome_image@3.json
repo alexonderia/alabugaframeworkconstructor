@@ -1,0 +1,21 @@
+{
+  "id": "vin_welcome_image",
+  "version": 3,
+  "type": "fill_snapshot",
+  "stage_kind": "presentation",
+  "request_ref": {
+    "id": "pres_welcome_image_fill",
+    "version": 3
+  },
+  "title": "Занятие наставников",
+  "outline": [
+    {
+      "composition": "split",
+      "title": "Занятие наставников",
+      "purpose": "На занятии наставники разберут обратную связь по рабочей задаче."
+    }
+  ],
+  "only": 0,
+  "prefix_sections": [],
+  "review": "Проверено при смысловом аудите 2026-12-12. Назначение, порядок, слоты и префикс сверены с запросом и источниками."
+}
