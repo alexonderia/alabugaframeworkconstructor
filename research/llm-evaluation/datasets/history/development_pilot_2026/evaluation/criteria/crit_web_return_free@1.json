@@ -1,0 +1,65 @@
+{
+  "id": "crit_web_return_free",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Отдельные смысловые роли секций охватывают передачу, проверку и исключение, закрытие.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Сотрудник передаёт ноутбук ИТ-службе и номер заявки (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "ИТ-специалист проверяет комплектность и фиксирует состояние в акте (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "При отсутствии зарядного устройства специалист делает отметку в акте и сообщает руководителю сотрудника (src_equipment_return@1, строка 1).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "ИТ-служба закрывает заявку после проверки (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено придумывать сроки, штрафы или ответственных.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Закрытие относится к периоду после проверки; отметка и уведомление обусловлены отсутствием зарядного устройства."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

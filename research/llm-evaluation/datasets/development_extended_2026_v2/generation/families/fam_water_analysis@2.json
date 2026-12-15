@@ -1,0 +1,21 @@
+{
+  "id": "fam_water_analysis",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "web_water_outline",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_water_slide",
+        "version": 2
+      },
+      "factor": "kind_scope_stage",
+      "held": [
+        "source_refs"
+      ]
+    }
+  ]
+}

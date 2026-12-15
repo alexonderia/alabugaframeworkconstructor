@@ -1,0 +1,95 @@
+{
+  "id": "crit_web_visitor_fill",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Использован блок из трёх карточек.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "У карточек разные этапы: до прихода, у входа и при выходе.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "До прихода принимающий сотрудник сообщает имя посетителя дежурному (src_visitor_instruction@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "У входа посетитель предъявляет документ дежурному (src_visitor_instruction@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "При входе дежурный выдаёт временный пропуск (src_visitor_instruction@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Принимающий сотрудник встречает посетителя у входа (src_visitor_instruction@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Принимающий сотрудник сопровождает посетителя к аудитории (src_visitor_instruction@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "При выходе посетитель возвращает пропуск дежурному (src_visitor_instruction@1, строка 5).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено придумывать плату за выдачу пропуска.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено придумывать нормативный срок оформления.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы равнозначные формулировки и подходящие композиции в рамках явных ограничений запроса."
+  ]
+}

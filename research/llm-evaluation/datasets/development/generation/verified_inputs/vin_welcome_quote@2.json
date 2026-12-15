@@ -1,0 +1,21 @@
+{
+  "id": "vin_welcome_quote",
+  "version": 2,
+  "type": "fill_snapshot",
+  "stage_kind": "presentation",
+  "request_ref": {
+    "id": "pres_welcome_quote_fill",
+    "version": 2
+  },
+  "title": "Занятие наставников",
+  "outline": [
+    {
+      "composition": "quote",
+      "title": "Смысл обратной связи",
+      "purpose": "Анна Мирова: «Обратная связь помогает увидеть следующий шаг»."
+    }
+  ],
+  "only": 0,
+  "prefix_sections": [],
+  "review": "Проверено при смысловом аудите 2026-12-12. Назначение, порядок, слоты и префикс сверены с запросом и источниками."
+}

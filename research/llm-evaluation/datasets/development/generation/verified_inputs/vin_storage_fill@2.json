@@ -1,0 +1,78 @@
+{
+  "id": "vin_storage_fill",
+  "version": 2,
+  "type": "fill_snapshot",
+  "stage_kind": "page",
+  "request_ref": {
+    "id": "web_storage_fill",
+    "version": 2
+  },
+  "title": "Хранение оборудования",
+  "outline": [
+    {
+      "composition": "text",
+      "title": "Задача выбора",
+      "purpose": "Команде нужно выбрать место хранения учебного оборудования."
+    },
+    {
+      "composition": "table",
+      "title": "Сравнение хранения",
+      "purpose": "Сопоставить вместимость и порядок доступа вариантов А и Б. Отметить, что приоритет критериев пока не определён."
+    }
+  ],
+  "only": 1,
+  "prefix_sections": [
+    {
+      "id": "section-cfbc9324-2cff-4c64-9232-03aef1acc541",
+      "title": "Задача выбора",
+      "composition": "text",
+      "appearance": {
+        "theme": "light",
+        "spacing": "generous",
+        "width": "wide",
+        "layout": "flow",
+        "decoration": "none",
+        "focal": "center",
+        "shade": "strong"
+      },
+      "transition": "fade",
+      "grid": {
+        "columns": 12,
+        "rowHeight": 64,
+        "gap": 16
+      },
+      "widgets": [
+        {
+          "id": "block-2d6ba19e-267e-4e85-a9ec-7c4d6c7886c5",
+          "title": "",
+          "position": {
+            "col": 1,
+            "row": 1,
+            "width": 12,
+            "height": 4
+          },
+          "motion": {
+            "effect": "none",
+            "speed": "normal",
+            "intensity": "subtle",
+            "step": 0
+          },
+          "surface": "plain",
+          "type": "text",
+          "content": [
+            {
+              "type": "heading",
+              "text": "Задача выбора"
+            },
+            {
+              "type": "paragraph",
+              "text": "Команде нужно выбрать место хранения учебного оборудования.",
+              "dropCap": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "review": "Проверено при смысловом аудите 2026-12-12. Назначение, порядок, слоты и префикс сверены с запросом и источниками."
+}

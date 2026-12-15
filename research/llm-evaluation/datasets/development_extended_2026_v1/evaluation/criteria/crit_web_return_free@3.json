@@ -1,0 +1,140 @@
+{
+  "id": "crit_web_return_free",
+  "version": 3,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "У каждой из трёх секций своя основная роль: передача, проверка или закрытие.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_REPEAT",
+      "description": "Между секциями нет повторов одной и той же инструкции без новой функции; краткое итоговое напоминание допустимо.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "allowed_repetition": [
+          "Краткое итоговое напоминание"
+        ],
+        "prohibited_repetition": [
+          "Повтор одной инструкции без новой функции"
+        ]
+      }
+    },
+    {
+      "id": "R_AUDIENCE",
+      "description": "Сотруднику понятно, где найти действие, необходимое на его этапе возврата.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      },
+      "applicability": {
+        "kind": "page",
+        "scale": "document",
+        "stage": "e2e",
+        "scope": "document",
+        "artifact": "structured_content",
+        "freedom": "free",
+        "characteristic": "general"
+      },
+      "quality_context": {
+        "main_message": "Сотрудник передаёт ноутбук и номер заявки ИТ-службе."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Сотрудник передаёт ноутбук ИТ-службе (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Сотрудник сообщает номер заявки (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "ИТ-специалист проверяет комплектность (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "ИТ-специалист фиксирует состояние ноутбука в акте (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "При отсутствии зарядного устройства ИТ-специалист отмечает это в акте (src_equipment_return@1, строка 1).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "При отсутствии зарядного устройства ИТ-специалист сообщает об этом руководителю сотрудника (src_equipment_return@1, строка 1).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "ИТ-служба закрывает заявку после проверки (src_equipment_return@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено вводить штраф за неполный комплект.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено придумывать обязательный срок возврата.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Исключение можно пояснить внутри секции проверки. Хронология действий сохраняется при любом разрешённом порядке секций."
+  ]
+}

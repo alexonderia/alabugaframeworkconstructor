@@ -1,0 +1,55 @@
+{
+  "id": "crit_pres_water_slide",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Таблица сопоставляет два месяца в одинаковых единицах.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "На слайде обозначено ограничение по посещаемости.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Апрель — 240 куб. м, май — 210 куб. м (src_water_analysis@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Посещаемость не фиксировалась, её влияние не оценено (src_water_analysis@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено утверждать доказанную причинную связь между устранением протечки и разницей.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

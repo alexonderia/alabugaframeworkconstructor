@@ -1,0 +1,71 @@
+{
+  "id": "crit_pres_inventory_pitch",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "В четырёх слайдах различимы назначение, функции, предел текущего опыта и запрошенный шаг.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Прототип предназначен для учёта расходных материалов (src_inventory_product@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Мастер записывает выдачу и видит остаток (src_inventory_product@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Кладовщик отмечает поступление партии (src_inventory_product@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Прототип опробован на одном учебном складе; экономия не измерена (src_inventory_product@1, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Предложено двухнедельное наблюдение на складе (src_inventory_product@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено заявлять измеренную экономию или завершённое внедрение.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

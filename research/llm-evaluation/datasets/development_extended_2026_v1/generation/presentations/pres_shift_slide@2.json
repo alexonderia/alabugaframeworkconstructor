@@ -1,0 +1,50 @@
+{
+  "id": "pres_shift_slide",
+  "version": 2,
+  "family": {
+    "id": "fam_shift_training",
+    "version": 2
+  },
+  "kind": "presentation",
+  "scope": "section",
+  "count": 1,
+  "scale": "slide",
+  "goal": "train",
+  "topic": "shift_training",
+  "audience": "Новые диспетчеры",
+  "stage": "e2e",
+  "structure": "strict",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 304,
+      "parts": 1,
+      "requirements": 1,
+      "facts": 4,
+      "free_choices": 0,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "cross_format",
+  "prompt": "Создай один учебный слайд с тремя карточками о передаче смены: проверка списка, выделение срочных обращений и передача, подтверждение получения.",
+  "source_refs": [
+    {
+      "id": "src_shift_training",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_shift_slide",
+    "version": 2
+  },
+  "split": "development"
+}

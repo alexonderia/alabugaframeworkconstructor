@@ -1,0 +1,15 @@
+{
+  "id": "mat_dialogue",
+  "version": 1,
+  "role": "generation_material",
+  "provenance": "Синтетическая геометрическая иллюстрация, создана для этого development-набора.",
+  "payload_hash": "6e2ba844d202bb9526a0819c2c12384bcae553eacfa50bbe88f4b22a60dff1cd",
+  "asset_path": "assets/dialogue.svg",
+  "material": {
+    "id": "dialogue",
+    "name": "Диалог",
+    "description": "Схема двух реплик",
+    "src": "assets/dialogue.svg",
+    "category": "illustration"
+  }
+}

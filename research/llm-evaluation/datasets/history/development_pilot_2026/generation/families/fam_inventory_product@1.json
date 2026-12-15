@@ -1,0 +1,21 @@
+{
+  "id": "fam_inventory_product",
+  "version": 1,
+  "split": "development",
+  "base_task": {
+    "id": "web_inventory_features",
+    "version": 1
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_inventory_pitch",
+        "version": 1
+      },
+      "factor": "kind_scope_goal_audience",
+      "held": [
+        "source_refs"
+      ]
+    }
+  ]
+}

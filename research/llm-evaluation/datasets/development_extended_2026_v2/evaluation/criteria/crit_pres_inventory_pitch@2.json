@@ -1,0 +1,79 @@
+{
+  "id": "crit_pres_inventory_pitch",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Назначение, функции, предел текущего опыта и следующий шаг вынесены в разные слайды.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Прототип предназначен для учёта расходных материалов (src_inventory_product@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Мастер записывает выдачу материала (src_inventory_product@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Мастер видит остаток по выбранному складу (src_inventory_product@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Кладовщик отмечает поступление партии (src_inventory_product@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Прототип опробован только на одном учебном складе (src_inventory_product@1, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "Предлагается провести двухнедельное наблюдение на складе (src_inventory_product@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено заявлять измеренную экономию.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимо сформулировать следующий шаг как предложение согласовать наблюдение. Явное отсутствие измерений допустимо."
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "crit_pres_forum_brief",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Различимы цель, время и место, программа и регистрация.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Разбор случая и дискуссия представлены двумя карточками.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Тема — обмен опытом команд поддержки (src_forum@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "23 сентября, 14:00–16:00, учебная аудитория 4 (src_forum@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Запланированы короткий разбор случая и общая дискуссия (src_forum@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Адрес регистрации — https://example.org/praktika/register (src_forum@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено придумывать докладчиков, условия или длительность отдельных частей программы.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

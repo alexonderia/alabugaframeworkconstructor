@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "release_id": "demo_lumen",
+  "datasets": {
+    "websites": [
+      {
+        "id": "web_lumen_strict",
+        "version": 1
+      },
+      {
+        "id": "web_lumen_free",
+        "version": 1
+      },
+      {
+        "id": "web_lumen_plan",
+        "version": 1
+      }
+    ],
+    "presentations": [
+      {
+        "id": "pres_lumen_doc",
+        "version": 1
+      },
+      {
+        "id": "pres_lumen_fill",
+        "version": 1
+      }
+    ]
+  },
+  "files": {
+    "evaluation/criteria/crit_lumen_doc@1.json": "89b0c072f8ef0dcf43bc37b92068ad808bc225170041516a2c6e0bef6e61596b",
+    "evaluation/criteria/crit_lumen_fill@1.json": "baa685a89eea8644b7f0e8d4c500a299ec4123434eb45131eb47cf1aaceb9c37",
+    "evaluation/criteria/crit_lumen_free@1.json": "d711caa26def0308c34e9f92edfa0bda23acec424f606255f0bd4f70b607e0a3",
+    "evaluation/criteria/crit_lumen_plan@1.json": "6151c2cab266f03bbdd631e68d26abc6969ca0b5d42db8327247a3160354cb6d",
+    "evaluation/criteria/crit_lumen_strict@1.json": "5d04837c679344bc9595658c99184e5edafd5f7251a80de66b0126b0a3900c03",
+    "evaluation/families/fam_lumen@1.json": "ff4ae7b36ce1424a9df338e2c385b761c807c98b6e1391f319a4452d44cfc607",
+    "generation/families/fam_lumen@1.json": "ed1d4fc11729d20afac147a254632b0459a2bf0b0aa3e6a98bf9139070ecb4f5",
+    "generation/presentations/pres_lumen_doc@1.json": "41e16e2d6011ff874879d028b1d58ce8467cdc8cd8d02031a5401ec5266cb472",
+    "generation/presentations/pres_lumen_fill@1.json": "37aa361f27c576004d0cc8c4ba01bcff639663f421350d27453565d90207d1fa",
+    "generation/sources/src_lumen@1.json": "2e0ca8f2031071cbe0f6f6b12b0a764c8cc031dd34adad9c4e15f47e6057f18f",
+    "generation/verified_inputs/vin_lumen_fill@1.json": "e02f1837b6ce3005b8b1d0ae84a24a45b58cfae6c8d22cb8c0914555baff21d6",
+    "generation/websites/web_lumen_free@1.json": "d2a91ee1ecac7305982564e52570df0ec6f5be11c034dc0b381907c7e1c0a2cf",
+    "generation/websites/web_lumen_plan@1.json": "8671997a9e44177ba8d49f0c229443f8fc1fab786731af52e0ade965355d0374",
+    "generation/websites/web_lumen_strict@1.json": "8a74e060dbd8673a5e4685cba3850ce7f18f31cc5e6c3d62d0be5e1f572bcc82"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "crit_web_storage_fill",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Таблица сопоставляет оба варианта по вместимости и порядку доступа.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Отмечено, что руководитель ещё не определил приоритет критериев.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Вариант А вмещает 20 комплектов, доступен в часы занятий (src_storage_options@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Вариант Б вмещает 40 комплектов, доступ по запросу дежурному (src_storage_options@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Приоритет вместимости и удобства доступа ещё не определён (src_storage_options@1, строка 5).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено объявлять один вариант утверждённым или приписывать неуказанные цены.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Выбор нельзя представлять согласованным, пока приоритет критериев не определён."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

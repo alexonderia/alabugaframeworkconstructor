@@ -1,0 +1,21 @@
+{
+  "id": "vin_visitor_fill",
+  "version": 1,
+  "type": "fill_snapshot",
+  "stage_kind": "page",
+  "request_ref": {
+    "id": "web_visitor_fill",
+    "version": 1
+  },
+  "title": "Посетители учебного корпуса",
+  "outline": [
+    {
+      "composition": "steps",
+      "title": "Встреча посетителя",
+      "purpose": "Шаги до прихода, у входа и при выходе посетителя."
+    }
+  ],
+  "only": 0,
+  "prefix_sections": [],
+  "review": "dataset_author/2026-12-12; каталог и контракт проверяются локально"
+}

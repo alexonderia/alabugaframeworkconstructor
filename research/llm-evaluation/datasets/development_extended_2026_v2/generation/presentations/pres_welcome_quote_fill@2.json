@@ -1,0 +1,52 @@
+{
+  "id": "pres_welcome_quote_fill",
+  "version": 2,
+  "family": {
+    "id": "fam_welcome_media",
+    "version": 2
+  },
+  "kind": "presentation",
+  "scope": "section",
+  "count": 1,
+  "scale": "slide",
+  "goal": "inform",
+  "topic": "mentor_welcome",
+  "audience": "Новые наставники",
+  "stage": "fill",
+  "structure": "strict",
+  "content_types": [
+    "quote"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 300,
+      "parts": 1,
+      "requirements": 1,
+      "facts": 2,
+      "free_choices": 0,
+      "dependencies": 0,
+      "transformations": 0,
+      "slot_constraints": 2
+    }
+  },
+  "variant": "quote_fill",
+  "prompt": "Заполни слайд цитатой координатора Анны Мировой об обратной связи. Сохрани точные слова и укажи автора.",
+  "source_refs": [
+    {
+      "id": "src_welcome_media",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": {
+    "id": "vin_welcome_quote",
+    "version": 2
+  },
+  "criteria": {
+    "id": "crit_pres_welcome_quote_fill",
+    "version": 2
+  },
+  "split": "development"
+}

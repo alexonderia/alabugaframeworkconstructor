@@ -1,0 +1,49 @@
+{
+  "id": "web_return_free",
+  "version": 3,
+  "family": {
+    "id": "fam_equipment_return",
+    "version": 3
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 3,
+  "scale": "document",
+  "goal": "internal_process",
+  "topic": "equipment_return",
+  "audience": "Сотрудники компании",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 355,
+      "parts": 3,
+      "requirements": 1,
+      "facts": 7,
+      "free_choices": 2,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "free_structure",
+  "prompt": "Подготовь для сотрудников страницу из трёх секций о внутреннем процессе возврата оборудования. Объясни передачу ноутбука, проверку и действия при отсутствии зарядного устройства, а также закрытие заявки. Выбери порядок секций самостоятельно.",
+  "source_refs": [
+    {
+      "id": "src_equipment_return",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_return_free",
+    "version": 3
+  },
+  "split": "development"
+}

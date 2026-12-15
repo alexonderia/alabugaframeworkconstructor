@@ -1,0 +1,136 @@
+{
+  "id": "crit_web_move_complete",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Каждой из пяти секций отведена собственная функция: цель и окно, подготовка, недоступность, проверка либо действия по результату.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "В секции подготовки используется блок карточек.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_3",
+      "description": "Выгрузка и резервное копирование разведены по разным карточкам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Цель работ — перенести внутренний портал «Маяк» на новый сервер (src_move_plan@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Карточка ИТ-службы называет 18 марта датой переноса (src_move_plan@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Окно из карточки ИТ-службы длится с 20:00 до 22:00 (src_move_plan@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Портал будет недоступен в окно переноса (src_move_plan@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "До переноса владелец раздела выгружает незавершённые заявки (src_move_plan@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "До работ ИТ-служба сохраняет резервную копию (src_move_plan@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "После переноса ИТ-служба проверяет вход (src_move_plan@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_8",
+      "description": "После переноса ИТ-служба проверяет доступность заявок (src_move_plan@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_9",
+      "description": "При неуспешной проверке входа ИТ-служба восстанавливает резервную копию (src_move_plan@1, строка 7).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_10",
+      "description": "При успешной проверке владелец раздела подтверждает доступность материалов (src_move_plan@1, строка 8).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено обещать перенос без потери данных.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено добавлять к датам из источников ещё одну дату переноса.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Две карточки подготовки допустимы. Допустим и другой поддерживаемый размер блока, если все карточки описывают разные подтверждённые действия подготовки.",
+    "При единственной дате достаточно передать её как дату из плана без формального названия карточки."
+  ]
+}

@@ -1,0 +1,1078 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alabuga.local/llm-evaluation/bridge.schema.json",
+  "$defs": {
+    "Route": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hardware_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transport_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "provider_id",
+        "configuration_ref",
+        "hardware_ref",
+        "transport_ref"
+      ],
+      "additionalProperties": false
+    },
+    "VerifiedState": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "full_outline",
+            "fill_snapshot"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outline": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "only": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prefix_sections": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "maxItems": 5
+        },
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "outline",
+        "only",
+        "prefix_sections",
+        "origin"
+      ],
+      "additionalProperties": false
+    },
+    "Start": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "const": "1.0"
+            },
+            "type": {
+              "const": "start"
+            },
+            "run_id": {
+              "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+            },
+            "mode": {
+              "const": "catalog"
+            }
+          },
+          "required": [
+            "v",
+            "type",
+            "run_id",
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "v": {
+              "const": "1.0"
+            },
+            "type": {
+              "const": "start"
+            },
+            "run_id": {
+              "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+            },
+            "mode": {
+              "enum": [
+                "execute",
+                "preview",
+                "replay"
+              ]
+            },
+            "profile": {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/profile"
+            },
+            "request": {
+              "type": "object"
+            },
+            "materials": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "maxItems": 6
+            },
+            "verified_state": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/VerifiedState"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "routing": {
+              "type": "object",
+              "properties": {
+                "outline": {
+                  "$ref": "#/$defs/Route"
+                },
+                "fill": {
+                  "$ref": "#/$defs/Route"
+                }
+              },
+              "required": [
+                "outline",
+                "fill"
+              ],
+              "additionalProperties": false
+            },
+            "prompt_profile_ref": {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+            },
+            "deadlines": {
+              "type": "object",
+              "properties": {
+                "call_ms": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "run_ms": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "call_ms",
+                "run_ms"
+              ],
+              "additionalProperties": false
+            },
+            "history": {
+              "$ref": "#/$defs/History"
+            },
+            "policy": {
+              "enum": [
+                "first",
+                "automatic"
+              ]
+            },
+            "preview_target": {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "enum": [
+                    "outline",
+                    "fill"
+                  ]
+                },
+                "section_index": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "attempt": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "stage",
+                "section_index",
+                "attempt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "v",
+            "type",
+            "run_id",
+            "mode",
+            "profile",
+            "request",
+            "materials",
+            "verified_state",
+            "routing",
+            "prompt_profile_ref",
+            "deadlines"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "replay"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "history",
+                  "policy"
+                ],
+                "not": {
+                  "required": [
+                    "preview_target"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "execute"
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "history"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "policy"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "preview_target"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "preview"
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "policy"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "StatusPayload": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "context": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "loaded": {}
+      },
+      "required": [
+        "model",
+        "version",
+        "digest",
+        "context"
+      ],
+      "additionalProperties": false
+    },
+    "Call": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": "1.0"
+        },
+        "type": {
+          "const": "call"
+        },
+        "run_id": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "op": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/op"
+        },
+        "stage": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/stage"
+        },
+        "route_phase": {
+          "enum": [
+            "outline",
+            "fill"
+          ]
+        },
+        "section_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "started_at": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/timestamp"
+        },
+        "offset_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "route": {
+          "$ref": "#/$defs/Route"
+        },
+        "arguments": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "system": {
+                  "type": "string"
+                },
+                "user": {
+                  "type": "string"
+                },
+                "format": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "system",
+                "user",
+                "format"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "context": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prompt": {
+                      "type": "string"
+                    },
+                    "audience": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "prompt",
+                    "audience",
+                    "sources"
+                  ],
+                  "additionalProperties": false
+                },
+                "prompt_profile_ref": {
+                  "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+                }
+              },
+              "required": [
+                "request",
+                "prompt_profile_ref"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "run_id",
+        "call_id",
+        "op",
+        "stage",
+        "route_phase",
+        "section_index",
+        "attempt",
+        "started_at",
+        "offset_ms",
+        "route",
+        "arguments",
+        "context"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stage": {
+                "const": "connection"
+              },
+              "section_index": {
+                "const": null
+              },
+              "arguments": {
+                "const": null
+              },
+              "context": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "stage": {
+                "enum": [
+                  "outline",
+                  "fill"
+                ]
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "context": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "fill"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "section_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "section_index": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Result": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": "1.0"
+        },
+        "type": {
+          "const": "result"
+        },
+        "run_id": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "enum": [
+            "ok",
+            "error"
+          ]
+        },
+        "payload": {},
+        "error": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/error"
+        },
+        "effective_prompt": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/promptMessages"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_availability": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/rawAvailability"
+        },
+        "raw_response": {
+          "type": "string"
+        },
+        "wire_request": {},
+        "http_response": {
+          "type": "string"
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finish_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/usage"
+        },
+        "telemetry": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/TelemetrySample"
+          }
+        },
+        "requested_parameters": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/parameters"
+        },
+        "effective_parameters": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/parameters"
+        },
+        "residency_state": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/residency"
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "run_id",
+        "call_id",
+        "outcome",
+        "effective_prompt",
+        "raw_availability"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "payload"
+            ],
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "error"
+            ],
+            "not": {
+              "required": [
+                "payload"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_availability": {
+                "const": "available"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "raw_response"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "raw_response"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Cancel": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": "1.0"
+        },
+        "type": {
+          "const": "cancel"
+        },
+        "run_id": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "run_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "Trace": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": "1.0"
+        },
+        "type": {
+          "const": "trace"
+        },
+        "run_id": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+        },
+        "event_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event": {
+          "enum": [
+            "environment",
+            "snapshot",
+            "compiled",
+            "stage_start",
+            "stage_end",
+            "model_result",
+            "preview"
+          ]
+        },
+        "timestamp": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/timestamp"
+        },
+        "offset_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "call_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "enum": [
+                "connection",
+                "outline",
+                "fill",
+                "check"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "section_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "data": {}
+      },
+      "required": [
+        "v",
+        "type",
+        "run_id",
+        "event_index",
+        "event",
+        "timestamp",
+        "offset_ms",
+        "call_id",
+        "stage",
+        "section_index",
+        "attempt",
+        "data"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"event": {"const": "model_result"}}},
+          "then": {"properties": {"data": {"$ref": "#/$defs/ModelResultTrace"}}}
+        },
+        {
+          "if": {"properties": {"event": {"const": "preview"}}},
+          "then": {"properties": {"data": {"$ref": "#/$defs/Call"}}}
+        }
+      ]
+    },
+    "ModelResultTrace": {
+      "type": "object",
+      "properties": {
+        "record": {"$ref": "#/$defs/CallRecord"},
+        "replayed": {"type": "boolean"},
+        "elapsed_ms": {"type": ["integer", "null"], "minimum": 0},
+        "validation_elapsed_ms": {"type": "integer", "minimum": 0},
+        "raw_validation": {"$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/validation"},
+        "parsed_validation": {"$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/validation"}
+      },
+      "required": ["record", "replayed", "elapsed_ms", "validation_elapsed_ms", "raw_validation", "parsed_validation"],
+      "additionalProperties": false
+    },
+    "Done": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": "1.0"
+        },
+        "type": {
+          "const": "done"
+        },
+        "run_id": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "infra",
+            "preview",
+            "first_stopped"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/timestamp"
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stage_timings": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/stageTiming"
+          }
+        },
+        "draft": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preview": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Call"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "run_id",
+        "status",
+        "reason",
+        "started_at",
+        "elapsed_ms",
+        "retries",
+        "stage_timings",
+        "draft",
+        "document",
+        "document_issues",
+        "preview"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "const": "1.0"
+        },
+        "type": {
+          "const": "error"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/runId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "call_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "v",
+        "type",
+        "run_id",
+        "call_id",
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "CallRecord": {
+      "type": "object",
+      "properties": {
+        "call": {"$ref": "#/$defs/Call"},
+        "result": {"$ref": "#/$defs/Result"},
+        "sha256": {"$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"}
+      },
+      "required": ["call", "result", "sha256"],
+      "additionalProperties": false
+    },
+    "History": {
+      "type": "object",
+      "properties": {
+        "environment_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "context_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "records": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/CallRecord"}
+        },
+        "effective_requests": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/promptMessages"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "environment_digest",
+        "context_digest",
+        "records",
+        "effective_requests"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

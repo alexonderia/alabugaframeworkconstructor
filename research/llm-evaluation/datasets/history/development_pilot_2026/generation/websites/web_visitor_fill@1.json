@@ -1,0 +1,53 @@
+{
+  "id": "web_visitor_fill",
+  "version": 1,
+  "family": {
+    "id": "fam_visitor_instruction",
+    "version": 1
+  },
+  "kind": "page",
+  "scope": "section",
+  "count": 1,
+  "scale": "section",
+  "goal": "instruct",
+  "topic": "visitor_process",
+  "audience": "Принимающие сотрудники",
+  "stage": "fill",
+  "structure": "strict",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 346,
+      "parts": 1,
+      "requirements": 2,
+      "facts": 4,
+      "free_choices": 0,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Заполни секцию «Встреча посетителя» тремя карточками по инструкции: до прихода, у входа, при выходе. Укажи действия принимающего сотрудника, посетителя и дежурного.",
+  "source_refs": [
+    {
+      "id": "src_visitor_instruction",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": {
+    "id": "vin_visitor_fill",
+    "version": 1
+  },
+  "criteria": {
+    "id": "crit_web_visitor_fill",
+    "version": 1
+  },
+  "split": "development"
+}

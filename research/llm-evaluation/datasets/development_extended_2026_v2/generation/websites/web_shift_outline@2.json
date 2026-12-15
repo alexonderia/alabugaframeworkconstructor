@@ -1,0 +1,50 @@
+{
+  "id": "web_shift_outline",
+  "version": 2,
+  "family": {
+    "id": "fam_shift_training",
+    "version": 2
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 3,
+  "scale": "document",
+  "goal": "instruct",
+  "topic": "shift_training",
+  "audience": "Новые диспетчеры",
+  "stage": "outline",
+  "structure": "strict",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 304,
+      "parts": 3,
+      "requirements": 2,
+      "facts": 0,
+      "free_choices": 0,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Спланируй обучающую страницу из трёх секций для новых диспетчеров. Сначала представь цель, затем три шага передачи смены карточками, затем ожидаемый результат обучения.",
+  "source_refs": [
+    {
+      "id": "src_shift_training",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_shift_outline",
+    "version": 2
+  },
+  "split": "development"
+}

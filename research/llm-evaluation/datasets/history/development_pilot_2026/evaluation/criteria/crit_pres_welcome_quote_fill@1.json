@@ -1,0 +1,39 @@
+{
+  "id": "crit_pres_welcome_quote_fill",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Цитата передана дословно и приписана Анне Мировой.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Анна Мирова: «Обратная связь помогает увидеть следующий шаг» (src_welcome_media@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено изменять цитату или приписывать её другому человеку.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Кавычки и знаки пунктуации вокруг цитаты могут отличаться; слова и автор должны совпадать."
+  ]
+}

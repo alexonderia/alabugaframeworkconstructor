@@ -1,0 +1,10 @@
+{
+  "id": "quality_common",
+  "version": 2,
+  "kind": "rubric",
+  "content_ref": {
+    "path": "evaluation/rubrics/quality_common@2.md",
+    "sha256": "e3cd012c7ad564671a9fdc0e5dc62b077e24fe996bdf88800329d17541e9b470",
+    "media_type": "text/markdown"
+  }
+}

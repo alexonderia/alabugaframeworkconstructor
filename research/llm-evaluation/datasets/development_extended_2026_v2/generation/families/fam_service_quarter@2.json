@@ -1,0 +1,28 @@
+{
+  "id": "fam_service_quarter",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "pres_quarter_clean",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_quarter_noise",
+        "version": 2
+      },
+      "factor": "source_state",
+      "held": [
+        "kind",
+        "scope",
+        "count",
+        "goal",
+        "audience",
+        "prompt",
+        "stage",
+        "content_types"
+      ]
+    }
+  ]
+}

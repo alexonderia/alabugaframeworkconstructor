@@ -1,0 +1,97 @@
+{
+  "id": "crit_pres_quarter_noise",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Указаны период, результаты, основная тема и следующий шаг.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Три количества показаны показателями с правильными подписями.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_3",
+      "description": "Заметки по благоустройству не включены в содержание отчёта.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Отчёт относится ко второму кварталу (src_service_quarter@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Поступило 120, закрыто 110 обращений (src_service_quarter@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "На конец квартала открыто 20 обращений (src_service_quarter@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Самая частая тема — доступ к общим папкам (src_service_quarter@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Команда планирует пересмотреть инструкцию по доступу в следующем квартале (src_service_quarter@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено считать разность 120 и 110 числом открытых на конец квартала заявок; начальный остаток не задан.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено утверждать, что пересмотр инструкции уже выполнен.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Открытый остаток на конец периода не равен автоматически разности входящих и закрытых."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

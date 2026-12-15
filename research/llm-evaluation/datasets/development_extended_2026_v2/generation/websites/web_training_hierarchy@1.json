@@ -1,0 +1,50 @@
+{
+  "id": "web_training_hierarchy",
+  "version": 1,
+  "family": {
+    "id": "fam_training_hierarchy",
+    "version": 1
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 4,
+  "scale": "document",
+  "goal": "inform",
+  "topic": "training_hierarchy",
+  "audience": "Новые сотрудники склада",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "medium",
+    "counts": {
+      "source_chars": 569,
+      "parts": 4,
+      "requirements": 3,
+      "facts": 7,
+      "free_choices": 3,
+      "dependencies": 0,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Создай информационную страницу из четырёх секций для новых сотрудников склада. Главное — объяснить, что до самостоятельной работы нужно пройти вводный инструктаж. Укажи кто проводит инструктаж, что происходит после него и как уточнить время; второстепенные сведения размести соразмерно их важности.",
+  "source_refs": [
+    {
+      "id": "src_training_hierarchy",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_training_hierarchy",
+    "version": 1
+  },
+  "split": "development"
+}

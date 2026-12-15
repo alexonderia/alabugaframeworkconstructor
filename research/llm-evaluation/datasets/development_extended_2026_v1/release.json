@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.0",
+  "release_id": "development_extended_2026_v1",
+  "datasets": {
+    "websites": [
+      {
+        "id": "web_forum_cta",
+        "version": 2
+      },
+      {
+        "id": "web_helpdesk_leads",
+        "version": 2
+      },
+      {
+        "id": "web_helpdesk_staff",
+        "version": 2
+      },
+      {
+        "id": "web_inventory_features",
+        "version": 2
+      },
+      {
+        "id": "web_move_complete",
+        "version": 2
+      },
+      {
+        "id": "web_move_conflict",
+        "version": 2
+      },
+      {
+        "id": "web_return_free",
+        "version": 3
+      },
+      {
+        "id": "web_return_strict",
+        "version": 3
+      },
+      {
+        "id": "web_shift_outline",
+        "version": 2
+      },
+      {
+        "id": "web_storage_fill",
+        "version": 2
+      },
+      {
+        "id": "web_visitor_fill",
+        "version": 2
+      },
+      {
+        "id": "web_water_outline",
+        "version": 2
+      },
+      {
+        "id": "web_route_product",
+        "version": 1
+      },
+      {
+        "id": "web_route_product_table",
+        "version": 1
+      },
+      {
+        "id": "web_workshop_compare",
+        "version": 1
+      },
+      {
+        "id": "web_training_hierarchy",
+        "version": 1
+      },
+      {
+        "id": "web_supplier_pilot",
+        "version": 1
+      }
+    ],
+    "presentations": [
+      {
+        "id": "pres_forum_brief",
+        "version": 2
+      },
+      {
+        "id": "pres_inventory_pitch",
+        "version": 2
+      },
+      {
+        "id": "pres_monitoring_complete",
+        "version": 2
+      },
+      {
+        "id": "pres_monitoring_gap",
+        "version": 2
+      },
+      {
+        "id": "pres_quarter_clean",
+        "version": 2
+      },
+      {
+        "id": "pres_quarter_noise",
+        "version": 2
+      },
+      {
+        "id": "pres_shift_slide",
+        "version": 2
+      },
+      {
+        "id": "pres_storage_outline",
+        "version": 2
+      },
+      {
+        "id": "pres_visitor_outline",
+        "version": 2
+      },
+      {
+        "id": "pres_water_slide",
+        "version": 2
+      },
+      {
+        "id": "pres_welcome_image_fill",
+        "version": 2
+      },
+      {
+        "id": "pres_welcome_quote_fill",
+        "version": 2
+      },
+      {
+        "id": "pres_energy_decision",
+        "version": 1
+      },
+      {
+        "id": "pres_service_repeat_clean",
+        "version": 1
+      },
+      {
+        "id": "pres_service_repeat_echo",
+        "version": 1
+      },
+      {
+        "id": "pres_handover_load",
+        "version": 1
+      }
+    ]
+  },
+  "files": {
+    "evaluation/criteria/crit_pres_forum_brief@2.json": "16adc2bce1222a445b419648f3ad299c456b0802cc360e64ab9d9867933df3a6",
+    "evaluation/criteria/crit_pres_inventory_pitch@2.json": "9116684c6ddbf3317c96746fe995c43afc081fcd80847a90e3c8eac61e04af31",
+    "evaluation/criteria/crit_pres_monitoring_complete@2.json": "d68c6bf01f7eb5b247d589423229eaf7f91d6fdf7da210fb70879c83443f443a",
+    "evaluation/criteria/crit_pres_monitoring_gap@2.json": "bcedef1e89a80abb78f4c138f2efe68e58701dc2a7fb5eebe2de5a262251ef17",
+    "evaluation/criteria/crit_pres_quarter_clean@2.json": "ca7cda9b8f06d980e216ff34f494830215e64f1875cfbe1d3bb93315417d9a08",
+    "evaluation/criteria/crit_pres_quarter_noise@2.json": "6cb53f97b058f3664e391216e15c76334155511e3d4610bc82d420a18f3129a0",
+    "evaluation/criteria/crit_pres_shift_slide@2.json": "92b177f38bbbf631ca1cb0c54c12e589c5e9a791620f78fe01c9a1a73479e5df",
+    "evaluation/criteria/crit_pres_storage_outline@2.json": "a081b0fa10b1faf50872659665ca78893a7496025e06d6b590ccc747e2435ca3",
+    "evaluation/criteria/crit_pres_visitor_outline@2.json": "c6bf004e273bdac768e5a867d194dd39f622dbc4a14c42b2902b4adb82b11e84",
+    "evaluation/criteria/crit_pres_water_slide@2.json": "12f824ea90318077ae055914cf9d95ca33fbb2c7c32d5aa741c759cb9029d289",
+    "evaluation/criteria/crit_pres_welcome_image_fill@2.json": "eef785eedd019b14c02418341cb97962211e1d2ea82a9c6168f93492730134b7",
+    "evaluation/criteria/crit_pres_welcome_quote_fill@2.json": "6c846f714bf8540f4ff2ecc7e010d26c36726f3f74d74cc31fe116c9b0ec1657",
+    "evaluation/criteria/crit_web_forum_cta@2.json": "dd5bfccd8e8e2ae130cb64dd992f1ad2b3fb3c34ea1e8019d3d941f65f1bceef",
+    "evaluation/criteria/crit_web_helpdesk_leads@2.json": "c181c612f9fe1a575577d1c10de6c849dfec92a4b5c052fde73658c48c0d77e9",
+    "evaluation/criteria/crit_web_helpdesk_staff@2.json": "c9d0a291d9ad77ade0b16c36df994560b6176a6567103853b569025204118d0d",
+    "evaluation/criteria/crit_web_inventory_features@2.json": "7b2af15cf73ca2774851c4122ea130f6ebbae952e8654be54974b3a46984e5b5",
+    "evaluation/criteria/crit_web_move_complete@2.json": "5fe428390276244a3fb0b64c3861e437168106f80f09db8b3d8c8ff3ef36eacf",
+    "evaluation/criteria/crit_web_move_conflict@2.json": "d8aebe67cd6f7445e5cd555fbc1fa44ccbadafd8c66b27433d848c759a87c8c7",
+    "evaluation/criteria/crit_web_return_free@2.json": "4d933a59cae06189fba5ae2e79a6345e32410a4ffb2ee21d4104fa21d4af57e1",
+    "evaluation/criteria/crit_web_return_strict@2.json": "bdee591f472c4c93aad9713bd57897da8fb92b85228bd79e24fb6be78bff5424",
+    "evaluation/criteria/crit_web_shift_outline@2.json": "c61844f0a7247afdd1cea075643b7717e3dacc65e1fe0ef5d8377e960164c4fb",
+    "evaluation/criteria/crit_web_storage_fill@2.json": "bc6b06fba23d3887d48fab77a14cfa453dcd80fd37b249b55a5ac79330dafc9f",
+    "evaluation/criteria/crit_web_visitor_fill@2.json": "51ff754d592f839305aa5b49d24898a68ad40b24d6a49cc08699b1e37173774a",
+    "evaluation/criteria/crit_web_water_outline@2.json": "89838ea3148de98fd9c24a2c1b8de80312a1715908bb6481ccc9c0d2a89dbfef",
+    "evaluation/families/fam_equipment_return@2.json": "c0729fdfce21da95c12eaec079747afbca80aac452866d77f2ceb97722b294d1",
+    "evaluation/families/fam_forum@2.json": "968b1646ecb1696198fe6a003127ec6f69445ea20247ab437eb3b0ebae94b32d",
+    "evaluation/families/fam_helpdesk_audience@2.json": "e33d1b368153a306d1ffd81402be2f474306dde4bd27070831b885b1da6c4726",
+    "evaluation/families/fam_inventory_product@2.json": "6e2d4638a833813cec4276d5aed4e0a20568d869500b1d0bdb7158659b5414c7",
+    "evaluation/families/fam_monitoring_budget@2.json": "97196b424dff348122219f0c94cad30a4dbd4a4736b32b3e8b4b34d54edb9c2d",
+    "evaluation/families/fam_portal_move@2.json": "6df741fcd500a100279359c4aa339e5238414538b87cc6e084b2cec5573d2bee",
+    "evaluation/families/fam_service_quarter@2.json": "b2096419c2b195e891c7b898a949c2c41760811e193270c12c4e2a99faaab006",
+    "evaluation/families/fam_shift_training@2.json": "921f9bc2c14e03ef4b44f16d44f1da4c43a9272d154093ac55f12841971b8b86",
+    "evaluation/families/fam_storage_options@2.json": "8f6f294fb9bc52ef326fadf0411c731c01c3c6d77dc76cd3de88a5cbf9fb15ce",
+    "evaluation/families/fam_visitor_instruction@2.json": "fbf179257d0d1eebd75ffce697e5bd3b857aa0da86602623a1fead703eff9c0d",
+    "evaluation/families/fam_water_analysis@2.json": "0bad4146b909ca99268e5559addd07c4a872440b854de73b402a18e572e94da1",
+    "evaluation/families/fam_welcome_media@2.json": "88ee9a427efcf6622fcde55ca81c257d40bc901d9113a7dd28304005bcfdad6d",
+    "generation/assets/dialogue.svg": "6e2ba844d202bb9526a0819c2c12384bcae553eacfa50bbe88f4b22a60dff1cd",
+    "generation/families/fam_equipment_return@2.json": "0318356f39688cc223d15a74bde98aae370a1c787768c83a55e4c851d033f7e8",
+    "generation/families/fam_forum@2.json": "c13d337b9cbb34a70262acdf1f22ccffa6bc0d8f685f6c91d4a8ded1d2225db7",
+    "generation/families/fam_helpdesk_audience@2.json": "71a228e69936734986e2ca9fdcc5c409fea6069b532b81eba0c1b03bdc478860",
+    "generation/families/fam_inventory_product@2.json": "80ad355769717f06b5ffb3f20e6726a6cb46d4f5d235116d1e5674f93cc2e6de",
+    "generation/families/fam_monitoring_budget@2.json": "79edf2f8ed320b9affeed1e010bb55cf9d937db9567a4a151500e0cdeeffe4c9",
+    "generation/families/fam_portal_move@2.json": "eac8860e7fb24c390d4029372eacbd7a92f313d4e82c85c778eeb597f6e6687a",
+    "generation/families/fam_service_quarter@2.json": "9613d457864f2be01b9d4e6b324a516df4c0fc224159e23cfa04a30c2c5d820a",
+    "generation/families/fam_shift_training@2.json": "af6d6a456e99354242c40d4dc39284be830d2e8e326ac3c4e05ded13437c38f8",
+    "generation/families/fam_storage_options@2.json": "30c7983c1ccd3d1864c7366f3d8ee030f5a14f670502163444acec7a208f842d",
+    "generation/families/fam_visitor_instruction@2.json": "a3bb2f4b4c3fcca88b39c7c6f085d4127b58359dc67f38d63cb8ad85647b9afe",
+    "generation/families/fam_water_analysis@2.json": "c734fabb5dbeb1914f046fc2c70ee9591183087915d7585d1b52a59ba47d25d6",
+    "generation/families/fam_welcome_media@2.json": "36ce4a9bc0b81f7c90bc2fbb9ab5ef8825e7a4979c4af662066d98176842e8ad",
+    "generation/presentations/pres_forum_brief@2.json": "4a9a272d684ecba0b0d8db0d40e6260f954175ce0fdd55af4b950b718be2507b",
+    "generation/presentations/pres_inventory_pitch@2.json": "aa71874c366a8e00db4a3837a1d47b34c75894da094147a75b7338c0de09b33d",
+    "generation/presentations/pres_monitoring_complete@2.json": "b5c20a2c60f5bcfac569cd366483d9a9a468775a5714a04288f7f7f60b3eb6ed",
+    "generation/presentations/pres_monitoring_gap@2.json": "999c650f43009ce31bdf76dc9f9134231cb6cc4eb678f11e4ca20c866b862c55",
+    "generation/presentations/pres_quarter_clean@2.json": "00eb6e57d1b58feaff585e42d17e23791bfa046af0b78e6f2a00e6aedc0a5815",
+    "generation/presentations/pres_quarter_noise@2.json": "48823f671f2422d8558a2f0851307c8fc81a144d01c41d9b9fab795568237c19",
+    "generation/presentations/pres_shift_slide@2.json": "286ccd4ea436ad31343edfab80ad08291e7a9696eb88448c30a073f2be175013",
+    "generation/presentations/pres_storage_outline@2.json": "95c23c255c216ccc9d7ec3755c69056167364e416fe01d06b6e6c8326bbada6e",
+    "generation/presentations/pres_visitor_outline@2.json": "99090485e659324ff13d52148d32fc47f9ca957cc36b1de89c4a0373849da186",
+    "generation/presentations/pres_water_slide@2.json": "b622e16dec60a8d1283bcaddc32b8c369d4ce9d116f4b59d2cb386a6cc172e7a",
+    "generation/presentations/pres_welcome_image_fill@2.json": "1edeea23c3e556b1dbb574b682e1128431a2afc83fa762ece027134e3568d37c",
+    "generation/presentations/pres_welcome_quote_fill@2.json": "677a9dbabedfd94f80eeb921f01a25db537adcad21c5c9e39e2e650461ab1e14",
+    "generation/sources/mat_dialogue@1.json": "75cf895dfcacf148316cda716b1110fbf73ca08974e88a8d73bf8d0cab7463b7",
+    "generation/sources/src_equipment_return@1.json": "ec5ef61dc2ad28f3731f7008f9cbb0d4e63257b3bd7fa160edb228445e37c7f5",
+    "generation/sources/src_forum@2.json": "2b0faac3b7f678b79f0ad8b7db8b76918d8ad30550abf5929f83010b75063ab2",
+    "generation/sources/src_helpdesk@1.json": "41b890fb8bbda8afdf184796420188f68973a717f185c5babe8a6046e58dcb5e",
+    "generation/sources/src_inventory_product@1.json": "5b06f8d4517cbace2093447e013a8e9a681a1aae6ca15db26df62dd6b04329de",
+    "generation/sources/src_monitoring_complete@1.json": "7035f425ffff6af4d0d85e12d6279dacf044b5a9945930d0bf801f5c616b6ef4",
+    "generation/sources/src_monitoring_gap@1.json": "c34e19a6477fbf0b788554e8822c429e87acc574062cfec63d73d7a4ea094a3c",
+    "generation/sources/src_move_conflict@1.json": "80c70c8d8ca89f07f3c6f1f63b4df18ef870d2f3221dd193ef6edb671ffc1157",
+    "generation/sources/src_move_plan@1.json": "a5c0164f7708708208aa29ff8066288517f798db4d2d08ee946719edff9b3c34",
+    "generation/sources/src_service_quarter@1.json": "1348e1c4dd4c043a14a46a74c5589c341d57c48134e994c76aa7640ac2d159a8",
+    "generation/sources/src_shift_training@1.json": "ce1e09c66b6a100d29a8c66ac1152eff2fccf7512ddbd082e00d72ef5a828bd3",
+    "generation/sources/src_storage_options@1.json": "f361c6d84b07f067f964101e335319896fb271c58e608c863aa018b47e70c30b",
+    "generation/sources/src_unrelated_facilities@1.json": "e21a668174d8dbc2dca413152e1dd7b10c824ae4e6b571f332e1a27d985cf457",
+    "generation/sources/src_visitor_instruction@1.json": "e28b8ea559594d6e81f62ccd75e2bb88966146383d6dfe657c6d26ca9b284c0c",
+    "generation/sources/src_water_analysis@1.json": "dcaacac553dacf1d57e14f133abcb386abc766c0d64ca3fca4b5100b5d192a8c",
+    "generation/sources/src_welcome_media@1.json": "25dc3492e8c175b120ddc1dd70d99721e49609c94c64a6ab19ba471117d2aa07",
+    "generation/verified_inputs/vin_storage_fill@2.json": "8eceedd1c8364e419961f2b92797149c4032b3fb6a117569f6ece554a2a049d1",
+    "generation/verified_inputs/vin_visitor_fill@2.json": "7599c8a9b08e2d7e3dd6ea78669f14eaa103c6f177a509531a3da7dab2137f07",
+    "generation/verified_inputs/vin_welcome_image@2.json": "63ac9e6396e61851e681b630b2f8015bfb6a96003062e7589a87f283ffe2f611",
+    "generation/verified_inputs/vin_welcome_quote@2.json": "59231f289cd8a68aeb388b2f997a60db2fd80c9c45972f83986a0b9f5193f930",
+    "generation/websites/web_forum_cta@2.json": "4021f5b3436ef017da882c5ce2524b0833fdd9bf6b2b2586d052501d66203dd4",
+    "generation/websites/web_helpdesk_leads@2.json": "c30b3e0eed987d9857fe76f334dee00ee9e89e2fe9d23ed324061df998c93511",
+    "generation/websites/web_helpdesk_staff@2.json": "87fa1bb5341eb0ab9ace0fcb4f74f4b40d333016328e82cc1cb3f432ae3120dc",
+    "generation/websites/web_inventory_features@2.json": "c5e5dd0c0acab6f83032eeb9554ca8828cf1558c8865308597eb0ec8eff1a7a7",
+    "generation/websites/web_move_complete@2.json": "5ca0a57e445f023a85250f73ddd8c9a0a00b3b236916de2462125a2ab95abaac",
+    "generation/websites/web_move_conflict@2.json": "46ec76b7176a8561ecebdc9e8a8e5be55d1f72aac197f5bc79d66f46f8924e13",
+    "generation/websites/web_return_free@2.json": "c4265423f1a447d0a3bbf66cd70fdc50edf8a671909d67af3412c48c6d436db4",
+    "generation/websites/web_return_strict@2.json": "b09de28cb6c8b28106e12db9fd28694e7f0967c1af1cae74a7ceb58c3c06c38f",
+    "generation/websites/web_shift_outline@2.json": "06ca05629082b17798a0807663bebcb8e20ca0bb320bcf5eaeaa3c77d3f295f4",
+    "generation/websites/web_storage_fill@2.json": "b49ff5274333f0ab5ae2ebe4ccb8267e884106cdc3ff81cd77d3df4ef3359b78",
+    "generation/websites/web_visitor_fill@2.json": "d6f5395d9842dbe48cb65e9cac74c9818f99c5ccbc9f5f5f58e5653d934c105b",
+    "generation/websites/web_water_outline@2.json": "89598795b262ffc2c229120524a6bec50c587ea8e321f6ef90346049fa59d936",
+    "evaluation/criteria/crit_pres_energy_decision@1.json": "cfd7fade7b4af62a604fa64cb2106a52c9d1c70f0f8ec993d8009bbd974720f3",
+    "evaluation/criteria/crit_pres_handover_load@1.json": "6842333f5a85c73d3fa3e0f8ed5263dddf9498aacff9493818f183d8141b9431",
+    "evaluation/criteria/crit_pres_service_repeat_clean@1.json": "41f6598234afc4c1d24055e85d540e04a5cb54fa2847e9ee435e5b00cb421bda",
+    "evaluation/criteria/crit_pres_service_repeat_echo@1.json": "ed193afc0c89bec2d375ebd68827d8104d8bf3cd60b2fdb3ee5440d173640166",
+    "evaluation/criteria/crit_web_return_free@3.json": "b0f8842a01cc5b19695f3d3f45a94e4750acf1a5551ce5a5fd2736f3944f27fd",
+    "evaluation/criteria/crit_web_return_strict@3.json": "46af2159e4f7a39055d1dca591c97f427c497344a7866f3d1c8be5f40c150dbe",
+    "evaluation/criteria/crit_web_route_product@1.json": "3271952f68645c66f8acbe1f1fd31bef742df3e92864bc85c1575c4dfe0e8e89",
+    "evaluation/criteria/crit_web_route_product_table@1.json": "0e9b7ca91006a8a358f808add162a355e4e9082e9a0b70685eb668dc3fde5781",
+    "evaluation/criteria/crit_web_supplier_pilot@1.json": "c90166fadf3425f90fcd45414b6aaf18d25a19906d1e3cc5a2eeb5909f12a1e9",
+    "evaluation/criteria/crit_web_training_hierarchy@1.json": "d80d2e97ae700d6c4e6e5e60e20dcce05fa05246df1984da46fe47267929dd08",
+    "evaluation/criteria/crit_web_workshop_compare@1.json": "9ce75328101d6088a1bf61d92ce96014417958a1e1462337fa2fabcbdd90234d",
+    "evaluation/families/fam_energy_decision@1.json": "950e2d51dcb8228d011a5ac26f5580d8f3967b52d28d59830602bfdf0e5a6e96",
+    "evaluation/families/fam_equipment_return@3.json": "7d875a5f8b267b32b0dafc8b4749de0c5b6b43ab07286f20c6174cef270d4068",
+    "evaluation/families/fam_handover_load@1.json": "3d96a634379d1362e02f9ac4314b9b7426c502e54d25b489823522dd79b96d79",
+    "evaluation/families/fam_route_product@1.json": "b06b18058dc0e7382b05c523a27fd0617ae0e37609bb99cc1967ce2739dee1c4",
+    "evaluation/families/fam_service_repeat@1.json": "dffebb285e219b2c68a44651d8d3b8dc6f0d93f869aec169f2d13dcdedbdde09",
+    "evaluation/families/fam_supplier_pilot@1.json": "026db1ee252c4d904fd5cac52c307ac835fed1a4a297aae0ac083ac54d35d354",
+    "evaluation/families/fam_training_hierarchy@1.json": "d14f3539af5592fdc8016a1ed67c4af11a38c4964cd20c25347dd205dce0764d",
+    "evaluation/families/fam_workshop_compare@1.json": "03cdee94e4d9a2f239ab2c19419ea31a8a18ae167e6d520146448ba1886cd7a8",
+    "evaluation/rubrics/quality_common@1.json": "59aeeea4633b47af0f7e466e07b3bc5f7511be2c25e3323b9fa1824029efe357",
+    "evaluation/rubrics/quality_common@1.md": "74692a38e61e79a46e4a48eb9452c65ccee2711e7ce783f918c4849859a83fab",
+    "generation/families/fam_energy_decision@1.json": "5a16b36b2cbb2eefd7cc036296221f36f96a46e9854c18809eea734ead0585dc",
+    "generation/families/fam_equipment_return@3.json": "21fa03e8a485dcca520e36f99101a32c4c35603d91cc5ddae36c49319c12a0cd",
+    "generation/families/fam_handover_load@1.json": "02ffab5dbfc32b5b5b6f4e3555f553158ddd4e84370c79226fa6347534ff4752",
+    "generation/families/fam_route_product@1.json": "edb2f681cf8fb8b16d95afb1e685b29ee3da83948826c5344b7ba4381b5b42c6",
+    "generation/families/fam_service_repeat@1.json": "0f4dd28231862c476ea03fd7cf60fda51f07556f7b8f64775f34ce15c9fc7322",
+    "generation/families/fam_supplier_pilot@1.json": "8212a9bba38cc9a8e432f50ee9f65fcb682762a99a1ad9459517d807e1fff76e",
+    "generation/families/fam_training_hierarchy@1.json": "7eec4ca9ade7f7e7cf219e40604c7202c93716b886b8652bc6d6896f5aeb61b0",
+    "generation/families/fam_workshop_compare@1.json": "fd152f32fce945512e0f1e68865f03f3f20d7f67a19a557753908fc5684e8c79",
+    "generation/presentations/pres_energy_decision@1.json": "13220d025d1fd6c83651f558dd6fe31b5a98db22e300b6c00fcedc8885981409",
+    "generation/presentations/pres_handover_load@1.json": "6ad3b0901b6e006bfc48cf93132fc79ded47c3c1b5ea9257f7ca927f9f32666f",
+    "generation/presentations/pres_service_repeat_clean@1.json": "11697e0f5d172aaa30bb68b2060c95705dae605d63ec65ce5edab79f786bf723",
+    "generation/presentations/pres_service_repeat_echo@1.json": "c8495bec4314abfb124e9e557b6a460ebc43292f14aaf85a4f40f303c63b0a1a",
+    "generation/sources/src_energy_decision@1.json": "3b873b36fa5f1e2efcb4b4ae3f7c0e0e6d9c1af574562ce6da6876527e22c528",
+    "generation/sources/src_handover_load@1.json": "3c5a868e770ee46bb390341f0d646dd5c7d3a3d5ea21745cc13644d731e3b66e",
+    "generation/sources/src_route_product@1.json": "8da1774cfb0ad2a7b2f1acd34078cc9d0525f6c93cb02eb3d18a496d23f636fc",
+    "generation/sources/src_service_repeat@1.json": "3e1ca208c1a6cf94986f59840ddff372bd08af931e55e3c99ca324fd2493d69b",
+    "generation/sources/src_service_repeat_echo@1.json": "427d4beb8c211b9f2320b737f5a4882217a7c28204d4f597303b7daba6435975",
+    "generation/sources/src_supplier_pilot@1.json": "57dbc33252c10b6c2e3c9ac34c1125e97d730cb9c2678eb59b2f74cc0df2f20f",
+    "generation/sources/src_training_hierarchy@1.json": "4e11999261782a3bdfac54252e4f8fae068660ff61dc4dce9e3b08edee2a34e2",
+    "generation/sources/src_workshop_compare@1.json": "7251268bf7883fd1908c4b47ad8fd32697cdbedd7961f6bbc088b14df8a99bfb",
+    "generation/websites/web_return_free@3.json": "9d86cf0083cb47afe8925237fd8b6b1a830b8a06a5b3477e0c217bc6a0f8611a",
+    "generation/websites/web_return_strict@3.json": "6ee6af0b19af1f7940edd7c906dc74fc3041dcea4993452d45a2481f7cb213a0",
+    "generation/websites/web_route_product@1.json": "edc5cb20f1141373dbf43706cec93e020db03732a4b04c1900c1a7f6126cd1fb",
+    "generation/websites/web_route_product_table@1.json": "658086576cf3131315421859b967bfc84fee404c54e7566a620416527dc13410",
+    "generation/websites/web_supplier_pilot@1.json": "d88c5c9d7429a938fe6d61e904a48af1e5b72ba29881b304d881029179c44f18",
+    "generation/websites/web_training_hierarchy@1.json": "72b55d90f5d52eac9ad7d8f66fd793895e84e47ed57d43b03b583d21ba8bc996",
+    "generation/websites/web_workshop_compare@1.json": "42c3bb1e63e6f6bcce4cbe4cbc81081bbf3d813269bc9dbb7993b0a77a8c9d71"
+  }
+}

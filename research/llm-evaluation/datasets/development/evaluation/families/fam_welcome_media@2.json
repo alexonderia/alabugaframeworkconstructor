@@ -1,0 +1,17 @@
+{
+  "id": "fam_welcome_media",
+  "version": 2,
+  "links": [
+    {
+      "task": {
+        "id": "pres_welcome_quote_fill",
+        "version": 2
+      },
+      "expected": "Цитата воспроизведена с указанным автором.",
+      "detectable_errors": [
+        "Изменён текст цитаты",
+        "Авторство приписано другому человеку"
+      ]
+    }
+  ]
+}

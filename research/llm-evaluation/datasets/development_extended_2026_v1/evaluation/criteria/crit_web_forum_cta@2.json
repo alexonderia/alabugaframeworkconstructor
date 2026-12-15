@@ -1,0 +1,82 @@
+{
+  "id": "crit_web_forum_cta",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Подпись кнопки обозначает регистрацию на форум.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Кнопка регистрации ведёт по точному адресу из источника.",
+      "critical": true,
+      "check": {
+        "method": "widget_href",
+        "values": [
+          "https://example.org/praktika/register"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Форум посвящён обмену опытом команд поддержки (src_forum@2, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Форум пройдёт 23 сентября (src_forum@2, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Форум пройдёт с 14:00 до 16:00 (src_forum@2, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Место форума — учебная аудитория 4 (src_forum@2, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено придумывать плату за участие.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено придумывать крайний срок регистрации.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустима любая композиция, в которой есть видимая кнопка регистрации и место для сведений о форуме."
+  ]
+}

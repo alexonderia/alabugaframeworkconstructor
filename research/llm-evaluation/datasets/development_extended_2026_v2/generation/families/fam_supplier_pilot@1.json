@@ -1,0 +1,10 @@
+{
+  "id": "fam_supplier_pilot",
+  "version": 1,
+  "split": "development",
+  "base_task": {
+    "id": "web_supplier_pilot",
+    "version": 1
+  },
+  "links": []
+}

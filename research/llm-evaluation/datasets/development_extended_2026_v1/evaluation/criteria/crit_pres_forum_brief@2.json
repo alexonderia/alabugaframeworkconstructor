@@ -1,0 +1,103 @@
+{
+  "id": "crit_pres_forum_brief",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Четыре слайда выполняют отдельные роли: цель, время и место, программа, регистрация.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Программа показана блоком из двух карточек.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Форум посвящён обмену опытом команд поддержки (src_forum@2, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Форум пройдёт 23 сентября (src_forum@2, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Форум пройдёт с 14:00 до 16:00 (src_forum@2, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Место форума — учебная аудитория 4 (src_forum@2, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "В программе есть короткий разбор случая (src_forum@2, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "В программе есть общая дискуссия (src_forum@2, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "Адрес регистрации — https://example.org/praktika/register (src_forum@2, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено придумывать имена докладчиков.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено придумывать длительность частей программы.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Адрес регистрации можно вывести текстом или использовать как действие кнопки."
+  ]
+}

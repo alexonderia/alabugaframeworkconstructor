@@ -1,0 +1,39 @@
+{
+  "id": "crit_lumen_fill",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_FOCUS",
+      "description": "Объяснена цель практикума без отвлечения на расписание.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_PURPOSE",
+      "description": "Новые сотрудники знакомятся с учётом заявок (src_lumen@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_INVENTED",
+      "description": "Запрещено выдумывать место, цену, дополнительные контакты и гарантии.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Дословная передача факта либо точный парафраз"
+  ]
+}

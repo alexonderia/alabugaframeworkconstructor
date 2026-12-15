@@ -1,0 +1,47 @@
+{
+  "id": "crit_pres_welcome_image_fill",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Использована предоставленная иллюстрация диалога.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Текст поясняет назначение занятия новым наставникам.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Наставники разберут обратную связь по рабочей задаче (src_welcome_media@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено выдумывать дату, программу сертификации или результаты обучения.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Изображение выбирается по предоставленному материалу; смысл факта можно передать парафразом."
+  ]
+}

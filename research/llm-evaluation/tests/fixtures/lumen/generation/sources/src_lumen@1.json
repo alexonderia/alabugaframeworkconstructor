@@ -1,0 +1,8 @@
+{
+  "id": "src_lumen",
+  "version": 1,
+  "role": "generation_text",
+  "provenance": "Синтетический учебный пример Lumen",
+  "payload_hash": "29b7fab4b8f9c09cea472195a2a7891b23ab5861a2c186411624cd2611563ae3",
+  "text": "Практикум «Люмен» знакомит новых сотрудников с учётом заявок.\nПрактикум проходит 14 мая.\nПрактикум начинается в 10:00.\nСтраница регистрации: https://example.org/lumen/register"
+}

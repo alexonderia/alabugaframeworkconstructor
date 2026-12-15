@@ -1,0 +1,73 @@
+{
+  "id": "crit_web_visitor_fill",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Три карточки различают действия до прихода, у входа и при выходе.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "У каждой карточки понятны исполнитель и действие.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "До прихода принимающий сотрудник сообщает имя дежурному (src_visitor_instruction@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Посетитель показывает документ и получает временный пропуск (src_visitor_instruction@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Принимающий сотрудник встречает и сопровождает посетителя (src_visitor_instruction@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "При выходе посетитель возвращает пропуск дежурному (src_visitor_instruction@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено утверждать, что документ не требуется, или придумывать стоимость и сроки оформления.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Сообщение имени предшествует приходу, возврат относится к выходу."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

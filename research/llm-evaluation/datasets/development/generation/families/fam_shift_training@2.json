@@ -1,0 +1,22 @@
+{
+  "id": "fam_shift_training",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "web_shift_outline",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_shift_slide",
+        "version": 2
+      },
+      "factor": "kind_scope_stage",
+      "held": [
+        "source_refs",
+        "audience"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "fam_helpdesk_audience",
+  "version": 1,
+  "links": [
+    {
+      "task": {
+        "id": "web_helpdesk_leads",
+        "version": 1
+      },
+      "expected": "Те же факты с фокусом на управлении процессом.",
+      "detectable_errors": [
+        "Выдуманные показатели",
+        "Изменение роли сотрудников"
+      ]
+    }
+  ]
+}

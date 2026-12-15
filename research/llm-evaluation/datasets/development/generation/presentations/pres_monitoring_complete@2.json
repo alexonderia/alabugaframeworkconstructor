@@ -1,0 +1,50 @@
+{
+  "id": "pres_monitoring_complete",
+  "version": 2,
+  "family": {
+    "id": "fam_monitoring_budget",
+    "version": 2
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 6,
+  "scale": "document",
+  "goal": "justify",
+  "topic": "equipment_monitoring",
+  "audience": "Руководство производства",
+  "stage": "e2e",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "metric"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 589,
+      "parts": 6,
+      "requirements": 7,
+      "facts": 11,
+      "free_choices": 0,
+      "dependencies": 2,
+      "transformations": 0,
+      "slot_constraints": 2
+    }
+  },
+  "variant": "base",
+  "prompt": "Подготовь руководству презентацию из шести слайдов для решения о пилоте мониторинга. Покажи цель, охват и длительность, сбор и проверку записей, предпосылку запуска, критерий решения после пилота и ограничение доказательств. Укажи запрошенный бюджет; если размер не дан, прямо отметь, что его нужно уточнить. На одном слайде представь число насосов, длительность и частоту как показатели.",
+  "source_refs": [
+    {
+      "id": "src_monitoring_complete",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_monitoring_complete",
+    "version": 2
+  },
+  "split": "development"
+}

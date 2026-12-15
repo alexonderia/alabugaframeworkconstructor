@@ -1,0 +1,21 @@
+{
+  "id": "vin_lumen_fill",
+  "version": 1,
+  "type": "fill_snapshot",
+  "stage_kind": "presentation",
+  "request_ref": {
+    "id": "pres_lumen_fill",
+    "version": 1
+  },
+  "title": "Практикум «Люмен»",
+  "outline": [
+    {
+      "composition": "text",
+      "title": "Цель практикума",
+      "purpose": "Практикум «Люмен» знакомит новых сотрудников с учётом заявок."
+    }
+  ],
+  "only": 0,
+  "prefix_sections": [],
+  "review": "fixture_author/2026-12-12"
+}

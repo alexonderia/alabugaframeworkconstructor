@@ -1,0 +1,27 @@
+{
+  "id": "fam_welcome_media",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "pres_welcome_image_fill",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_welcome_quote_fill",
+        "version": 2
+      },
+      "factor": "content_composition_material",
+      "held": [
+        "kind",
+        "scope",
+        "stage",
+        "count",
+        "source_refs",
+        "audience",
+        "goal"
+      ]
+    }
+  ]
+}

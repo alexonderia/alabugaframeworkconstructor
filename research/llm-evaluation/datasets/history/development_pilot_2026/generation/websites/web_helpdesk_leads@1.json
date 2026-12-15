@@ -1,0 +1,49 @@
+{
+  "id": "web_helpdesk_leads",
+  "version": 1,
+  "family": {
+    "id": "fam_helpdesk_audience",
+    "version": 1
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 3,
+  "scale": "document",
+  "goal": "inform",
+  "topic": "helpdesk",
+  "audience": "Руководители ИТ-команд",
+  "stage": "e2e",
+  "structure": "free",
+  "content_types": [
+    "text"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 342,
+      "parts": 3,
+      "requirements": 2,
+      "facts": 3,
+      "free_choices": 2,
+      "dependencies": 0,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "audience_leads",
+  "prompt": "Создай информационную страницу из трёх секций о сервисе внутренних заявок. Расскажи о подаче заявки, распределении и еженедельном обзоре, выбери порядок сам. Материал предназначен руководителям ИТ-команд.",
+  "source_refs": [
+    {
+      "id": "src_helpdesk",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_helpdesk_leads",
+    "version": 1
+  },
+  "split": "development"
+}

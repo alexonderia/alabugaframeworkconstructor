@@ -1,0 +1,13 @@
+{
+  "name": "constructor-llm-research",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bridge": "tsx bridge/constructor.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "pres_visitor_outline",
+  "version": 1,
+  "family": {
+    "id": "fam_visitor_instruction",
+    "version": 1
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 3,
+  "scale": "document",
+  "goal": "train",
+  "topic": "visitor_process",
+  "audience": "Новые дежурные",
+  "stage": "outline",
+  "structure": "strict",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 346,
+      "parts": 3,
+      "requirements": 2,
+      "facts": 0,
+      "free_choices": 0,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "cross_format",
+  "prompt": "Спланируй презентацию из трёх слайдов для новых дежурных: подготовка, действия у входа, выход посетителя. Для действий у входа выбери композицию с карточками.",
+  "source_refs": [
+    {
+      "id": "src_visitor_instruction",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_visitor_outline",
+    "version": 1
+  },
+  "split": "development"
+}

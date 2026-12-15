@@ -1,0 +1,50 @@
+{
+  "id": "web_move_complete",
+  "version": 1,
+  "family": {
+    "id": "fam_portal_move",
+    "version": 1
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 5,
+  "scale": "document",
+  "goal": "internal_process",
+  "topic": "portal_migration",
+  "audience": "Участники переноса портала",
+  "stage": "e2e",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "high",
+    "counts": {
+      "source_chars": 518,
+      "parts": 5,
+      "requirements": 5,
+      "facts": 7,
+      "free_choices": 0,
+      "dependencies": 2,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Создай страницу из пяти секций для участников переноса портала: цель и окно, подготовка, недоступность, проверка и действия по её результату. Обязательно укажи время и даты из источников; если даты расходятся, обозначь расхождение и необходимость уточнения. Расскажи, кто выгружает заявки, кто делает копию и как проверка влияет на действия. Представь шаги подготовки карточками.",
+  "source_refs": [
+    {
+      "id": "src_move_plan",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_move_complete",
+    "version": 1
+  },
+  "split": "development"
+}

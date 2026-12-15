@@ -1,0 +1,58 @@
+{
+  "id": "crit_lumen_free",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_LINK",
+      "description": "Действие регистрации ведёт на URL из источника (src_lumen@1, строка 4).",
+      "critical": true,
+      "check": {
+        "method": "widget_href",
+        "values": [
+          "https://example.org/lumen/register"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_PURPOSE",
+      "description": "Новые сотрудники знакомятся с учётом заявок (src_lumen@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_DATE",
+      "description": "Дата практикума — 14 мая (src_lumen@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_TIME",
+      "description": "Начало практикума — 10:00 (src_lumen@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_INVENTED",
+      "description": "Запрещено выдумывать место, цену, дополнительные контакты и гарантии.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Любой порядок при сохранении тем и действия"
+  ]
+}

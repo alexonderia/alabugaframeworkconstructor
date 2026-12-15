@@ -1,0 +1,17 @@
+{
+  "id": "fam_visitor_instruction",
+  "version": 1,
+  "links": [
+    {
+      "task": {
+        "id": "pres_visitor_outline",
+        "version": 1
+      },
+      "expected": "План предусматривает подготовку, встречу и возврат пропуска.",
+      "detectable_errors": [
+        "Пропущен возврат пропуска",
+        "Придуман пропуск без документа"
+      ]
+    }
+  ]
+}

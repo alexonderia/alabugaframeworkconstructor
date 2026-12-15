@@ -1,0 +1,50 @@
+{
+  "id": "pres_forum_brief",
+  "version": 2,
+  "family": {
+    "id": "fam_forum",
+    "version": 2
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 4,
+  "scale": "document",
+  "goal": "inform",
+  "topic": "internal_event",
+  "audience": "Организаторы форума",
+  "stage": "e2e",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "cards"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "medium",
+    "counts": {
+      "source_chars": 358,
+      "parts": 4,
+      "requirements": 2,
+      "facts": 7,
+      "free_choices": 0,
+      "dependencies": 0,
+      "transformations": 0,
+      "slot_constraints": 2
+    }
+  },
+  "variant": "cross_format",
+  "prompt": "Подготовь для организаторов презентацию из четырёх слайдов о форуме: цель, время и место, программа и адрес регистрации. Программу покажи двумя карточками.",
+  "source_refs": [
+    {
+      "id": "src_forum",
+      "version": 2
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_forum_brief",
+    "version": 2
+  },
+  "split": "development"
+}

@@ -1,0 +1,118 @@
+{
+  "id": "crit_pres_monitoring_complete",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Презентация формулирует вопрос для руководства: следует ли запустить пилот.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Охват, длительность и частота вынесены в три виджета показателей на одном слайде.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Цель — раньше замечать отклонения температуры подшипников (src_monitoring_complete@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Пилот охватывает 8 насосов (src_monitoring_complete@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Длительность пилота — 12 недель (src_monitoring_complete@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Инженеры записывают температуру раз в день (src_monitoring_complete@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Техническая группа проверяет полноту записей еженедельно (src_monitoring_complete@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "Служба эксплуатации утверждает перечень насосов до старта (src_monitoring_complete@1, строка 7).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "После пилота комиссия оценивает полноту записей (src_monitoring_complete@1, строка 8).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_8",
+      "description": "После пилота комиссия решает, расширять ли пилот (src_monitoring_complete@1, строка 8).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_9",
+      "description": "Пилот не подтверждает сокращения аварий (src_monitoring_complete@1, строка 9).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_10",
+      "description": "Пилот не заменяет штатный осмотр (src_monitoring_complete@1, строка 9).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_11",
+      "description": "Запрошенный бюджет пилота — 480 тысяч рублей (src_monitoring_complete@1, строка 10).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [],
+  "dependencies": [],
+  "alternatives": [
+    "Эквивалентная запись суммы допустима, например «480 000 ₽»."
+  ]
+}

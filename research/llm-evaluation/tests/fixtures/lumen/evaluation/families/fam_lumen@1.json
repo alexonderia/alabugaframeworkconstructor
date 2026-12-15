@@ -1,0 +1,49 @@
+{
+  "id": "fam_lumen",
+  "version": 1,
+  "links": [
+    {
+      "task": {
+        "id": "web_lumen_free",
+        "version": 1
+      },
+      "expected": "Три нужные темы в любом порядке",
+      "detectable_errors": [
+        "Потеря регистрации",
+        "Неверное время"
+      ]
+    },
+    {
+      "task": {
+        "id": "web_lumen_plan",
+        "version": 1
+      },
+      "expected": "Допустимый план из трёх частей",
+      "detectable_errors": [
+        "Не запланировано действие"
+      ]
+    },
+    {
+      "task": {
+        "id": "pres_lumen_doc",
+        "version": 1
+      },
+      "expected": "Два слайда о практикуме",
+      "detectable_errors": [
+        "Ошибочный график",
+        "Подмена цели"
+      ]
+    },
+    {
+      "task": {
+        "id": "pres_lumen_fill",
+        "version": 1
+      },
+      "expected": "Текст по зафиксированной теме",
+      "detectable_errors": [
+        "Подмена темы",
+        "Выдуманный результат"
+      ]
+    }
+  ]
+}

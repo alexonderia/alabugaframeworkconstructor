@@ -1,0 +1,63 @@
+{
+  "id": "crit_pres_water_slide",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Два месяца сопоставлены в одной таблице.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "В таблице единица измерения ясна для обоих значений.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Расход воды в апреле составил 240 куб. м (src_water_analysis@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Расход воды в мае составил 210 куб. м (src_water_analysis@1, строка 2).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Влияние посещаемости на расход воды не оценено (src_water_analysis@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено утверждать, что причина изменения расхода воды доказана.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы «м³» и равнозначная запись единиц. Ограничение можно передать заголовком или короткой отдельной строкой таблицы."
+  ]
+}

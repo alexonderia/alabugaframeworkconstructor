@@ -1,0 +1,27 @@
+{
+  "id": "fam_helpdesk_audience",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "web_helpdesk_staff",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "web_helpdesk_leads",
+        "version": 2
+      },
+      "factor": "audience",
+      "held": [
+        "kind",
+        "scope",
+        "count",
+        "goal",
+        "stage",
+        "source_refs",
+        "content_types"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "crit_pres_shift_slide",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Действия представлены блоком из трёх карточек.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Карточки идут от проверки списка через передачу к подтверждению.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "До передачи диспетчер проверяет список открытых обращений (src_shift_training@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Передающий диспетчер отмечает срочные обращения (src_shift_training@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Передающий диспетчер передаёт список следующей смене (src_shift_training@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Принимающий диспетчер подтверждает получение списка (src_shift_training@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено добавлять неподтверждённый обязательный шаг передачи смены.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено придумывать обязательный срок подтверждения.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы равнозначные формулировки и подходящие композиции в рамках явных ограничений запроса."
+  ]
+}

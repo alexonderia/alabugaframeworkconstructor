@@ -1,0 +1,96 @@
+[
+  {
+    "task": {
+      "id": "web_forum_cta",
+      "version": 2
+    },
+    "criteria": {
+      "id": "crit_web_forum_cta",
+      "version": 2
+    },
+    "bucket": "requirements",
+    "id": "R_2",
+    "description": "Кнопка регистрации ведёт по точному адресу из источника.",
+    "critical": true,
+    "check": {
+      "method": "widget_href",
+      "values": [
+        "https://example.org/praktika/register"
+      ]
+    }
+  },
+  {
+    "task": {
+      "id": "web_route_product_table",
+      "version": 1
+    },
+    "criteria": {
+      "id": "crit_web_route_product_table",
+      "version": 1
+    },
+    "bucket": "requirements",
+    "id": "R_TABLE_PRESENT",
+    "description": "В документе присутствует хотя бы один виджет таблицы.",
+    "critical": false,
+    "check": {
+      "method": "widget_count",
+      "selector": {
+        "scope": "widget",
+        "widget_type": "table",
+        "cardinality": "count"
+      },
+      "expected": {
+        "minimum": 1
+      }
+    },
+    "applicability": {
+      "kind": "page",
+      "scale": "document",
+      "stage": "e2e",
+      "scope": "document",
+      "artifact": "structured_content",
+      "freedom": "fixed",
+      "characteristic": "general"
+    }
+  },
+  {
+    "task": {
+      "id": "pres_welcome_quote_fill",
+      "version": 2
+    },
+    "criteria": {
+      "id": "crit_pres_welcome_quote_fill",
+      "version": 2
+    },
+    "bucket": "facts",
+    "id": "F_1",
+    "description": "Цитата содержит точные слова «Обратная связь помогает увидеть следующий шаг» (src_welcome_media@1, строка 3).",
+    "critical": true,
+    "check": {
+      "method": "literal",
+      "values": [
+        "Обратная связь помогает увидеть следующий шаг"
+      ]
+    }
+  },
+  {
+    "task": {
+      "id": "pres_welcome_quote_fill",
+      "version": 2
+    },
+    "criteria": {
+      "id": "crit_pres_welcome_quote_fill",
+      "version": 2
+    },
+    "bucket": "facts",
+    "id": "F_2",
+    "description": "Автор цитаты — Анна Мирова (src_welcome_media@1, строка 3).",
+    "critical": true,
+    "check": {
+      "method": "literal",
+      "values": [
+        "Анна Мирова"
+      ]
+    }
+  }
+]

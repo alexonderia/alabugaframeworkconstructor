@@ -1,0 +1,12 @@
+{
+  "semantic_rules": 402,
+  "semantic_fact_locators": 240,
+  "post_audit_files_unchanged": 147,
+  "original_pilot": {
+    "release_id": "development_pilot_2026",
+    "manifest_sha256": "ed3e96b30bb94710530fc981139677588f85d3484008c070667b0cb2a54a8604",
+    "files": 93,
+    "self_hashes_ok": true
+  },
+  "external_linux_snapshot_available": false
+}

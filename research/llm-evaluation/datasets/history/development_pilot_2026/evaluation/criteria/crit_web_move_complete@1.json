@@ -1,0 +1,122 @@
+{
+  "id": "crit_web_move_complete",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Страница содержит пять секций с различимыми ролями, включая подготовку и итоговые действия.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Указано окно переноса с временем.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_3",
+      "description": "Действия подготовки представлены карточками.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_4",
+      "description": "Названы роли ИТ-службы и владельца раздела.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_5",
+      "description": "Ветви успешной и неуспешной проверки различимы.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "В карточке ИТ-службы окно обозначено на 18 марта с 20:00 до 22:00 (src_move_plan@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "В окне переноса портал недоступен (src_move_plan@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Владелец раздела выгружает незавершённые заявки до переноса (src_move_plan@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "ИТ-служба сохраняет резервную копию до работ (src_move_plan@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "После переноса ИТ-служба проверяет вход и доступность заявок (src_move_plan@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "При неуспешной проверке входа ИТ-служба восстанавливает копию (src_move_plan@1, строка 7).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "При успешной проверке владелец подтверждает доступность материалов (src_move_plan@1, строка 8).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено придумывать новую дату, сроки, владельцев или гарантию отсутствия потерь.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Копия и выгрузка предшествуют переносу.",
+    "Восстановление происходит при неуспешной проверке, подтверждение владельца — при успешной."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

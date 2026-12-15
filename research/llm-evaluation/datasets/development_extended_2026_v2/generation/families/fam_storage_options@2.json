@@ -1,0 +1,21 @@
+{
+  "id": "fam_storage_options",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "web_storage_fill",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_storage_outline",
+        "version": 2
+      },
+      "factor": "kind_scope_stage_goal",
+      "held": [
+        "source_refs"
+      ]
+    }
+  ]
+}

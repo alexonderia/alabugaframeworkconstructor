@@ -1,0 +1,50 @@
+{
+  "id": "web_water_outline",
+  "version": 2,
+  "family": {
+    "id": "fam_water_analysis",
+    "version": 2
+  },
+  "kind": "page",
+  "scope": "document",
+  "count": 4,
+  "scale": "document",
+  "goal": "inform",
+  "topic": "water_analysis",
+  "audience": "Сотрудники инженерной службы",
+  "stage": "outline",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "table"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 323,
+      "parts": 4,
+      "requirements": 2,
+      "facts": 0,
+      "free_choices": 0,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "base",
+  "prompt": "Составь план страницы из четырёх секций об учебном отчёте по расходу воды: сравнение месяцев с таблицей, наблюдение, ограничение и следующий шаг. Не делай вывод о доказанной причине изменения.",
+  "source_refs": [
+    {
+      "id": "src_water_analysis",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_water_outline",
+    "version": 2
+  },
+  "split": "development"
+}

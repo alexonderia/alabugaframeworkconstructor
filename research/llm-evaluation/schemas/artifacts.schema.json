@@ -1,0 +1,5988 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alabuga.local/llm-evaluation/artifacts.schema.json",
+  "$defs": {
+    "EvaluationBundle": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0"
+        },
+        "bundle_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "closed"
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/path"
+          },
+          "additionalProperties": {
+            "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+          }
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity": {
+                "enum": [
+                  "RenderArtifact",
+                  "VisualArtifact",
+                  "DOMSnapshot",
+                  "QualityMetricResult",
+                  "JudgeResult",
+                  "DefectRecord",
+                  "CalibrationCase",
+                  "RenderProfile",
+                  "JudgeProfile",
+                  "EvaluationProfile",
+                  "SnapshotLineage",
+                  "ResourceIndex",
+                  "ExpertAnnotation",
+                  "ExpertAdjudication",
+                  "ModelConfig",
+                  "PromptProfile",
+                  "EvaluationResource"
+                ]
+              },
+              "ref": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "file": {
+                "enum": [
+                  "artifacts",
+                  "configurations"
+                ]
+              }
+            },
+            "required": [
+              "file",
+              "entity",
+              "ref"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "file": {
+                      "const": "configurations"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "enum": [
+                        "RenderProfile",
+                        "JudgeProfile",
+                        "EvaluationProfile",
+                        "ModelConfig",
+                        "PromptProfile",
+                        "EvaluationResource"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "file": {
+                      "const": "artifacts"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "enum": [
+                        "RenderArtifact",
+                        "VisualArtifact",
+                        "DOMSnapshot",
+                        "QualityMetricResult",
+                        "JudgeResult",
+                        "DefectRecord",
+                        "CalibrationCase",
+                        "SnapshotLineage",
+                        "ResourceIndex",
+                        "ExpertAnnotation",
+                        "ExpertAdjudication"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "schema_version",
+        "bundle_id",
+        "status",
+        "source_bundle_digest",
+        "created_at",
+        "files",
+        "records"
+      ],
+      "additionalProperties": false
+    },
+    "judgeEvidence": {
+      "type": "object",
+      "properties": {
+        "artifact_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+        },
+        "section_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "widget_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "json_pointer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_region": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "artifact_ref",
+        "section_id",
+        "widget_id",
+        "json_pointer",
+        "quote",
+        "image_region"
+      ],
+      "additionalProperties": false
+    },
+    "judgeDecision": {
+      "type": "object",
+      "properties": {
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applicability": {
+          "enum": [
+            "applicable",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "not_applicable",
+            "missing",
+            "unknown",
+            "unresolved"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                "pass",
+                "fail"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/judgeEvidence"
+          },
+          "minItems": 0
+        },
+        "defect_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "uncertainty": {
+          "enum": [
+            "low",
+            "high",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "criterion_id",
+        "applicability",
+        "status",
+        "value",
+        "reason",
+        "evidence",
+        "defect_ids",
+        "uncertainty"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "applicability": {
+                "const": "applicable"
+              },
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "not_applicable",
+                  "missing",
+                  "unknown",
+                  "unresolved"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "applicability": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "JudgeResult": {
+      "type": "object",
+      "properties": {
+        "evaluation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "snapshot_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+        },
+        "blind_artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modality": {
+          "enum": [
+            "text",
+            "vision"
+          ]
+        },
+        "judge_profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "evaluation_profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "model_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "prompt_profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "rubric_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "valid",
+            "invalid_response",
+            "infrastructure_error",
+            "unavailable"
+          ]
+        },
+        "request_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+        },
+        "raw_response_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parsed_response_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visual_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+          },
+          "minItems": 0
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/judgeDecision"
+          },
+          "minItems": 0
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "evaluation_id",
+        "run_id",
+        "source_bundle_digest",
+        "snapshot_ref",
+        "blind_artifact_id",
+        "modality",
+        "judge_profile_ref",
+        "evaluation_profile_ref",
+        "model_ref",
+        "prompt_profile_ref",
+        "rubric_version",
+        "attempt",
+        "status",
+        "request_ref",
+        "raw_response_ref",
+        "parsed_response_ref",
+        "error_reason",
+        "visual_artifacts",
+        "decisions",
+        "elapsed_ms"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "modality": {
+                "const": "vision"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visual_artifacts": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "modality": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visual_artifacts": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "valid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parsed_response_ref": {
+                "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+              },
+              "decisions": {
+                "minItems": 1
+              },
+              "error_reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "invalid_response",
+                  "infrastructure_error",
+                  "unavailable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "error_reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decisions": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "defectCause": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "enum": [
+            "model",
+            "prompt",
+            "output_contract",
+            "constructor",
+            "framework",
+            "composition_catalog",
+            "source_data",
+            "render_environment",
+            "evaluation_error",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "unknown",
+            "suspected",
+            "confirmed",
+            "rejected"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ]
+        },
+        "diagnostic_method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+          },
+          "minItems": 0
+        },
+        "counterevidence": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+          },
+          "minItems": 0
+        },
+        "diagnostic_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+          },
+          "minItems": 0
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "category",
+        "status",
+        "confidence",
+        "diagnostic_method",
+        "evidence",
+        "counterevidence",
+        "diagnostic_artifacts",
+        "reviewer"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "not": {
+                  "const": "unknown"
+                }
+              },
+              "evidence": {
+                "minItems": 1
+              },
+              "diagnostic_method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "category": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "DefectRecord": {
+      "type": "object",
+      "properties": {
+        "defect_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "issue_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "minor",
+            "major",
+            "critical"
+          ]
+        },
+        "severity_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "snapshot_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+        },
+        "stage": {
+          "enum": [
+            "outline",
+            "fill",
+            "e2e",
+            "render"
+          ]
+        },
+        "section_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "widget_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "viewport_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+          },
+          "minItems": 1
+        },
+        "primary_criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "causes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/defectCause"
+          },
+          "minItems": 1
+        },
+        "previous_version_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "defect_id",
+        "version",
+        "issue_key",
+        "type",
+        "severity",
+        "severity_source",
+        "run_id",
+        "source_bundle_digest",
+        "snapshot_ref",
+        "stage",
+        "section_id",
+        "widget_id",
+        "viewport_ref",
+        "observations",
+        "impact",
+        "evidence",
+        "primary_criterion_id",
+        "causes",
+        "previous_version_ref"
+      ],
+      "additionalProperties": false
+    },
+    "CalibrationCase": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "split": {
+          "const": "calibration"
+        },
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rubric_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "judge_profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "baseline_artifact": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+        },
+        "modified_artifact": {
+          "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+        },
+        "factor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "controlled_properties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "expected_direction": {
+          "enum": [
+            "increase",
+            "decrease",
+            "equal",
+            "expert_review"
+          ]
+        },
+        "expert_annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+          },
+          "minItems": 2
+        },
+        "adjudication_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/artifacts.schema.json#/$defs/blobRef"
+          },
+          "minItems": 1
+        },
+        "inclusion": {
+          "const": "calibration_only"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "split",
+        "metric_id",
+        "rubric_version",
+        "judge_profile_ref",
+        "baseline_artifact",
+        "modified_artifact",
+        "factor",
+        "controlled_properties",
+        "expected_direction",
+        "expert_annotations",
+        "adjudication_ref",
+        "evidence",
+        "inclusion"
+      ],
+      "additionalProperties": false
+    },
+    "QualityMetricResult": {
+      "type": "object",
+      "properties": {
+        "metric_id": {
+          "enum": [
+            "V_RAW",
+            "V_PARSED",
+            "T_STAGE",
+            "T_DOC",
+            "REQ",
+            "FACT",
+            "CLAIM",
+            "PLAN",
+            "Q_STRUCT",
+            "Q_COPY",
+            "S_FIRST",
+            "S_NORM",
+            "S_AUTO",
+            "STAB",
+            "N_CALL",
+            "N_ERROR",
+            "N_OOM",
+            "L_RUN",
+            "L_OUTLINE",
+            "L_FILL",
+            "L_CALL",
+            "TTFT",
+            "TPS",
+            "L_LOAD",
+            "VRAM_PEAK",
+            "RAM_PEAK",
+            "U_GPU",
+            "U_CPU",
+            "TPUT",
+            "TOK",
+            "IA_ORG",
+            "IA_REPEAT",
+            "COMP_FIT",
+            "COMP_FILL",
+            "COMP_COUNTS",
+            "COMPOSITION_DIVERSITY",
+            "COMPONENT_COUNTS",
+            "SLOT_LOAD",
+            "EXACT_REPEAT",
+            "DOM_OVERFLOW",
+            "DOM_CLIP",
+            "DOM_OVERLAP",
+            "DOM_BOUNDS",
+            "DOM_HSCROLL",
+            "DOM_SPACE",
+            "DOM_RESP",
+            "VIS_ORG",
+            "VIS_READ",
+            "VIS_COH",
+            "COMM"
+          ]
+        },
+        "metric_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rubric_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "$ref": "#/$defs/runId"
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "snapshot_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "scope": {
+          "enum": [
+            "call",
+            "section",
+            "document",
+            "run",
+            "dataset",
+            "component"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": [
+            "outline",
+            "fill",
+            "e2e",
+            "run"
+          ]
+        },
+        "method": {
+          "enum": [
+            "deterministic",
+            "text_judge",
+            "dom",
+            "vision_judge",
+            "expert",
+            "telemetry"
+          ]
+        },
+        "method_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation_profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "category": {
+          "enum": [
+            "diagnostic",
+            "criterion",
+            "gate"
+          ]
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "not_applicable",
+            "missing",
+            "unknown",
+            "unresolved"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          }
+        },
+        "assessor_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "direction": {
+          "enum": [
+            "technical",
+            "semantic",
+            "information_architecture",
+            "composition",
+            "visual",
+            "communication",
+            "performance"
+          ]
+        },
+        "applicability": {
+          "enum": [
+            "applicable",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "section_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "widget_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "document_kind": {
+          "enum": [
+            "page",
+            "presentation"
+          ]
+        },
+        "section_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "metric_id",
+        "metric_version",
+        "rubric_version",
+        "run_id",
+        "source_bundle_digest",
+        "snapshot_ref",
+        "scope",
+        "unit",
+        "stage",
+        "method",
+        "method_version",
+        "evaluation_profile_ref",
+        "category",
+        "status",
+        "value",
+        "reason",
+        "evidence",
+        "assessor_ref",
+        "direction",
+        "applicability",
+        "section_id",
+        "widget_id",
+        "document_kind",
+        "section_count"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "not_applicable",
+                  "missing",
+                  "unknown",
+                  "unresolved"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "PLAN",
+                  "Q_STRUCT",
+                  "Q_COPY",
+                  "IA_ORG",
+                  "IA_REPEAT",
+                  "COMP_FIT",
+                  "COMP_FILL",
+                  "VIS_ORG",
+                  "VIS_READ",
+                  "VIS_COH",
+                  "COMM"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "V_RAW",
+                  "V_PARSED",
+                  "T_STAGE",
+                  "T_DOC",
+                  "S_FIRST",
+                  "S_NORM",
+                  "S_AUTO"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "enum": [
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "REQ",
+                  "FACT",
+                  "COMPOSITION_DIVERSITY"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "text_judge",
+                  "vision_judge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assessor_ref": {
+                "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "COMP_COUNTS",
+                  "COMPOSITION_DIVERSITY",
+                  "COMPONENT_COUNTS",
+                  "SLOT_LOAD",
+                  "EXACT_REPEAT",
+                  "DOM_SPACE",
+                  "DOM_RESP"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "const": "diagnostic"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "IA_ORG",
+                  "IA_REPEAT",
+                  "COMP_FIT",
+                  "COMP_FILL",
+                  "VIS_ORG",
+                  "VIS_READ",
+                  "VIS_COH",
+                  "COMM"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "const": "criterion"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "VIS_ORG",
+                  "VIS_READ",
+                  "VIS_COH",
+                  "DOM_OVERFLOW",
+                  "DOM_CLIP",
+                  "DOM_OVERLAP",
+                  "DOM_BOUNDS",
+                  "DOM_HSCROLL",
+                  "DOM_SPACE",
+                  "DOM_RESP"
+                ]
+              },
+              "status": {
+                "const": "measured"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stage": {
+                "enum": [
+                  "fill",
+                  "e2e"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "VIS_ORG",
+                  "VIS_READ",
+                  "VIS_COH"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "vision_judge",
+                  "expert"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "IA_ORG",
+                  "IA_REPEAT",
+                  "COMP_FIT",
+                  "COMP_FILL",
+                  "COMM"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "text_judge",
+                  "expert"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "COMP_COUNTS"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "unique_compositions": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "total_sections": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "catalog_union_size": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "catalog_sizes": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "frequencies": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "longest_run": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "adjacent_same_fraction": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "unique_compositions",
+                  "total_sections",
+                  "catalog_union_size",
+                  "catalog_sizes",
+                  "frequencies",
+                  "longest_run",
+                  "adjacent_same_fraction"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "COMPONENT_COUNTS"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "distinct_widget_types": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "widget_counts": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "item_counts": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "required": [
+                  "distinct_widget_types",
+                  "widget_counts",
+                  "item_counts"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "SLOT_LOAD"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "utf16_characters": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "nonempty_fields": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "item_counts": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "capacity_ratio": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "utf16_characters",
+                  "nonempty_fields",
+                  "item_counts",
+                  "capacity_ratio"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "EXACT_REPEAT"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "exact_repetitions": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "normalized_repetitions": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "groups": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "normalization": {
+                          "enum": [
+                            "exact",
+                            "normalized"
+                          ]
+                        },
+                        "paths": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "required": [
+                        "normalization",
+                        "paths"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "exact_repetitions",
+                  "normalized_repetitions",
+                  "groups"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "DOM_SPACE"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "occupied_fraction": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "horizontal_gaps_css_px": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "vertical_gaps_css_px": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "margins_css_px": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "required": [
+                  "occupied_fraction",
+                  "horizontal_gaps_css_px",
+                  "vertical_gaps_css_px",
+                  "margins_css_px"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "TOK"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "input": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "output": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cache_read": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cache_write": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reasoning": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "input",
+                  "output",
+                  "cache_read",
+                  "cache_write",
+                  "reasoning"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "CLAIM",
+                  "N_ERROR",
+                  "N_OOM",
+                  "DOM_OVERFLOW",
+                  "DOM_CLIP",
+                  "DOM_OVERLAP",
+                  "DOM_BOUNDS",
+                  "DOM_HSCROLL",
+                  "DOM_RESP"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "L_RUN",
+                  "L_OUTLINE",
+                  "L_FILL",
+                  "L_CALL",
+                  "TTFT",
+                  "TPS",
+                  "L_LOAD",
+                  "VRAM_PEAK",
+                  "RAM_PEAK",
+                  "TPUT"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "U_CPU"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "U_GPU"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "mean_percent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "max_percent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "mean_percent",
+                  "max_percent"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "N_CALL"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "generation": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "repair": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "generation",
+                  "status",
+                  "repair"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              },
+              "metric_id": {
+                "enum": [
+                  "STAB"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "properties": {
+                  "mixed_success": {
+                    "enum": [
+                      0,
+                      1
+                    ]
+                  },
+                  "sample_sd": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "repeat_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "mixed_success",
+                  "sample_sd",
+                  "repeat_count"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "applicability": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "measured",
+                  "missing"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "applicability": {
+                "const": "applicable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "enum": [
+                  "section",
+                  "component"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "section_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "component"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "widget_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "V_RAW",
+                  "V_PARSED",
+                  "T_STAGE",
+                  "T_DOC"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "technical"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "REQ",
+                  "FACT",
+                  "CLAIM"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "semantic"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "PLAN",
+                  "Q_STRUCT",
+                  "IA_ORG",
+                  "IA_REPEAT",
+                  "EXACT_REPEAT"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "information_architecture"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "Q_COPY",
+                  "COMM"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "communication"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "COMP_FIT",
+                  "COMP_FILL",
+                  "COMP_COUNTS",
+                  "COMPOSITION_DIVERSITY",
+                  "COMPONENT_COUNTS",
+                  "SLOT_LOAD"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "composition"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "DOM_OVERFLOW",
+                  "DOM_CLIP",
+                  "DOM_OVERLAP",
+                  "DOM_BOUNDS",
+                  "DOM_HSCROLL",
+                  "DOM_SPACE",
+                  "DOM_RESP",
+                  "VIS_ORG",
+                  "VIS_READ",
+                  "VIS_COH"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "visual"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "STAB",
+                  "N_CALL",
+                  "N_ERROR",
+                  "N_OOM",
+                  "L_RUN",
+                  "L_OUTLINE",
+                  "L_FILL",
+                  "L_CALL",
+                  "TTFT",
+                  "TPS",
+                  "L_LOAD",
+                  "VRAM_PEAK",
+                  "RAM_PEAK",
+                  "U_GPU",
+                  "U_CPU",
+                  "TPUT",
+                  "TOK"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "const": "performance"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "VIS_ORG",
+                  "VIS_READ",
+                  "VIS_COH",
+                  "DOM_OVERFLOW",
+                  "DOM_CLIP",
+                  "DOM_OVERLAP",
+                  "DOM_BOUNDS",
+                  "DOM_HSCROLL",
+                  "DOM_SPACE",
+                  "DOM_RESP"
+                ]
+              },
+              "stage": {
+                "const": "outline"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "const": "COMP_FIT"
+              },
+              "stage": {
+                "const": "fill"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "COMPOSITION_DIVERSITY",
+                  "VIS_COH"
+                ]
+              },
+              "section_count": {
+                "maximum": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "const": "VIS_COH"
+              },
+              "scope": {
+                "enum": [
+                  "section",
+                  "component"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric_id": {
+                "enum": [
+                  "DOM_RESP",
+                  "DOM_HSCROLL"
+                ]
+              },
+              "document_kind": {
+                "const": "presentation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "VisualArtifact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "render_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "render_profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "type": {
+          "enum": [
+            "site",
+            "section",
+            "slide",
+            "tile",
+            "contact_sheet"
+          ]
+        },
+        "section_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "file": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "pixel_width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pixel_height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "device_pixel_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "css_region": {
+          "$ref": "#/$defs/rect"
+        },
+        "coverage": {
+          "enum": [
+            "full",
+            "partial",
+            "overview"
+          ]
+        },
+        "source_images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          },
+          "minItems": 0
+        },
+        "blind_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "render_id",
+        "source_document",
+        "render_profile_ref",
+        "type",
+        "section_id",
+        "file",
+        "pixel_width",
+        "pixel_height",
+        "device_pixel_ratio",
+        "css_region",
+        "coverage",
+        "source_images",
+        "blind_id"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "slide",
+                  "section"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "section_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "contact_sheet"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coverage": {
+                "const": "overview"
+              },
+              "source_images": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "site",
+                  "slide",
+                  "section"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coverage": {
+                "enum": [
+                  "full",
+                  "partial"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "domElement": {
+      "type": "object",
+      "properties": {
+        "element_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "widget_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "selector": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rect": {
+          "$ref": "#/$defs/rect"
+        },
+        "visible_rect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "client_width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "client_height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scroll_width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scroll_height": {
+          "type": "number",
+          "minimum": 0
+        },
+        "overflow_x": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overflow_y": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clip": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classification": {
+          "enum": [
+            "content",
+            "decorative",
+            "intentional_overlap",
+            "unknown"
+          ]
+        },
+        "exclusion_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "element_id",
+        "section_id",
+        "widget_id",
+        "selector",
+        "rect",
+        "visible_rect",
+        "visible",
+        "client_width",
+        "client_height",
+        "scroll_width",
+        "scroll_height",
+        "overflow_x",
+        "overflow_y",
+        "clip",
+        "classification",
+        "exclusion_reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "enum": [
+                  "decorative",
+                  "intentional_overlap"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "exclusion_reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "DOMSnapshot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "render_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extractor_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_unit": {
+          "const": "css_px"
+        },
+        "viewport": {
+          "$ref": "#/$defs/rect"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/domElement"
+          },
+          "minItems": 0
+        },
+        "framework_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "section_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "widget_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "method",
+              "message",
+              "section_id",
+              "widget_id"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        },
+        "image_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/domObservation"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "render_id",
+        "extractor_version",
+        "coordinate_unit",
+        "viewport",
+        "elements",
+        "framework_checks",
+        "image_ref",
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "RenderArtifact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "$ref": "#/$defs/runId"
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "source_document": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "route": {
+          "enum": [
+            "saved_document",
+            "product_route",
+            "diagnostic_copy"
+          ]
+        },
+        "section_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "status": {
+          "enum": [
+            "rendered",
+            "partial",
+            "failed"
+          ]
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "loaded",
+                  "failed",
+                  "missing"
+                ]
+              },
+              "sha256": {
+                "anyOf": [
+                  {
+                    "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "uri",
+              "status",
+              "sha256",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "loaded"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "sha256": {
+                      "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+                    },
+                    "reason": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "failed",
+                        "missing"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "environment_errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "visual_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          },
+          "minItems": 0
+        },
+        "dom_snapshots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          },
+          "minItems": 0
+        },
+        "diagnostic_parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "product_route_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "run_id",
+        "source_bundle_digest",
+        "source_document",
+        "profile_ref",
+        "route",
+        "section_ids",
+        "status",
+        "resources",
+        "environment_errors",
+        "visual_artifacts",
+        "dom_snapshots",
+        "diagnostic_parent",
+        "transformations",
+        "product_route_evidence",
+        "elapsed_ms"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "diagnostic_copy"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "diagnostic_parent": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "transformations": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "const": "product_route"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "product_route_evidence": {
+                "$ref": "#/$defs/blobRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "route": {
+                "enum": [
+                  "saved_document",
+                  "product_route"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "diagnostic_parent": {
+                "type": "null"
+              },
+              "transformations": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "rendered"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visual_artifacts": {
+                "minItems": 1
+              },
+              "dom_snapshots": {
+                "minItems": 1
+              },
+              "environment_errors": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "environment_errors": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "enum": [
+        "connection",
+        "outline",
+        "fill"
+      ]
+    },
+    "op": {
+      "enum": [
+        "status",
+        "generate"
+      ]
+    },
+    "terminalStatus": {
+      "enum": [
+        "completed",
+        "failed",
+        "cancelled",
+        "infra"
+      ]
+    },
+    "residency": {
+      "enum": [
+        "cold",
+        "warm",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "blobRef": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/path"
+        },
+        "sha256": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "media_type"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "enum": [
+            "transport",
+            "busy",
+            "context",
+            "timeout",
+            "truncation",
+            "json",
+            "schema",
+            "compile",
+            "content",
+            "oom",
+            "cancelled",
+            "infra"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retry_triggered": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "engine_code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "category",
+        "message",
+        "retry_triggered",
+        "engine_code",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/measurementStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "value",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "boolean"
+              },
+              "reason": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "const": null
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rawAvailability": {
+      "enum": [
+        "available",
+        "parsed_only",
+        "unavailable",
+        "unknown",
+        "not_applicable"
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_read": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cache_write": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "semantics_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "field_status": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/missingStatus"
+        }
+      },
+      "required": [
+        "input",
+        "output",
+        "cache_read",
+        "cache_write",
+        "reasoning",
+        "raw_ref",
+        "semantics_ref",
+        "field_status"
+      ],
+      "additionalProperties": false
+    },
+    "stageTiming": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "enum": [
+            "connection",
+            "outline",
+            "fill",
+            "check"
+          ]
+        },
+        "section_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "preview",
+            "interrupted"
+          ]
+        }
+      },
+      "required": [
+        "stage",
+        "section_index",
+        "start_ms",
+        "end_ms",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "Run": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assignment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+        },
+        "family_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+        },
+        "dataset_release": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/id"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+          }
+        },
+        "material_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+          }
+        },
+        "criteria_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+        },
+        "arm_id": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/id"
+        },
+        "profile": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/profile"
+        },
+        "stage_configuration_refs": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/stageConfigurationRefs"
+        },
+        "hardware_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "client_hardware_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "transport_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "prompt_profile_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "repeat_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sampling_seed": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "residency_state": {
+          "enum": [
+            "cold",
+            "warm",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "residency_before": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "configuration_ref": {
+                "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+              },
+              "state": {
+                "enum": [
+                  "cold",
+                  "warm",
+                  "mixed",
+                  "unknown"
+                ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "configuration_ref",
+              "state",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "cache_state": {
+          "enum": [
+            "cold",
+            "warm",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queue_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage_timings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stageTiming"
+          }
+        },
+        "terminal_status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "infra"
+          ]
+        },
+        "termination_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_run_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "verified_input_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trace_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "first_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "final_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "assignment_id",
+        "task_ref",
+        "family_ref",
+        "dataset_release",
+        "source_refs",
+        "material_refs",
+        "criteria_ref",
+        "arm_id",
+        "profile",
+        "stage_configuration_refs",
+        "hardware_ref",
+        "client_hardware_ref",
+        "transport_ref",
+        "prompt_profile_ref",
+        "repeat_index",
+        "sampling_seed",
+        "residency_state",
+        "residency_before",
+        "cache_state",
+        "started_at",
+        "elapsed_ms",
+        "queue_ms",
+        "stage_timings",
+        "terminal_status",
+        "termination_reason",
+        "parent_run_id",
+        "request_ref",
+        "verified_input_ref",
+        "trace_ref",
+        "first_ref",
+        "final_ref"
+      ],
+      "additionalProperties": false
+    },
+    "ModelCall": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "op": {
+          "enum": [
+            "status",
+            "generate"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "connection",
+            "outline",
+            "fill"
+          ]
+        },
+        "section_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "configuration_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "engine_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weights_digest": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requested_parameters": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/parameters"
+        },
+        "effective_parameters": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/parameters"
+        },
+        "residency_state": {
+          "enum": [
+            "cold",
+            "warm",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "request_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base_prompt_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_response_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parsed_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wire_request_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "http_response_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_availability": {
+          "$ref": "#/$defs/rawAvailability"
+        },
+        "raw_validation": {
+          "$ref": "#/$defs/validation"
+        },
+        "parsed_validation": {
+          "$ref": "#/$defs/validation"
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finish_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "offset_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        },
+        "engine_telemetry_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "call_id",
+        "op",
+        "stage",
+        "section_index",
+        "attempt",
+        "configuration_ref",
+        "model_id",
+        "engine",
+        "engine_version",
+        "weights_digest",
+        "requested_parameters",
+        "effective_parameters",
+        "residency_state",
+        "request_ref",
+        "base_prompt_ref",
+        "raw_response_ref",
+        "parsed_ref",
+        "wire_request_ref",
+        "http_response_ref",
+        "schema_ref",
+        "raw_availability",
+        "raw_validation",
+        "parsed_validation",
+        "http_status",
+        "finish_reason",
+        "error",
+        "started_at",
+        "offset_ms",
+        "elapsed_ms",
+        "usage",
+        "engine_telemetry_ref"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stage": {
+                "const": "connection"
+              },
+              "section_index": {
+                "const": null
+              },
+              "request_ref": {
+                "const": null
+              },
+              "base_prompt_ref": {
+                "const": null
+              },
+              "schema_ref": {
+                "const": null
+              },
+              "raw_validation": {
+                "properties": {
+                  "status": {
+                    "const": "not_applicable"
+                  }
+                }
+              },
+              "parsed_validation": {
+                "properties": {
+                  "status": {
+                    "const": "not_applicable"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "request_ref": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "base_prompt_ref": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "schema_ref": {
+                "$ref": "#/$defs/blobRef"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw_availability": {
+                "const": "available"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "raw_response_ref": {
+                "$ref": "#/$defs/blobRef"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "raw_response_ref": {
+                "const": null
+              },
+              "raw_validation": {
+                "properties": {
+                  "value": {
+                    "const": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "stage": {
+                "const": "fill"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "section_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "section_index": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TelemetrySample": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "call_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "enum": [
+            "run",
+            "connection",
+            "outline",
+            "fill",
+            "check"
+          ]
+        },
+        "layer": {
+          "enum": [
+            "client",
+            "engine",
+            "host"
+          ]
+        },
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/measurementStatus"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "enum": [
+            "request",
+            "process_tree",
+            "device",
+            "host"
+          ]
+        },
+        "device_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relative_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clock_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hardware_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+        },
+        "correlation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uncertainty_ms": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "method",
+                "uncertainty_ms"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "call_id",
+        "stage",
+        "layer",
+        "metric_id",
+        "value",
+        "unit",
+        "status",
+        "reason",
+        "scope",
+        "device_id",
+        "relative_ms",
+        "clock_id",
+        "method",
+        "raw_ref",
+        "hardware_ref",
+        "correlation"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "reason": {
+                "const": null
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "const": null
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "device"
+              },
+              "status": {
+                "const": "measured"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "device_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Trace": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "call_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snapshot_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "offset_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "run_id",
+        "event_index",
+        "call_id",
+        "phase",
+        "section_index",
+        "attempt",
+        "snapshot_ref",
+        "issues",
+        "offset_ms",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "Environment": {
+      "type": "object",
+      "properties": {
+        "constructor_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "dirty": {
+          "type": "boolean"
+        },
+        "diff_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "framework_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "framework_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "npm_lock_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "bridge_lock_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "bridge_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "node_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "npm_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prompt_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "contracts_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "catalog_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "replay_version": {
+          "const": "1.0"
+        }
+      },
+      "required": [
+        "constructor_commit",
+        "dirty",
+        "diff_ref",
+        "framework_version",
+        "framework_digest",
+        "npm_lock_digest",
+        "bridge_lock_digest",
+        "bridge_digest",
+        "node_version",
+        "npm_version",
+        "python_version",
+        "prompt_digest",
+        "contracts_digest",
+        "catalog_ref",
+        "capabilities",
+        "platform",
+        "replay_version"
+      ],
+      "additionalProperties": false
+    },
+    "GenerationArtifact": {
+      "type": "object",
+      "properties": {
+        "bundle_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "closed"
+          ]
+        },
+        "files": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/files"
+        },
+        "experiment_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "environment_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "planned_assignments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assignment_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "task_ref": {
+                "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+              },
+              "arm_id": {
+                "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/id"
+              },
+              "repeat_index": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "assignment_id",
+              "task_ref",
+              "arm_id",
+              "repeat_index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "terminal_runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assignment_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "run_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "completed",
+                  "failed",
+                  "cancelled",
+                  "infra"
+                ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "assignment_id",
+              "run_id",
+              "status",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "bundle_id",
+        "schema_version",
+        "created_at",
+        "status",
+        "files",
+        "experiment_ref",
+        "environment_ref",
+        "planned_assignments",
+        "terminal_runs"
+      ],
+      "additionalProperties": false
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "unsupported",
+            "not_applicable",
+            "missing",
+            "unresolved"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "value",
+        "status",
+        "reason",
+        "inputs"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "artifact_path": {
+          "type": "string"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "artifact_path",
+        "source_ref",
+        "quote"
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationArtifact": {
+      "type": "object",
+      "properties": {
+        "evaluation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "criteria_ref": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+        },
+        "rubric_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation_method_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "blind_artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deterministic_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "judge_prompt_profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+          }
+        },
+        "judge_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "configuration_ref": {
+                "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+              },
+              "hardware_ref": {
+                "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+              },
+              "rubric_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "prompt_profile_ref": {
+                "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+              },
+              "base_prompt_ref": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "request_ref": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "wire_request_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/blobRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "raw_response_ref": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/blobRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/error"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "elapsed_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "usage": {
+                "$ref": "#/$defs/usage"
+              }
+            },
+            "required": [
+              "configuration_ref",
+              "hardware_ref",
+              "rubric_version",
+              "prompt_profile_ref",
+              "base_prompt_ref",
+              "request_ref",
+              "wire_request_ref",
+              "raw_response_ref",
+              "error",
+              "elapsed_ms",
+              "usage"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "expert_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "criterion_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  0,
+                  1,
+                  2,
+                  3,
+                  "abstain",
+                  "missing",
+                  "not_applicable",
+                  "unresolved"
+                ]
+              },
+              "method": {
+                "enum": [
+                  "deterministic",
+                  "judge",
+                  "expert"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                }
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "criterion_id",
+              "value",
+              "method",
+              "evidence",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "issue_key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "criterion_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "critical": {
+                "type": "boolean"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                }
+              }
+            },
+            "required": [
+              "issue_key",
+              "criterion_id",
+              "critical",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric"
+          }
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "evaluation_id",
+        "run_id",
+        "source_bundle_digest",
+        "criteria_ref",
+        "rubric_version",
+        "evaluation_method_version",
+        "snapshot_ref",
+        "blind_artifact_id",
+        "deterministic_results",
+        "judge_prompt_profile_refs",
+        "judge_records",
+        "expert_records",
+        "decisions",
+        "issues",
+        "metrics",
+        "evaluated_at"
+      ],
+      "additionalProperties": false
+    },
+    "ReportManifest": {
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aggregation_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "comparison_set": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "prompt_profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+          }
+        },
+        "judge_prompt_profile_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://alabuga.local/llm-evaluation/configurations.schema.json#/$defs/versionedHashRef"
+          }
+        },
+        "statistical_seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "thresholds": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "weighting": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "excluded_assignments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assignment_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "assignment_ids",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          }
+        }
+      },
+      "required": [
+        "report_id",
+        "evaluation_id",
+        "aggregation_version",
+        "comparison_set",
+        "prompt_profile_refs",
+        "judge_prompt_profile_refs",
+        "statistical_seed",
+        "thresholds",
+        "weighting",
+        "excluded_assignments",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "SnapshotLineage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "assignment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": [
+            "outline",
+            "fill",
+            "e2e"
+          ]
+        },
+        "layer": {
+          "enum": [
+            "raw",
+            "parsed",
+            "accepted_outline",
+            "compiled",
+            "final",
+            "pre_fit",
+            "post_fit",
+            "post_browser_check"
+          ]
+        },
+        "policy": {
+          "enum": [
+            "first",
+            "automatic",
+            "verified",
+            "unknown"
+          ]
+        },
+        "snapshot_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "section_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "call_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outline_origin": {
+          "enum": [
+            "model",
+            "verified",
+            "substituted",
+            "unknown"
+          ]
+        },
+        "outline_item_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "section_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "widget_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ai_composition_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "renderer_composition_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity_status": {
+          "enum": [
+            "exact",
+            "mapped",
+            "unknown"
+          ]
+        },
+        "decision_origin": {
+          "enum": [
+            "free",
+            "required",
+            "substituted",
+            "verified",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          }
+        },
+        "normalization": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "run_id",
+        "source_bundle_digest",
+        "assignment_id",
+        "stage",
+        "layer",
+        "policy",
+        "snapshot_ref",
+        "section_index",
+        "call_id",
+        "attempt",
+        "outline_origin",
+        "outline_item_index",
+        "section_id",
+        "widget_id",
+        "slot",
+        "ai_composition_id",
+        "renderer_composition_id",
+        "identity_status",
+        "decision_origin",
+        "evidence",
+        "normalization"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identity_status": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ai_composition_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity_status": {
+                "enum": [
+                  "exact",
+                  "mapped"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ai_composition_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ResourceEntry": {
+      "type": "object",
+      "properties": {
+        "logical_uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blob_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/blobRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin": {
+          "enum": [
+            "dataset",
+            "framework",
+            "font",
+            "theme",
+            "external",
+            "other"
+          ]
+        },
+        "resolution_status": {
+          "enum": [
+            "available",
+            "missing",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "logical_uri",
+        "asset_id",
+        "source_ref",
+        "media_type",
+        "sha256",
+        "blob_ref",
+        "origin",
+        "resolution_status",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resolution_status": {
+                "const": "available"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+              },
+              "blob_ref": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "resolution_status": {
+                "enum": [
+                  "missing",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "type": "null"
+              },
+              "blob_ref": {
+                "type": "null"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ResourceIndex": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResourceEntry"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "source_bundle_digest",
+        "resources"
+      ],
+      "additionalProperties": false
+    },
+    "RenderBundle": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0"
+        },
+        "bundle_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "closed"
+        },
+        "source_bundle_digest": {
+          "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/path"
+          },
+          "additionalProperties": {
+            "$ref": "https://alabuga.local/llm-evaluation/dataset.schema.json#/$defs/sha256"
+          }
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity": {
+                "enum": [
+                  "RenderArtifact",
+                  "VisualArtifact",
+                  "DOMSnapshot",
+                  "SnapshotLineage",
+                  "ResourceIndex",
+                  "RenderProfile",
+                  "EvaluationResource"
+                ]
+              },
+              "ref": {
+                "$ref": "#/$defs/blobRef"
+              },
+              "file": {
+                "enum": [
+                  "artifacts",
+                  "configurations"
+                ]
+              }
+            },
+            "required": [
+              "file",
+              "entity",
+              "ref"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "file": {
+                      "const": "configurations"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "enum": [
+                        "RenderProfile",
+                        "EvaluationResource"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "file": {
+                      "const": "artifacts"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "enum": [
+                        "RenderArtifact",
+                        "VisualArtifact",
+                        "DOMSnapshot",
+                        "SnapshotLineage",
+                        "ResourceIndex"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "bundle_kind": {
+          "const": "render"
+        }
+      },
+      "required": [
+        "schema_version",
+        "bundle_id",
+        "status",
+        "source_bundle_digest",
+        "created_at",
+        "files",
+        "records",
+        "bundle_kind"
+      ],
+      "additionalProperties": false
+    },
+    "ExpertAnnotation": {
+      "type": "object",
+      "properties": {
+        "annotation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expert_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_case_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rubric_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blind_artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_ref": {
+          "$ref": "#/$defs/blobRef"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "not_applicable",
+            "unresolved"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                "pass",
+                "fail"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "annotation_id",
+        "expert_id",
+        "calibration_case_id",
+        "calibration_case_version",
+        "metric_id",
+        "rubric_version",
+        "blind_artifact_id",
+        "artifact_ref",
+        "status",
+        "value",
+        "reason",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "not_applicable",
+                  "unresolved"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ExpertAdjudication": {
+      "type": "object",
+      "properties": {
+        "adjudication_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_case_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rubric_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expert_annotation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          },
+          "minItems": 2
+        },
+        "adjudicator_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "enum": [
+            "agreed",
+            "unresolved"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "adjudication_id",
+        "calibration_case_id",
+        "calibration_case_version",
+        "rubric_version",
+        "metric_id",
+        "expert_annotation_refs",
+        "adjudicator_id",
+        "decision",
+        "reason",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "domObservation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "overflow",
+            "clip",
+            "overlap",
+            "bounds",
+            "horizontal_scroll",
+            "spacing",
+            "responsive"
+          ]
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "confirmed",
+            "excluded",
+            "unknown"
+          ]
+        },
+        "element_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "both",
+            "none"
+          ]
+        },
+        "extent_css_px": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "region": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blobRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "status",
+        "element_ids",
+        "axis",
+        "extent_css_px",
+        "region",
+        "reason",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "overlap"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "element_ids": {
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

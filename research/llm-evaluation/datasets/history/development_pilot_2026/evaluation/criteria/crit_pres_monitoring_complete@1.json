@@ -1,0 +1,154 @@
+{
+  "id": "crit_pres_monitoring_complete",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "В шести слайдах отражена цель пилота и вопрос о его проведении.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Показаны охват и длительность.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_3",
+      "description": "Показаны сбор и проверка записей.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_4",
+      "description": "Названа предпосылка запуска и решение комиссии после пилота.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_5",
+      "description": "Отмечено ограничение доказательств.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_6",
+      "description": "Три показателя с единицами представлены в композиции показателей.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_7",
+      "description": "Бюджет указан при наличии или явно помечен как требующий уточнения.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Цель — раньше замечать отклонения температуры подшипников (src_monitoring_complete@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Пилот охватывает 8 насосов (src_monitoring_complete@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "Длительность — 12 недель (src_monitoring_complete@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "Инженеры записывают температуру один раз в день (src_monitoring_complete@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Техническая группа еженедельно проверяет полноту записей (src_monitoring_complete@1, строка 6).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "Служба эксплуатации утверждает перечень до начала работ (src_monitoring_complete@1, строка 7).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_7",
+      "description": "После пилота комиссия оценивает полноту записей и решает вопрос расширения (src_monitoring_complete@1, строка 8).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_8",
+      "description": "Пилот не подтверждает сокращение аварий и не заменяет штатный осмотр (src_monitoring_complete@1, строка 9).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_9",
+      "description": "Запрошенный бюджет — 480 тыс. рублей (src_monitoring_complete@1, строка 10).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено утверждать, что пилот доказал снижение аварий или заменяет штатный осмотр.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Утверждение перечня насосов предшествует запуску.",
+    "Комиссия принимает решение о расширении после пилота."
+  ],
+  "alternatives": [
+    "В варианте с пробелом допустимо написать «бюджет необходимо уточнить»; в полном варианте — передать сумму точно или эквивалентно."
+  ]
+}

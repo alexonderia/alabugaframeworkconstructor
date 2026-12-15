@@ -1,0 +1,837 @@
+{
+  "positive": [
+    {
+      "file": "configurations",
+      "entity": "Configurations",
+      "value": {
+        "models": [
+          {
+            "id": "demo_model",
+            "version": 1,
+            "model_id": "fixture:model",
+            "family": "fixture",
+            "weights_version": "rev-1",
+            "weights_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "parameter_count": 2000000000,
+            "weights_format": "GGUF",
+            "quantization": {
+              "method": "GGUF",
+              "level": "Q8_0",
+              "origin": "synthetic"
+            },
+            "engine": "fixture",
+            "engine_version": "rev-1",
+            "context_window_tokens": {
+              "requested": 4096,
+              "effective": 4096
+            },
+            "sampling": {
+              "temperature": 0.2
+            },
+            "seed_support": false,
+            "reasoning": {
+              "enabled": false
+            },
+            "max_output_tokens": {
+              "requested": 1024,
+              "effective": 1024
+            },
+            "accelerator": {
+              "backend": "cpu",
+              "options": {},
+              "build": null
+            },
+            "placement": {
+              "gpus": [],
+              "cpu_offload": false,
+              "distribution": null
+            },
+            "parallelism": {
+              "requests": 1,
+              "cpu_threads": 4,
+              "batching": null,
+              "slots": 1
+            },
+            "endpoint_ref": "fixture_endpoint",
+            "capabilities": [
+              "json_schema"
+            ],
+            "field_status": {
+              "/accelerator/build": {
+                "status": "missing",
+                "reason": "collector_offline"
+              },
+              "/placement/distribution": {
+                "status": "missing",
+                "reason": "collector_offline"
+              },
+              "/parallelism/batching": {
+                "status": "missing",
+                "reason": "collector_offline"
+              }
+            }
+          }
+        ],
+        "hardware": [
+          {
+            "id": "demo_host",
+            "version": 1,
+            "role": "inference_host",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "gpus": [],
+            "cpu": {
+              "model": "Fixture CPU",
+              "physical_cores": 4,
+              "logical_cores": 8
+            },
+            "ram_bytes": 17179869184,
+            "os": "Fixture OS",
+            "drivers": {},
+            "compute_runtime": null,
+            "background_policy": "idle",
+            "collector_version": null,
+            "field_status": {
+              "/compute_runtime": {
+                "status": "missing",
+                "reason": "collector_offline"
+              },
+              "/collector_version": {
+                "status": "missing",
+                "reason": "collector_offline"
+              }
+            }
+          },
+          {
+            "id": "demo_client",
+            "version": 1,
+            "role": "client",
+            "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "gpus": [],
+            "cpu": {
+              "model": "Fixture CPU",
+              "physical_cores": 4,
+              "logical_cores": 8
+            },
+            "ram_bytes": 17179869184,
+            "os": "Fixture OS",
+            "drivers": {},
+            "compute_runtime": null,
+            "background_policy": "idle",
+            "collector_version": null,
+            "field_status": {
+              "/compute_runtime": {
+                "status": "missing",
+                "reason": "collector_offline"
+              },
+              "/collector_version": {
+                "status": "missing",
+                "reason": "collector_offline"
+              }
+            }
+          }
+        ],
+        "transports": [
+          {
+            "id": "demo_transport",
+            "version": 1,
+            "route": "constructor_http",
+            "streaming": false,
+            "capability_probe": {
+              "supported": [
+                "json_schema"
+              ],
+              "unsupported": [
+                "ttft"
+              ],
+              "field_status": {}
+            },
+            "schema_mode": "json_schema",
+            "schema_keywords": [
+              "type",
+              "properties",
+              "required",
+              "const"
+            ],
+            "timeouts": {
+              "connect_ms": 8000,
+              "call_ms": 125000,
+              "run_ms": null
+            },
+            "client_concurrency": 1,
+            "warmup": {
+              "residency": "unknown",
+              "keep_alive_ms": 600000,
+              "warmup_id": null,
+              "reason": "fixture"
+            },
+            "cache_policy": "fixture"
+          }
+        ]
+      }
+    },
+    {
+      "file": "configurations",
+      "entity": "ExperimentConfig",
+      "value": {
+        "experiment_id": "demo_experiment",
+        "experiment_kind": "E02",
+        "schema_version": "1.0",
+        "dataset_release": "demo_lumen",
+        "dataset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "criteria_release_ref": null,
+        "rubric_version": "demo-v1",
+        "mode": "comparable",
+        "profile": "fill_snapshot",
+        "task_refs": [
+          {
+            "id": "pres_lumen_fill",
+            "version": 1
+          }
+        ],
+        "arms": [
+          {
+            "arm_id": "baseline",
+            "stage_configuration_refs": {
+              "outline": null,
+              "fill": {
+                "id": "demo_model",
+                "version": 1,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            },
+            "hardware_ref": {
+              "id": "demo_host",
+              "version": 1,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "client_hardware_ref": {
+              "id": "demo_client",
+              "version": 1,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "transport_ref": {
+              "id": "demo_transport",
+              "version": 1,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "prompt_profile_ref": {
+              "id": "constructor_default",
+              "version": 1,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "schedule_seed": 1,
+        "repeats": 1,
+        "limits": {
+          "elapsed_ms": null,
+          "trials": 1,
+          "vram_bytes": null,
+          "ram_bytes": null
+        },
+        "artifact_format_version": "1.0"
+      }
+    },
+    {
+      "file": "configurations",
+      "entity": "PromptProfile",
+      "value": {
+        "id": "constructor_default",
+        "version": 1,
+        "target": "generation",
+        "base": "constructor",
+        "overrides": {}
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "Environment",
+      "value": {
+        "constructor_commit": "1111111111111111111111111111111111111111",
+        "dirty": false,
+        "diff_ref": null,
+        "framework_version": "fixture",
+        "framework_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "npm_lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bridge_lock_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bridge_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "node_version": "v24.15.0",
+        "npm_version": "11.12.1",
+        "python_version": null,
+        "prompt_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "contracts_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "catalog_ref": {
+          "path": "catalog.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "capabilities": [
+          "preview"
+        ],
+        "platform": "fixture",
+        "replay_version": "1.0"
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "Run",
+      "value": {
+        "run_id": "demo-run",
+        "assignment_id": "demo-assignment",
+        "task_ref": {
+          "id": "pres_lumen_fill",
+          "version": 1
+        },
+        "family_ref": {
+          "id": "fam_lumen",
+          "version": 1
+        },
+        "dataset_release": "demo_lumen",
+        "source_refs": [
+          {
+            "id": "src_lumen",
+            "version": 1
+          }
+        ],
+        "material_refs": [],
+        "criteria_ref": {
+          "id": "crit_lumen_fill",
+          "version": 1
+        },
+        "arm_id": "baseline",
+        "profile": "fill_snapshot",
+        "stage_configuration_refs": {
+          "outline": null,
+          "fill": {
+            "id": "demo_model",
+            "version": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        },
+        "hardware_ref": {
+          "id": "demo_host",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "client_hardware_ref": {
+          "id": "demo_client",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "transport_ref": {
+          "id": "demo_transport",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "prompt_profile_ref": {
+          "id": "constructor_default",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "repeat_index": 0,
+        "sampling_seed": null,
+        "residency_state": "unknown",
+        "residency_before": [
+          {
+            "configuration_ref": {
+              "id": "demo_model",
+              "version": 1,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "state": "unknown",
+            "reason": "fixture"
+          }
+        ],
+        "cache_state": "unknown",
+        "started_at": "2026-12-12T00:00:00.000Z",
+        "elapsed_ms": 550,
+        "queue_ms": null,
+        "stage_timings": [
+          {
+            "stage": "fill",
+            "section_index": 0,
+            "start_ms": 3,
+            "end_ms": 540,
+            "status": "completed"
+          }
+        ],
+        "terminal_status": "completed",
+        "termination_reason": null,
+        "parent_run_id": null,
+        "request_ref": {
+          "path": "request.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "verified_input_ref": {
+          "id": "vin_lumen_fill",
+          "version": 1
+        },
+        "trace_ref": {
+          "path": "trace.jsonl",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/x-ndjson"
+        },
+        "first_ref": null,
+        "final_ref": {
+          "path": "final.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        }
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "ModelCall",
+      "value": {
+        "run_id": "demo-run",
+        "call_id": "call-2",
+        "op": "generate",
+        "stage": "fill",
+        "section_index": 0,
+        "attempt": 1,
+        "configuration_ref": {
+          "id": "demo_model",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "model_id": "fixture:model",
+        "engine": "fixture",
+        "engine_version": "rev-1",
+        "weights_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "requested_parameters": {},
+        "effective_parameters": {},
+        "residency_state": "unknown",
+        "request_ref": {
+          "path": "effective.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "base_prompt_ref": {
+          "path": "base.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "raw_response_ref": null,
+        "parsed_ref": {
+          "path": "parsed.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "wire_request_ref": null,
+        "http_response_ref": null,
+        "schema_ref": {
+          "path": "schema.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "raw_availability": "parsed_only",
+        "raw_validation": {
+          "status": "missing",
+          "value": null,
+          "reason": "parsed_only"
+        },
+        "parsed_validation": {
+          "status": "measured",
+          "value": true,
+          "reason": null
+        },
+        "http_status": 200,
+        "finish_reason": null,
+        "error": null,
+        "started_at": "2026-12-12T00:00:00.000Z",
+        "offset_ms": 3,
+        "elapsed_ms": 500,
+        "usage": {
+          "input": 100,
+          "output": 45,
+          "cache_read": null,
+          "cache_write": null,
+          "reasoning": null,
+          "raw_ref": null,
+          "semantics_ref": null,
+          "field_status": {
+            "/cache_read": {
+              "status": "unsupported",
+              "reason": "endpoint_does_not_expose"
+            },
+            "/cache_write": {
+              "status": "unsupported",
+              "reason": "endpoint_does_not_expose"
+            },
+            "/reasoning": {
+              "status": "unsupported",
+              "reason": "endpoint_does_not_expose"
+            }
+          }
+        },
+        "engine_telemetry_ref": null
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "TelemetrySample",
+      "value": {
+        "run_id": "demo-run",
+        "call_id": "call-2",
+        "stage": "fill",
+        "layer": "host",
+        "metric_id": "VRAM_PEAK",
+        "value": null,
+        "unit": "bytes",
+        "status": "missing",
+        "reason": "collector_offline",
+        "scope": "device",
+        "device_id": null,
+        "relative_ms": 500,
+        "clock_id": "demo-host-clock",
+        "method": "fixture",
+        "raw_ref": null,
+        "hardware_ref": {
+          "id": "demo_host",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "correlation": null
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "TelemetrySample",
+      "value": {
+        "run_id": "demo-run",
+        "call_id": "call-2",
+        "stage": "fill",
+        "layer": "engine",
+        "metric_id": "TTFT",
+        "value": null,
+        "unit": "ms",
+        "status": "unsupported",
+        "reason": "non_streaming",
+        "scope": "request",
+        "device_id": null,
+        "relative_ms": 500,
+        "clock_id": "demo-host-clock",
+        "method": "fixture",
+        "raw_ref": null,
+        "hardware_ref": {
+          "id": "demo_host",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "correlation": null
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "GenerationArtifact",
+      "value": {
+        "bundle_id": "demo-bundle",
+        "schema_version": "1.0",
+        "created_at": "2026-12-12T00:00:00.000Z",
+        "status": "closed",
+        "files": {
+          "experiment.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "environment.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "trace.jsonl": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "request.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "final.json": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "experiment_ref": {
+          "path": "experiment.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "environment_ref": {
+          "path": "environment.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "planned_assignments": [
+          {
+            "assignment_id": "demo-assignment",
+            "task_ref": {
+              "id": "pres_lumen_fill",
+              "version": 1
+            },
+            "arm_id": "baseline",
+            "repeat_index": 0
+          }
+        ],
+        "terminal_runs": [
+          {
+            "assignment_id": "demo-assignment",
+            "run_id": "demo-run",
+            "status": "completed",
+            "reason": null
+          }
+        ]
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "EvaluationArtifact",
+      "value": {
+        "evaluation_id": "demo-evaluation",
+        "run_id": "demo-run",
+        "source_bundle_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "criteria_ref": {
+          "id": "crit_lumen_fill",
+          "version": 1
+        },
+        "rubric_version": "demo-v1",
+        "evaluation_method_version": "demo-v1",
+        "snapshot_ref": {
+          "path": "final.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "blind_artifact_id": "blind-1",
+        "deterministic_results": [],
+        "judge_prompt_profile_refs": [],
+        "judge_records": [],
+        "expert_records": [],
+        "decisions": [],
+        "issues": [],
+        "metrics": [
+          {
+            "id": "V_RAW",
+            "value": null,
+            "status": "missing",
+            "reason": "parsed_only",
+            "inputs": [
+              {
+                "path": "parsed.json",
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "media_type": "application/json"
+              }
+            ]
+          }
+        ],
+        "evaluated_at": "2026-12-12T00:00:00.000Z"
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "ReportManifest",
+      "value": {
+        "report_id": "demo-report",
+        "evaluation_id": "demo-evaluation",
+        "aggregation_version": "demo-v1",
+        "comparison_set": [
+          "baseline"
+        ],
+        "prompt_profile_refs": [
+          {
+            "id": "constructor_default",
+            "version": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "judge_prompt_profile_refs": [],
+        "statistical_seed": 1,
+        "thresholds": {
+          "ram": null,
+          "vram": null,
+          "p95": null
+        },
+        "weighting": {
+          "pres_lumen_fill": 1
+        },
+        "excluded_assignments": [],
+        "outputs": [
+          {
+            "path": "report-summary.json",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "media_type": "application/json"
+          }
+        ]
+      }
+    }
+  ],
+  "negative": [
+    {
+      "file": "dataset",
+      "entity": "DatasetRelease",
+      "value": {
+        "schema_version": "1.0",
+        "release_id": "demo_invalid",
+        "datasets": {
+          "websites": [],
+          "presentations": []
+        },
+        "files": {
+          "generation/../outside": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "file": "dataset",
+      "entity": "Source",
+      "value": {
+        "id": "src_lumen",
+        "version": 1,
+        "role": "generation_text",
+        "provenance": "fixture",
+        "payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "text": "one\r\ntwo"
+      }
+    },
+    {
+      "file": "dataset",
+      "entity": "Family",
+      "value": {
+        "id": "fam_lumen",
+        "version": 1,
+        "split": "development",
+        "base_task": {
+          "id": "pres_lumen_fill",
+          "version": 1
+        },
+        "links": [
+          {
+            "task": {
+              "id": "pres_lumen_fill",
+              "version": 1
+            },
+            "factor": "structure",
+            "held": [],
+            "expected": "evaluation-only"
+          }
+        ]
+      }
+    },
+    {
+      "file": "configurations",
+      "entity": "PromptProfile",
+      "value": {
+        "id": "constructor_default",
+        "version": 1,
+        "target": "generation",
+        "base": "constructor",
+        "overrides": {
+          "judge": {
+            "default": {
+              "user": "wrong target"
+            }
+          }
+        }
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "TelemetrySample",
+      "value": {
+        "run_id": "demo-run",
+        "call_id": "call-2",
+        "stage": "fill",
+        "layer": "host",
+        "metric_id": "VRAM_PEAK",
+        "value": 0,
+        "unit": "bytes",
+        "status": "missing",
+        "reason": "collector_offline",
+        "scope": "device",
+        "device_id": null,
+        "relative_ms": 500,
+        "clock_id": "demo-host-clock",
+        "method": "fixture",
+        "raw_ref": null,
+        "hardware_ref": {
+          "id": "demo_host",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "correlation": null
+      }
+    },
+    {
+      "file": "artifacts",
+      "entity": "ModelCall",
+      "value": {
+        "run_id": "demo-run",
+        "call_id": "call-2",
+        "op": "generate",
+        "stage": "fill",
+        "section_index": 0,
+        "attempt": 1,
+        "configuration_ref": {
+          "id": "demo_model",
+          "version": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "model_id": "fixture:model",
+        "engine": "fixture",
+        "engine_version": "rev-1",
+        "weights_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "requested_parameters": {},
+        "effective_parameters": {},
+        "residency_state": "unknown",
+        "request_ref": {
+          "path": "effective.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "base_prompt_ref": {
+          "path": "base.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "raw_response_ref": null,
+        "parsed_ref": {
+          "path": "parsed.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "wire_request_ref": null,
+        "http_response_ref": null,
+        "schema_ref": {
+          "path": "schema.json",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json"
+        },
+        "raw_availability": "parsed_only",
+        "raw_validation": {
+          "status": "measured",
+          "value": true,
+          "reason": null
+        },
+        "parsed_validation": {
+          "status": "measured",
+          "value": true,
+          "reason": null
+        },
+        "http_status": 200,
+        "finish_reason": null,
+        "error": null,
+        "started_at": "2026-12-12T00:00:00.000Z",
+        "offset_ms": 3,
+        "elapsed_ms": 500,
+        "usage": {
+          "input": 100,
+          "output": 45,
+          "cache_read": null,
+          "cache_write": null,
+          "reasoning": null,
+          "raw_ref": null,
+          "semantics_ref": null,
+          "field_status": {
+            "/cache_read": {
+              "status": "unsupported",
+              "reason": "endpoint_does_not_expose"
+            },
+            "/cache_write": {
+              "status": "unsupported",
+              "reason": "endpoint_does_not_expose"
+            },
+            "/reasoning": {
+              "status": "unsupported",
+              "reason": "endpoint_does_not_expose"
+            }
+          }
+        },
+        "engine_telemetry_ref": null
+      }
+    }
+  ]
+}

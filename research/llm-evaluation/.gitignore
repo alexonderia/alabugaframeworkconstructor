@@ -1,0 +1,9 @@
+/artifacts/
+/datasets/control/
+/datasets/evaluation/
+*.ipynb_checkpoints/
+.env*
+.venv/
+__pycache__/
+*.egg-info/
+.linux-check/

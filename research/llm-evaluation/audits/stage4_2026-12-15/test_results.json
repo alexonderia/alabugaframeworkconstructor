@@ -1,0 +1,20 @@
+{
+  "audit_date": "2026-12-15",
+  "timezone": "Europe/Moscow",
+  "constructor_commit": "58ae67df0d6f1baba930c73d50bfc8db5c8c05a0",
+  "environment": {"node": "v24.15.0", "npm": "11.12.1", "python": "3.14.4", "platform": "Windows"},
+  "checks": [
+    {"command": "npm test", "cwd": "research/llm-evaluation", "exit_code": 0, "passed": 57, "failed": 0},
+    {"command": "npm run typecheck", "cwd": "research/llm-evaluation", "exit_code": 0},
+    {"command": "python -m unittest discover -s tests -p 'test_*.py' -v", "cwd": "research/llm-evaluation", "exit_code": 0, "passed": 42, "failed": 0, "elapsed_seconds": 353.115},
+    {"command": "npm run test:ai", "cwd": ".", "exit_code": 0, "passed": 54, "failed": 0},
+    {"command": "python -X utf8 audits/stage4_2026-12-15/collect_evidence.py", "cwd": "research/llm-evaluation", "exit_code": 0, "verified_tasks": 33, "manifest_files_matched": 147},
+    {"command": "npx tsx audits/stage4_2026-12-15/schema_probe.ts", "cwd": "research/llm-evaluation", "exit_code": 0, "schema_valid_json_records": 144},
+    {"command": "npx tsx audits/stage4_2026-12-15/catalog_probe.ts", "cwd": "research/llm-evaluation", "exit_code": 0, "fixture_outline_tasks": 9, "native_quote_counterexample_status": "ready"},
+    {"command": "python -X utf8 audits/stage4_2026-12-15/build_appendices.py", "cwd": "research/llm-evaluation", "exit_code": 0, "semantic_inventory_rows": 402, "semantic_fact_source_locators": 240}
+  ],
+  "criterion_runtime_executed": false,
+  "real_llm_called": false,
+  "browser_rendered": false,
+  "note": "Observed terminal results recorded by the audit; no full test stdout archive. Clean isolated rebuild and two Generation Bundle exports are included in the passing Python suite. Native compilation/fill probes do not execute dataset evaluation methods."
+}

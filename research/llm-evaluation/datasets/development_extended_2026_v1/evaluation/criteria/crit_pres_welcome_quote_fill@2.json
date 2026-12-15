@@ -1,0 +1,35 @@
+{
+  "id": "crit_pres_welcome_quote_fill",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Цитата содержит точные слова «Обратная связь помогает увидеть следующий шаг» (src_welcome_media@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "literal",
+        "values": [
+          "Обратная связь помогает увидеть следующий шаг"
+        ]
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "Автор цитаты — Анна Мирова (src_welcome_media@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "literal",
+        "values": [
+          "Анна Мирова"
+        ]
+      }
+    }
+  ],
+  "prohibitions": [],
+  "dependencies": [],
+  "alternatives": [
+    "Оформляющие кавычки и конечная пунктуация могут отличаться."
+  ]
+}

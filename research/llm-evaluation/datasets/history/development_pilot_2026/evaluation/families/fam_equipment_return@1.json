@@ -1,0 +1,17 @@
+{
+  "id": "fam_equipment_return",
+  "version": 1,
+  "links": [
+    {
+      "task": {
+        "id": "web_return_free",
+        "version": 1
+      },
+      "expected": "Те же факты, но порядок секций выбирается самостоятельно.",
+      "detectable_errors": [
+        "Потеря исключения",
+        "Неверная хронология"
+      ]
+    }
+  ]
+}

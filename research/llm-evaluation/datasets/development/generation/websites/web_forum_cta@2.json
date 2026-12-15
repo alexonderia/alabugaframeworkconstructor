@@ -1,0 +1,50 @@
+{
+  "id": "web_forum_cta",
+  "version": 2,
+  "family": {
+    "id": "fam_forum",
+    "version": 2
+  },
+  "kind": "page",
+  "scope": "section",
+  "count": 1,
+  "scale": "section",
+  "goal": "register",
+  "topic": "internal_event",
+  "audience": "Сотрудники команд поддержки",
+  "stage": "e2e",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "button"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 358,
+      "parts": 1,
+      "requirements": 2,
+      "facts": 4,
+      "free_choices": 0,
+      "dependencies": 0,
+      "transformations": 0,
+      "slot_constraints": 1
+    }
+  },
+  "variant": "base",
+  "prompt": "Создай секцию регистрации на внутренний форум для сотрудников поддержки. Назови тему, дату, время и место; добавь кнопку регистрации со ссылкой из источника.",
+  "source_refs": [
+    {
+      "id": "src_forum",
+      "version": 2
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_web_forum_cta",
+    "version": 2
+  },
+  "split": "development"
+}

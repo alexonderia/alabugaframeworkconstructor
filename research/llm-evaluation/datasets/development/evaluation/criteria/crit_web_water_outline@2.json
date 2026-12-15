@@ -1,0 +1,62 @@
+{
+  "id": "crit_web_water_outline",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Один пункт плана отведён сравнению расхода воды за апрель и май.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Для этой части выбрана композиция с таблицей.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_3",
+      "description": "В плане предусмотрена часть о зафиксированном устранении протечки.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_4",
+      "description": "В плане предусмотрено ограничение интерпретации по посещаемости.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_5",
+      "description": "В плане предусмотрено предложение продолжить ежемесячный учёт.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено утверждать, что причина изменения расхода воды доказана.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "План оценивается по темам и композициям. Полные формулировки будущего текста и значения ячеек не требуются."
+  ]
+}

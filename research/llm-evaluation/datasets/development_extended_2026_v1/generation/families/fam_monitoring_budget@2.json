@@ -1,0 +1,28 @@
+{
+  "id": "fam_monitoring_budget",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "pres_monitoring_complete",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_monitoring_gap",
+        "version": 2
+      },
+      "factor": "source_state",
+      "held": [
+        "kind",
+        "scope",
+        "count",
+        "goal",
+        "audience",
+        "prompt",
+        "stage",
+        "content_types"
+      ]
+    }
+  ]
+}

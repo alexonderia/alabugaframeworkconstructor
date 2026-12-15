@@ -1,0 +1,21 @@
+{
+  "id": "fam_forum",
+  "version": 2,
+  "split": "development",
+  "base_task": {
+    "id": "web_forum_cta",
+    "version": 2
+  },
+  "links": [
+    {
+      "task": {
+        "id": "pres_forum_brief",
+        "version": 2
+      },
+      "factor": "kind_scope_goal_audience",
+      "held": [
+        "source_refs"
+      ]
+    }
+  ]
+}

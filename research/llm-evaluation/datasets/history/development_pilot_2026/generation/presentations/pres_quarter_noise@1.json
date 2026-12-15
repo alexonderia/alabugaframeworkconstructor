@@ -1,0 +1,54 @@
+{
+  "id": "pres_quarter_noise",
+  "version": 1,
+  "family": {
+    "id": "fam_service_quarter",
+    "version": 1
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 3,
+  "scale": "document",
+  "goal": "report",
+  "topic": "service_reporting",
+  "audience": "Руководители сервисной группы",
+  "stage": "e2e",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "metric"
+  ],
+  "source_state": "excessive",
+  "complexity": {
+    "level": "medium",
+    "counts": {
+      "source_chars": 2603,
+      "parts": 3,
+      "requirements": 3,
+      "facts": 5,
+      "free_choices": 0,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 2
+    }
+  },
+  "variant": "irrelevant_context",
+  "prompt": "Подготовь трёхслайдовый отчёт о работе сервисной группы за квартал. Укажи поступившие, закрытые и оставшиеся открытыми обращения, основную тему и следующий шаг. Покажи три количества показателями и не включай сведения, не относящиеся к отчёту группы.",
+  "source_refs": [
+    {
+      "id": "src_service_quarter",
+      "version": 1
+    },
+    {
+      "id": "src_unrelated_facilities",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_quarter_noise",
+    "version": 1
+  },
+  "split": "development"
+}

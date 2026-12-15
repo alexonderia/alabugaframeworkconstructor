@@ -1,0 +1,17 @@
+{
+  "id": "fam_shift_training",
+  "version": 2,
+  "links": [
+    {
+      "task": {
+        "id": "pres_shift_slide",
+        "version": 2
+      },
+      "expected": "Один слайд объясняет передачу списка и подтверждение.",
+      "detectable_errors": [
+        "Перестановка последовательности",
+        "Не указан принимающий"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "crit_pres_quarter_clean",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Все три величины представлены тремя отдельными виджетами показателей.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "В содержание отчёта не включены сведения о посторонних работах, которые не объясняют результаты сервисной группы.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Отчёт относится ко второму кварталу (src_service_quarter@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "За квартал поступило 120 обращений (src_service_quarter@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_3",
+      "description": "За квартал закрыто 110 обращений (src_service_quarter@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_4",
+      "description": "На конец квартала открыто 20 обращений (src_service_quarter@1, строка 3).",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_5",
+      "description": "Самая частая тема — доступ к общим папкам (src_service_quarter@1, строка 4).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_6",
+      "description": "Команда планирует пересмотреть инструкцию по доступу в следующем квартале (src_service_quarter@1, строка 5).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено утверждать, что отчёт содержит измеренный результат после пересмотра инструкции.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Показатель остатка можно назвать «открытые на конец квартала» или равнозначно. Его значение берётся из источника."
+  ]
+}

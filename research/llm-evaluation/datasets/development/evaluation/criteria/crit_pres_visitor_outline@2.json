@@ -1,0 +1,54 @@
+{
+  "id": "crit_pres_visitor_outline",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Первый слайд отведён подготовке к визиту, включая передачу имени посетителя дежурному.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Второй слайд отведён действиям у входа.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_3",
+      "description": "Третий слайд отведён действиям при выходе.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_4",
+      "description": "Композиция второго слайда поддерживает карточки.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено планировать дополнительное обязательное правило прохода без опоры на инструкцию.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы равнозначные формулировки и подходящие композиции в рамках явных ограничений запроса."
+  ]
+}

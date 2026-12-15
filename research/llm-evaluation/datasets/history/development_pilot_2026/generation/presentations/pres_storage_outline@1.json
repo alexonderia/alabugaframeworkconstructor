@@ -1,0 +1,50 @@
+{
+  "id": "pres_storage_outline",
+  "version": 1,
+  "family": {
+    "id": "fam_storage_options",
+    "version": 1
+  },
+  "kind": "presentation",
+  "scope": "document",
+  "count": 3,
+  "scale": "document",
+  "goal": "justify",
+  "topic": "storage_decision",
+  "audience": "Руководитель учебной площадки",
+  "stage": "outline",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "table"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "low",
+    "counts": {
+      "source_chars": 369,
+      "parts": 3,
+      "requirements": 2,
+      "facts": 0,
+      "free_choices": 0,
+      "dependencies": 1,
+      "transformations": 0,
+      "slot_constraints": 0
+    }
+  },
+  "variant": "cross_format",
+  "prompt": "Спланируй презентацию из трёх слайдов для выбора хранения. Предусмотри таблицу сравнения по вместимости и доступу и отдельное место для нерешённого приоритета критериев.",
+  "source_refs": [
+    {
+      "id": "src_storage_options",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_storage_outline",
+    "version": 1
+  },
+  "split": "development"
+}

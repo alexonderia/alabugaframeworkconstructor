@@ -1,0 +1,1402 @@
+{
+  "catalog": {
+    "page": [
+      {
+        "id": "brand-cover",
+        "name": "Фирменная обложка",
+        "description": "Логотип, крупный тезис и свободное поле",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "image",
+            "tool": "setImage",
+            "purpose": "логотип",
+            "headingMax": 32,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 220
+          },
+          {
+            "slot": 2,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "asymmetric",
+        "name": "Асимметрия",
+        "description": "Фирменная графика и смещённый тезис",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "image",
+            "tool": "setImage",
+            "purpose": "image",
+            "headingMax": 40,
+            "textMax": 220
+          },
+          {
+            "slot": 1,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 40,
+            "textMax": 220
+          },
+          {
+            "slot": 2,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "header",
+        "name": "Шапка",
+        "description": "Название и навигация",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 32,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "hero",
+        "name": "Обложка",
+        "description": "Крупный тезис и главное действие",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 220
+          },
+          {
+            "slot": 1,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "text",
+        "name": "Текст",
+        "description": "Заголовок и абзац",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "split",
+        "name": "История",
+        "description": "Текст и изображение",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 40,
+            "textMax": 220
+          },
+          {
+            "slot": 1,
+            "type": "image",
+            "tool": "setImage",
+            "purpose": "image",
+            "headingMax": 40,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "features",
+        "name": "Преимущества",
+        "description": "Три аргумента",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "cards",
+            "tool": "setCards",
+            "purpose": "cards",
+            "headingMax": 52,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "metrics",
+        "name": "Показатели",
+        "description": "Факты крупным планом",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "metric",
+            "tool": "setMetric",
+            "purpose": "metric",
+            "headingMax": 40,
+            "textMax": 220
+          },
+          {
+            "slot": 2,
+            "type": "metric",
+            "tool": "setMetric",
+            "purpose": "metric",
+            "headingMax": 40,
+            "textMax": 220
+          },
+          {
+            "slot": 3,
+            "type": "metric",
+            "tool": "setMetric",
+            "purpose": "metric",
+            "headingMax": 40,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "steps",
+        "name": "Этапы",
+        "description": "Последовательность действий",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "cards",
+            "tool": "setCards",
+            "purpose": "cards",
+            "headingMax": 52,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "gallery",
+        "name": "Галерея",
+        "description": "Визуальный рассказ",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "gallery",
+            "tool": "setGallery",
+            "purpose": "gallery",
+            "headingMax": 52,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "quote",
+        "name": "Цитата",
+        "description": "Одна сильная мысль",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "quote",
+            "tool": "setQuote",
+            "purpose": "quote",
+            "headingMax": 52,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "comparison",
+        "name": "Сравнение",
+        "description": "Два подхода рядом",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "cards",
+            "tool": "setCards",
+            "purpose": "cards",
+            "headingMax": 52,
+            "textMax": 220
+          }
+        ]
+      },
+      {
+        "id": "cta",
+        "name": "Призыв к действию",
+        "description": "Следующий шаг",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 220
+          },
+          {
+            "slot": 1,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "footer",
+        "name": "Подвал",
+        "description": "Ссылки и контакты",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 32,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "table",
+        "name": "Таблица",
+        "description": "Данные из исходных материалов, до 4 строк",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "table",
+            "tool": "setTable",
+            "purpose": "table",
+            "headingMax": 52,
+            "textMax": 220
+          }
+        ]
+      }
+    ],
+    "presentation": [
+      {
+        "id": "brand-cover",
+        "name": "Фирменная обложка",
+        "description": "Логотип, крупный тезис и свободное поле",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "image",
+            "tool": "setImage",
+            "purpose": "логотип",
+            "headingMax": 32,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 160
+          },
+          {
+            "slot": 2,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "asymmetric",
+        "name": "Асимметрия",
+        "description": "Фирменная графика и смещённый тезис",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "image",
+            "tool": "setImage",
+            "purpose": "image",
+            "headingMax": 40,
+            "textMax": 160
+          },
+          {
+            "slot": 1,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 40,
+            "textMax": 160
+          },
+          {
+            "slot": 2,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "hero",
+        "name": "Обложка",
+        "description": "Крупный тезис и главное действие",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 160
+          },
+          {
+            "slot": 1,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "text",
+        "name": "Текст",
+        "description": "Заголовок и абзац",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "split",
+        "name": "История",
+        "description": "Текст и изображение",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 40,
+            "textMax": 160
+          },
+          {
+            "slot": 1,
+            "type": "image",
+            "tool": "setImage",
+            "purpose": "image",
+            "headingMax": 40,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "features",
+        "name": "Преимущества",
+        "description": "Три аргумента",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "cards",
+            "tool": "setCards",
+            "purpose": "cards",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "metrics",
+        "name": "Показатели",
+        "description": "Факты крупным планом",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "metric",
+            "tool": "setMetric",
+            "purpose": "metric",
+            "headingMax": 40,
+            "textMax": 160
+          },
+          {
+            "slot": 2,
+            "type": "metric",
+            "tool": "setMetric",
+            "purpose": "metric",
+            "headingMax": 40,
+            "textMax": 160
+          },
+          {
+            "slot": 3,
+            "type": "metric",
+            "tool": "setMetric",
+            "purpose": "metric",
+            "headingMax": 40,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "steps",
+        "name": "Этапы",
+        "description": "Последовательность действий",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "cards",
+            "tool": "setCards",
+            "purpose": "cards",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "gallery",
+        "name": "Галерея",
+        "description": "Визуальный рассказ",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "gallery",
+            "tool": "setGallery",
+            "purpose": "gallery",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "quote",
+        "name": "Цитата",
+        "description": "Одна сильная мысль",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "quote",
+            "tool": "setQuote",
+            "purpose": "quote",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "comparison",
+        "name": "Сравнение",
+        "description": "Два подхода рядом",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "cards",
+            "tool": "setCards",
+            "purpose": "cards",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "divider",
+        "name": "Разделитель",
+        "description": "Начало главы",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "thesis",
+        "name": "Тезис",
+        "description": "Фокус на главном",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      },
+      {
+        "id": "final",
+        "name": "Финал",
+        "description": "Итог и действие",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 52,
+            "textMax": 160
+          },
+          {
+            "slot": 1,
+            "type": "button",
+            "tool": "setButton",
+            "purpose": "действие; пустой href убирает кнопку",
+            "headingMax": 32,
+            "textMax": 0
+          },
+          {
+            "slot": 2,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          }
+        ]
+      },
+      {
+        "id": "table",
+        "name": "Таблица",
+        "description": "Данные из исходных материалов, до 4 строк",
+        "slots": [
+          {
+            "slot": 0,
+            "type": "text",
+            "tool": "setText",
+            "purpose": "заголовок и пояснение",
+            "headingMax": 60,
+            "textMax": 0
+          },
+          {
+            "slot": 1,
+            "type": "table",
+            "tool": "setTable",
+            "purpose": "table",
+            "headingMax": 52,
+            "textMax": 160
+          }
+        ]
+      }
+    ]
+  },
+  "probes": [
+    {
+      "ref": {
+        "id": "web_route_product",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "metrics",
+        "steps",
+        "comparison",
+        "cta",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "Сервис «Контур» помогает руководителю учебной мастерской учитывать выдачу инструмента в рамках пробного запуска."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Сотрудник регистрирует выдачу, возврат и состояние инструмента; руководитель видит список открытых выдач."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "В пробном запуске участвовали две мастерские и 48 единиц инструмента."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "В режиме А журнал заполняется на одном общем терминале в мастерской."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 5",
+          "purpose": "В режиме Б записи вносят с двух служебных планшетов; доступ к ним выдаёт координатор."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 5
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "web_route_product_table",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "metrics",
+        "steps",
+        "comparison",
+        "cta",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "Сервис «Контур» помогает руководителю учебной мастерской учитывать выдачу инструмента в рамках пробного запуска."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Сотрудник регистрирует выдачу, возврат и состояние инструмента; руководитель видит список открытых выдач."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "В пробном запуске участвовали две мастерские и 48 единиц инструмента."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "В режиме А журнал заполняется на одном общем терминале в мастерской."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 5",
+          "purpose": "В режиме Б записи вносят с двух служебных планшетов; доступ к ним выдаёт координатор."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 5
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "web_workshop_compare",
+        "version": 2
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "steps",
+        "comparison",
+        "cta",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "Модуль «Основа»: цель — освоить передачу смены; длительность — два часа; формат — очная практика; предварительная подготовка не требуется."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Модуль «Проверка»: цель — научиться проверять заявку; длительность — три часа; формат — очная практика; требуется пройти модуль «Основа»."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "Модуль «Наставник»: цель — научиться давать обратную связь; длительность — два часа; формат — разбор в группе; требуется опыт работы в смене."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "Выбор зависит от задачи сотрудника: передача смены, проверка заявок или обратная связь."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 4
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "web_training_hierarchy",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "steps",
+        "comparison",
+        "cta",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "Новый сотрудник склада до самостоятельной работы проходит вводный инструктаж по безопасному обращению с тележкой."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Инструктаж проводит назначенный наставник склада."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "На инструктаже сотрудник знакомится с маршрутом движения и проверяет исправность тележки вместе с наставником."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "После инструктажа наставник отмечает его прохождение в журнале."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 4
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "web_supplier_pilot",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "steps",
+        "comparison",
+        "cta",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "Отдел снабжения ведёт запросы поставщикам в отдельных таблицах сотрудников, поэтому руководителю сложно увидеть общий список открытых запросов."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Предлагается на четыре недели использовать один общий журнал для запросов двух категорий: расходные материалы и запасные части."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "Сотрудник регистрирует поставщика, категорию и дату отправки запроса."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "Координатор еженедельно проверяет записи без ответа и передаёт их соответствующему сотруднику."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 5",
+          "purpose": "Ответ сотрудник отмечает в журнале; решения о закупке по-прежнему принимает руководитель снабжения."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 5
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "pres_energy_decision",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "metrics",
+        "steps",
+        "comparison",
+        "divider",
+        "thesis",
+        "final",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "На участке «Север» свет в зоне хранения остаётся включённым после окончания смены."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Дежурные отметили семь таких случаев за последние четыре недели; это наблюдения, а не измерение расхода электроэнергии."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "Инженер предлагает четырёхнедельную проверку датчиков присутствия в одной зоне хранения."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "В проверке будут участвовать два прохода; существующий ручной выключатель сохраняется."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 5",
+          "purpose": "Техник установит датчики, а старший смены будет записывать замечания работников."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 6",
+          "purpose": "В конце проверки инженер сравнит журнал замечаний с числом случаев оставленного света за период проверки."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 6
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "pres_service_repeat_clean",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "metrics",
+        "steps",
+        "comparison",
+        "divider",
+        "thesis",
+        "final",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "За апрель служба получила 60 заявок на оборудование."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Из них 36 касались настройки, 24 — ремонта; это число поступивших заявок, а не закрытых."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "В журнале отмечено, что для заявки на настройку сотрудник указывает номер устройства."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "Для заявки на ремонт сотрудник дополнительно описывает наблюдаемый дефект."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 4
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "pres_service_repeat_echo",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "metrics",
+        "steps",
+        "comparison",
+        "divider",
+        "thesis",
+        "final",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "За апрель служба получила 60 заявок на оборудование."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "Из них 36 касались настройки, 24 — ремонта; это число поступивших заявок, а не закрытых."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "В журнале отмечено, что для заявки на настройку сотрудник указывает номер устройства."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "Для заявки на ремонт сотрудник дополнительно описывает наблюдаемый дефект."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 4
+      },
+      "warnings": []
+    },
+    {
+      "ref": {
+        "id": "pres_handover_load",
+        "version": 1
+      },
+      "enum": [
+        "hero",
+        "text",
+        "features",
+        "steps",
+        "comparison",
+        "divider",
+        "thesis",
+        "final",
+        "table"
+      ],
+      "purposes": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9",
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19",
+        "F20",
+        "F21",
+        "F22",
+        "F23",
+        "F24",
+        "F25",
+        "F26",
+        "F27",
+        "F28",
+        "F29",
+        "F30",
+        "F31",
+        "F32",
+        "F33",
+        "F34",
+        "F35",
+        "F36",
+        "F37",
+        "F38"
+      ],
+      "accepted_outline": [
+        {
+          "composition": "text",
+          "title": "Раздел 1",
+          "purpose": "Перед окончанием смены дежурный проверяет журнал помещений и отмечает незакрытые вопросы."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 2",
+          "purpose": "В журнале фиксируют помещение, описание вопроса и ответственного, если он уже назначен."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 3",
+          "purpose": "Старший смены проверяет список незакрытых вопросов перед передачей."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 4",
+          "purpose": "Уходящий дежурный показывает журнал принимающему и объясняет каждую открытую запись."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 5",
+          "purpose": "Принимающий дежурный сверяет обозначения помещений с журналом и может попросить уточнение."
+        },
+        {
+          "composition": "text",
+          "title": "Раздел 6",
+          "purpose": "Ключи передаются по описи; принимающий пересчитывает ключи в присутствии уходящего."
+        }
+      ],
+      "errors": {},
+      "status": {
+        "stage": "outline",
+        "message": "Структура готова. Уточните заголовки и нажмите «Продолжить».",
+        "current": 0,
+        "total": 6
+      },
+      "warnings": []
+    }
+  ],
+  "literal_counterexample": {
+    "document": {
+      "schemaVersion": 3,
+      "kind": "presentation",
+      "title": "Занятие наставников",
+      "pages": [
+        {
+          "id": "section-726ce7ba-e91b-4fd8-a16a-46fab2bb1147",
+          "title": "",
+          "composition": "quote",
+          "appearance": {
+            "theme": "light",
+            "spacing": "generous",
+            "width": "wide",
+            "layout": "fixed",
+            "decoration": "none",
+            "background": "../assets/brand/brand-3f0284d4a837a18ad1d9.webp",
+            "focal": "center",
+            "shade": "strong"
+          },
+          "transition": "fade",
+          "grid": {
+            "columns": 12,
+            "rowHeight": 64,
+            "gap": 16
+          },
+          "widgets": [
+            {
+              "id": "block-a23f5405-bbbc-4056-92b3-48231d97a31a",
+              "title": "",
+              "position": {
+                "col": 2,
+                "row": 1,
+                "width": 10,
+                "height": 5
+              },
+              "motion": {
+                "effect": "none",
+                "speed": "normal",
+                "intensity": "subtle",
+                "step": 0
+              },
+              "surface": "plain",
+              "type": "quote",
+              "text": "Координатор занятия Анна Мирова говорит: «Обратная связь помогает увидеть следующий шаг».",
+              "author": "Учебный центр"
+            }
+          ]
+        }
+      ]
+    },
+    "framework_valid": true,
+    "native_status": {
+      "stage": "ready",
+      "message": "Черновик готов. Проверьте содержание перед применением.",
+      "current": 1,
+      "total": 1
+    },
+    "native_errors": {},
+    "native_document": {
+      "schemaVersion": 3,
+      "kind": "presentation",
+      "title": "Занятие наставников",
+      "pages": [
+        {
+          "id": "section-7b0503bc-1c1c-4d59-b606-6d587f2239b0",
+          "title": "",
+          "composition": "quote",
+          "appearance": {
+            "theme": "light",
+            "spacing": "generous",
+            "width": "wide",
+            "layout": "fixed",
+            "decoration": "none",
+            "background": "../assets/brand/brand-3f0284d4a837a18ad1d9.webp",
+            "focal": "center",
+            "shade": "strong"
+          },
+          "transition": "fade",
+          "grid": {
+            "columns": 12,
+            "rowHeight": 64,
+            "gap": 16
+          },
+          "widgets": [
+            {
+              "id": "block-067f587f-68c5-4a89-865a-906949a7c789",
+              "title": "",
+              "position": {
+                "col": 2,
+                "row": 1,
+                "width": 10,
+                "height": 5
+              },
+              "motion": {
+                "effect": "none",
+                "speed": "normal",
+                "intensity": "subtle",
+                "step": 0
+              },
+              "surface": "plain",
+              "type": "quote",
+              "text": "Координатор занятия Анна Мирова говорит: «Обратная связь помогает увидеть следующий шаг».",
+              "author": "Учебный центр"
+            }
+          ]
+        }
+      ]
+    },
+    "note": "Static criterion counterexample: requested name occurs in quote text but author field is wrong; native fill also accepts the fixture. No criterion executor was run."
+  }
+}

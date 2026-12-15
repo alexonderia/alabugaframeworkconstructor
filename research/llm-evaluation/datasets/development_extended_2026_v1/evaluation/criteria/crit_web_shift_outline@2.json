@@ -1,0 +1,62 @@
+{
+  "id": "crit_web_shift_outline",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Первая секция плана представляет цель обучения передаче смены.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Вторая секция плана посвящена действиям при передаче смены.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_3",
+      "description": "Последняя секция плана отведена результату: диспетчер может перечислить три шага передачи смены.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_4",
+      "description": "Вторая секция использует композицию, совместимую с тремя карточками.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено планировать обязательную аттестацию.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено обещать неуказанный срок обучения.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы равнозначные формулировки и подходящие композиции в рамках явных ограничений запроса."
+  ]
+}

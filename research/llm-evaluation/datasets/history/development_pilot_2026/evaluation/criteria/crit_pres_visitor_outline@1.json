@@ -1,0 +1,40 @@
+{
+  "id": "crit_pres_visitor_outline",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Три слайда последовательно посвящены подготовке, действиям у входа и выходу.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Для действий у входа предусмотрена композиция с карточками.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено вводить неподтверждённые правила прохода.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Подготовка предшествует встрече и возврату пропуска."
+  ],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

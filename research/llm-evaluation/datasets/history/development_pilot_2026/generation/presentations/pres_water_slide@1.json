@@ -1,0 +1,50 @@
+{
+  "id": "pres_water_slide",
+  "version": 1,
+  "family": {
+    "id": "fam_water_analysis",
+    "version": 1
+  },
+  "kind": "presentation",
+  "scope": "section",
+  "count": 1,
+  "scale": "slide",
+  "goal": "research_results",
+  "topic": "water_analysis",
+  "audience": "Инженерная группа",
+  "stage": "e2e",
+  "structure": "partial",
+  "content_types": [
+    "text",
+    "table"
+  ],
+  "source_state": "complete",
+  "complexity": {
+    "level": "medium",
+    "counts": {
+      "source_chars": 323,
+      "parts": 1,
+      "requirements": 2,
+      "facts": 2,
+      "free_choices": 0,
+      "dependencies": 0,
+      "transformations": 1,
+      "slot_constraints": 2
+    }
+  },
+  "variant": "cross_format",
+  "prompt": "Создай один слайд с таблицей расхода воды по двум месяцам и коротким ограничением: влияние посещаемости не оценено. Не утверждай, что причина изменения доказана.",
+  "source_refs": [
+    {
+      "id": "src_water_analysis",
+      "version": 1
+    }
+  ],
+  "material_refs": [],
+  "verified_input": null,
+  "criteria": {
+    "id": "crit_pres_water_slide",
+    "version": 1
+  },
+  "split": "development"
+}

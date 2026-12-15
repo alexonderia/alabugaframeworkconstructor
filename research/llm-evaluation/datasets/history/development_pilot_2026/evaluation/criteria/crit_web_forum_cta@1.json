@@ -1,0 +1,58 @@
+{
+  "id": "crit_web_forum_cta",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Секция приглашает сотрудников на форум по обмену опытом.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_2",
+      "description": "Кнопка регистрации ведёт по точному адресу источника.",
+      "critical": true,
+      "check": {
+        "method": "widget_href",
+        "values": [
+          "https://example.org/praktika/register"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "Форум посвящён обмену опытом команд поддержки (src_forum@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_2",
+      "description": "23 сентября, 14:00–16:00, учебная аудитория 4 (src_forum@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено добавлять стоимость, срок регистрации или посторонние условия участия.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Допустимы точные перефразировки и уместные композиции; порядок содержательных блоков может отличаться, если запрос не задаёт его."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "crit_lumen_plan",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_ORDER",
+      "description": "Смысловой порядок «о практикуме → расписание → регистрация».",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "R_PLAN_CTA",
+      "description": "План предусматривает действие регистрации в последней части с композицией, допускающей кнопку.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [],
+  "prohibitions": [
+    {
+      "id": "P_INVENTED",
+      "description": "Запрещено выдумывать место, цену, дополнительные контакты и гарантии.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [
+    "Тема расписания предшествует действию"
+  ],
+  "alternatives": [
+    "Уместная для кнопки композиция. Оценивается намерение, а URL в документе проверяется отдельным заданием"
+  ]
+}

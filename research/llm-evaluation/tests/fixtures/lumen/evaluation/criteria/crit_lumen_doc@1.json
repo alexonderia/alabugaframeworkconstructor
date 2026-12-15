@@ -1,0 +1,55 @@
+{
+  "id": "crit_lumen_doc",
+  "version": 1,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_DOC",
+      "description": "Вводная мысль и расписание разведены по двум смысловым частям.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_PURPOSE",
+      "description": "Новые сотрудники знакомятся с учётом заявок (src_lumen@1, строка 1).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_DATE",
+      "description": "Дата практикума — 14 мая (src_lumen@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "F_TIME",
+      "description": "Начало практикума — 10:00 (src_lumen@1, строка 3).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_INVENTED",
+      "description": "Запрещено выдумывать место, цену, дополнительные контакты и гарантии.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Цель и расписание могут меняться местами"
+  ]
+}

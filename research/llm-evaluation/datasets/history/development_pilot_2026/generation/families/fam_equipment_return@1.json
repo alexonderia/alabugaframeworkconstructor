@@ -1,0 +1,28 @@
+{
+  "id": "fam_equipment_return",
+  "version": 1,
+  "split": "development",
+  "base_task": {
+    "id": "web_return_strict",
+    "version": 1
+  },
+  "links": [
+    {
+      "task": {
+        "id": "web_return_free",
+        "version": 1
+      },
+      "factor": "structure",
+      "held": [
+        "kind",
+        "scope",
+        "count",
+        "goal",
+        "audience",
+        "source_refs",
+        "content_types",
+        "stage"
+      ]
+    }
+  ]
+}

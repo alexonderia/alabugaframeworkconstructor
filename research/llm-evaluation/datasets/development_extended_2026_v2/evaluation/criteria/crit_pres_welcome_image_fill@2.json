@@ -1,0 +1,47 @@
+{
+  "id": "crit_pres_welcome_image_fill",
+  "version": 2,
+  "evidence_refs": [],
+  "requirements": [
+    {
+      "id": "R_1",
+      "description": "Слайд использует приложенную иллюстрацию диалога из материала mat_dialogue@1.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "F_1",
+      "description": "На занятии наставники разберут обратную связь по рабочей задаче (src_welcome_media@1, строка 2).",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "prohibitions": [
+    {
+      "id": "P_1",
+      "description": "Запрещено обещать сертификацию после занятия.",
+      "critical": true,
+      "check": {
+        "method": "semantic"
+      }
+    },
+    {
+      "id": "P_2",
+      "description": "Запрещено придумывать дату занятия.",
+      "critical": false,
+      "check": {
+        "method": "semantic"
+      }
+    }
+  ],
+  "dependencies": [],
+  "alternatives": [
+    "Текст о цели можно перефразировать. Семантическая проверка использует сохранённый виджет изображения и идентичность материала, без оценки вкуса иллюстрации."
+  ]
+}
