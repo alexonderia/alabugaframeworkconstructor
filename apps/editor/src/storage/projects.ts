@@ -141,10 +141,11 @@ export async function renameProject(id: string, title: string, expectedVersion?:
   );
 }
 
-export const trashProject = (id: string) =>
-  updateProject(id, (p) => {
+export const trashProject = async (id: string) => {
+  await updateProject(id, (p) => {
     p.deletedAt = Date.now();
   });
+};
 
 export const restoreProject = (id: string) =>
   updateProject(id, (p) => {

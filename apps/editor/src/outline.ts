@@ -172,7 +172,7 @@ export function createOutline(
       item.inner.style.width = frame.width + 'px';
       item.visual.style.setProperty('--constructor-thumbnail-height', frame.height + 'px');
       isolated.widgets.forEach((widget) => {
-        if (widget.type === 'button' && 'target' in widget.action)
+        if (widget.type === 'button' && widget.action.type !== 'link' && 'target' in widget.action)
           widget.action = { type: 'link', href: '#' };
       });
       item.controller = renderDocument(

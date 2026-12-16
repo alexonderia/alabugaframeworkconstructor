@@ -22,7 +22,7 @@ test('history rejects invalid changes atomically and clears redo branch',()=>{
 });
 test('placement finds free cells and fails on a full slide',()=>{
   const doc=emptyDocument('presentation');const widget=createWidget('text',doc,0);widget.position={col:1,row:1,width:24,height:12};doc.pages[0].widgets.push(widget);assert.throws(()=>findSpace(doc,0,1,1));
-  const page=emptyDocument();page.pages[0].widgets.push(createWidget('calendar',page,0));assert.deepEqual(findSpace(page,0,4,4),{col:9,row:1,width:4,height:4});
+  const page=emptyDocument();page.pages[0].widgets.push(createWidget('calendar',page,0));assert.deepEqual(findSpace(page,0,4,4),{col:7,row:1,width:4,height:4});
 });
 test('history is bounded and document copies cannot mutate model',()=>{const model=new EditorModel(emptyDocument());for(let i=0;i<50;i++)model.change(d=>d.title=String(i));let count=0;while(model.undo())count++;assert.equal(count,30);const copy=model.document;copy.title='outside';assert.notEqual(model.document.title,'outside')});
 test('embedded raster images are allowed only for images',()=>{

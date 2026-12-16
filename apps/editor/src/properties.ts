@@ -442,9 +442,57 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       field(form, 'Подпись', draft.note, (v) => (draft.note = v)).maxLength = 100;
     }
     if (draft.type === 'calendar') {
-      const date = field(form, 'Выбранная дата', draft.date, (v) => (draft.date = v), 'date');
-      date.required = true;
-      date.classList.add('af-datepicker');
+      select(
+        form,
+        'Режим выбора',
+        draft.mode ?? 'single',
+        { single: 'Одна дата', range: 'Диапазон' },
+        (v) => {
+          draft.mode = v as 'single' | 'range';
+          draw();
+        },
+      );
+      if (draft.mode === 'range') {
+        for (const [key, label] of [
+          ['start', 'Начало диапазона'],
+          ['end', 'Конец диапазона'],
+        ] as const) {
+          const date = field(
+            form,
+            label,
+            draft.range?.[key] ?? '',
+            (v) => {
+              if (!v) {
+                delete draft.range;
+                return;
+              }
+              const initial = draft.date ?? new Date().toLocaleDateString('sv-SE');
+              draft.range = {
+                start: draft.range?.start ?? initial,
+                end: draft.range?.end ?? initial,
+                [key]: v,
+              };
+            },
+            'date',
+          );
+          date.classList.add('af-datepicker');
+        }
+      } else {
+        const date = field(
+          form,
+          'Выбранная дата',
+          draft.date ?? '',
+          (v) => {
+            if (v) draft.date = v;
+            else delete draft.date;
+          },
+          'date',
+        );
+        date.classList.add('af-datepicker');
+      }
+      form.append(
+        el('p', 'af-help', 'Без заданного значения календарь выбирает сегодняшнюю дату.'),
+      );
     }
     if (draft.type === 'image') {
       if (draft.src.startsWith('data:')) {
@@ -625,17 +673,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       }),
     );
     const footer = el('div', 'property-actions');
-    footer.append(
-      feedback,
-      small(
-        'Дублировать',
-        () => {
-          if (apply()) actions.duplicate();
-        },
-        'copy',
-      ),
-      small('Удалить блок', actions.remove, 'delete'),
-    );
+    footer.append(feedback, small('Удалить блок', actions.remove, 'delete'));
     operations.append(footer);
     form.append(operations);
     mountControls(form);

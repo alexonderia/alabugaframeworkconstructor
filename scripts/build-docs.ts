@@ -8,7 +8,7 @@ const manifest=JSON.parse(await readFile('package.json','utf8'));
 const packageVersion=manifest.version;
 const env={...loadEnv('production',process.cwd(),''),...process.env};
 const frameworkDocsUrl=new URL(env.VITE_FRAMEWORK_DOCS_URL||'http://127.0.0.1:4391/').href;
-export const topics=['start','author','projects','ai','slide-fit','architecture','development','reference','operations','data','quality'];
+export const topics=['start','author','projects','ai','slide-fit','architecture','development','reference','operations','data','quality','qa-fixes'];
 export async function buildDocs(output='dist/site/docs'){
  await mkdir(`${output}/assets`,{recursive:true});
  for(const [entry,name]of [['standalone.css','alabuga.css'],['standalone.js','alabuga.iife.js']])await cp(require.resolve('@alabuga/framework/'+entry),`${output}/assets/${name}`);

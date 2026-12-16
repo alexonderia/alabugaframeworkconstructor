@@ -81,7 +81,7 @@ export function pasteWidget(document: AFDocument, index: number, text: string) {
       ? { width: widget.position.width, height: widget.position.height, free: true as const }
       : {}),
   };
-  if (widget.type === 'button' && 'target' in widget.action) {
+  if (widget.type === 'button' && widget.action.type !== 'link' && 'target' in widget.action) {
     if (widget.action.type === 'modal' && data.modal) {
       const modal = {
         ...(data.modal as NonNullable<AFDocument['modals']>[number]),

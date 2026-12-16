@@ -70,14 +70,15 @@ for (const file of files)
     for (const spec of importsOf(file, text)) check(file, spec);
   }
 for (const cycle of findCycles(graph)) errors.push('Dependency cycle: ' + cycle.join(' -> '));
+const frameworkPin = JSON.parse(await readFile('package.json', 'utf8')).dependencies['@alabuga/framework'];
 for (const file of ['package.json', 'apps/editor/package.json', 'packages/ai/package.json']) {
   const p = JSON.parse(await readFile(file, 'utf8')),
     v = p.dependencies?.['@alabuga/framework'];
   const localPin =
     file === 'package.json'
-      ? 'file:vendor/alabuga-framework-1.4.0-grid.4.inspector.1.tgz'
-      : 'file:../../vendor/alabuga-framework-1.4.0-grid.4.inspector.1.tgz';
-  if (!/^\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(v) && v !== localPin)
+      ? frameworkPin
+      : frameworkPin.startsWith('file:vendor/') ? 'file:../../' + frameworkPin.slice(5) : frameworkPin;
+  if ((!/^\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(v) && !/^file:(?:\.\.\/\.\.\/)?vendor\/alabuga-framework-\d+\.\d+\.\d+(?:-[\w.]+)?\.tgz$/.test(v)) || v !== localPin)
     errors.push(file + ': Framework must use an exact npm version');
 }
 if (errors.length) throw new Error(errors.join('\n'));

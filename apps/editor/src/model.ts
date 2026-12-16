@@ -51,6 +51,7 @@ export function retargetSection(section: AFDocument['pages'][number], id: string
       w.action.href = '#' + id;
     if (
       w.type === 'button' &&
+      w.action.type !== 'link' &&
       'target' in w.action &&
       w.action.type !== 'modal' &&
       w.action.target === original
@@ -134,9 +135,9 @@ export function findSpace(
 export function createWidget(type: Widget['type'], doc: AFDocument, pageIndex: number): Widget {
   const sizes: Record<Widget['type'], [number, number]> = {
     text: [4, 3],
-    metric: [3, 2],
+    metric: [2, 2],
     image: [4, 4],
-    calendar: [4, 4],
+    calendar: [3, 4],
     table: [6, 4],
     button: [doc.kind === 'page' ? 3 : 4, 1],
     quote: [6, 3],
@@ -166,7 +167,7 @@ export function createWidget(type: Widget['type'], doc: AFDocument, pageIndex: n
         ...centered,
         type,
         title: doc.kind === 'page' ? '' : base.title,
-        ...(doc.kind === 'page' ? { surface: 'card' } : {}),
+        ...(doc.kind === 'page' ? { surface: 'plain' } : {}),
         label: 'Подробнее',
         variant: 'primary',
         action: { type: 'link', href: 'https://example.com' },
@@ -210,7 +211,7 @@ export function createWidget(type: Widget['type'], doc: AFDocument, pageIndex: n
     case 'metric':
       return { ...base, ...centered, type, value: '24', note: 'Ключевой показатель' };
     case 'calendar':
-      return { ...base, type, date: new Date().toLocaleDateString('sv-SE') };
+      return { ...base, type };
     case 'image':
       return {
         ...base,

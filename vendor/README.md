@@ -1,9 +1,7 @@
-# Local Framework artifact
+# Framework dependency
 
-`alabuga-framework-1.4.0-grid.4.inspector.1.tgz` adds optional website typography to text blocks and renders it in both the editor and standalone HTML. [framework-inspector.patch](framework-inspector.patch) contains the source changes. Apply the patch to the source of the grid.4 artifact before rebuilding and packing the inspector version.
+The active package is `alabuga-framework-1.4.1.tgz`, built from the independent `../alabuga-framework` source repository with version 1.4.1. It is consumed without transformations. The constructor does not change library JavaScript, CSS, declarations or installed files.
 
-`alabuga-framework-1.4.0-grid.4.tgz` is the built public package from the sibling `../alabuga-framework` repository. It adds opt-in grid frames and responsive columns (schema 6), plus explicit precise placement with `position.free: true` (schema 7). It has not been published to a registry.
+Build and test in the Framework repository. Run `npm pack --ignore-scripts --pack-destination ../alabugaframeworkconstructor/vendor` after a successful build. Update the constructor's exact version and all workspace dependencies, run `npm install --ignore-scripts`, then compatibility, build and browser contract checks.
 
-Constructor imports only the package's public exports. The archive contains built JS, CSS, declarations, fonts and assets, not a copy of the Framework source tree. npm's package-lock.json pins its integrity and all workspaces consume the same archive. Docker copies `vendor/` before dependency installation.
-
-To rebuild after reviewing changes in the sibling repository, run `npm run build` there and `npm pack --ignore-scripts --pack-destination ../alabugaframeworkconstructor/vendor`. Update the lockfile's archive integrity and rerun compatibility, build and grid checks. The implementation and design provenance are described in `docs/grid-standard-iteration.ru.md`.
+Historical archives and the inspector patch describe previous versions and are not part of the active build.

@@ -51,6 +51,49 @@ export function elementDesign(
       refresh();
     },
   );
+  const background = el('input', 'af-input');
+  background.type = 'color';
+  background.value = w.style?.background?.slice(0, 7) ?? '#ffffff';
+  const label = el('label', '', 'Фон блока');
+  label.append(background);
+  group.append(label);
+  const opacity = el('input', 'af-input');
+  opacity.type = 'number';
+  opacity.min = '0';
+  opacity.max = '100';
+  opacity.value = String(
+    Math.round((parseInt(w.style?.background?.slice(7) || 'ff', 16) / 255) * 100),
+  );
+  const opacityLabel = el('label', '', 'Непрозрачность фона, %');
+  opacityLabel.append(opacity);
+  group.append(opacityLabel);
+  const applyBackground = () => {
+    const value = Number(opacity.value);
+    if (!Number.isFinite(value) || value < 0 || value > 100) return;
+    w.style = {
+      ...w.style,
+      background:
+        background.value +
+        Math.round((value / 100) * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      locked: true,
+    };
+    changed();
+  };
+  opacity.addEventListener('input', applyBackground);
+  background.addEventListener('input', () => {
+    applyBackground();
+  });
+  const reset = button(
+    'Сбросить фон',
+    () => {
+      if (w.style) delete w.style.background;
+      refresh();
+    },
+    'af-btn af-btn--secondary af-btn--sm',
+  );
+  group.append(reset);
   if (doc.kind === 'presentation') {
     const roles: Record<keyof SlideTypography, [string, number[]]> = {
       heading: ['Размер заголовка', [64, 80, 96, 112]],

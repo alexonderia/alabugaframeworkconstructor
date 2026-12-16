@@ -249,9 +249,19 @@ export function widgetDesign(
     const draw = () => {
       targets.replaceChildren();
       const a = w.action;
-      if (a.type === 'link')
+      if (a.type === 'link') {
         input(targets, 'Адрес действия', a.href, (v) => update(() => (a.href = v)));
-      else if ('target' in a) {
+        select(
+          targets,
+          'Открывать ссылку',
+          a.target ?? '_self',
+          { _self: 'В текущей вкладке', _blank: 'В новой вкладке' },
+          (v) =>
+            update(() => {
+              a.target = v as '_self' | '_blank';
+            }),
+        );
+      } else if ('target' in a) {
         const options = Object.fromEntries(
           (a.type === 'modal' ? (doc.modals ?? []) : doc.pages).map((p, i) => [
             p.id,

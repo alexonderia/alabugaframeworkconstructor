@@ -98,9 +98,10 @@ export function inspectQuality(doc: AFDocument, canvas: HTMLElement): QualityIss
             );
       if (
         w.type === 'button' &&
+        w.action.type !== 'link' &&
         'target' in w.action &&
         !(w.action.type === 'modal' ? (doc.modals ?? []) : doc.pages).some(
-          (p) => p.id === ('target' in w.action ? w.action.target : ''),
+          (p) => p.id === (w.action.type !== 'link' && 'target' in w.action ? w.action.target : ''),
         )
       )
         add(index, w.id, 'Цель действия отсутствует', 'Выберите существующую цель действия.');

@@ -315,7 +315,8 @@ async function gallery(trash = false) {
                 ) || doc.pages[0];
           const isolated = structuredClone(page);
           isolated.widgets.forEach((w) => {
-            if (w.type === 'button' && 'target' in w.action) w.action = { type: 'link', href: '#' };
+            if (w.type === 'button' && w.action.type !== 'link' && 'target' in w.action)
+              w.action = { type: 'link', href: '#' };
           });
           host.replaceChildren();
           const controller = renderDocument(host, { ...doc, pages: [isolated] }, { editing: true });
@@ -725,9 +726,7 @@ async function show(path: string, previousRoute = '') {
       button('Повторить', protect(refresh), 'af-btn'),
       button('В проекты', () => go('/projects'), 'af-btn af-btn--secondary'),
     );
-    main.append(
-      actions,
-    );
+    main.append(actions);
   }
 }
 async function changeRoute() {

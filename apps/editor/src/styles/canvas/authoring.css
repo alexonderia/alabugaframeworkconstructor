@@ -21,7 +21,7 @@
 .editor-canvas .af-widget {
   position: relative;
   overflow: visible;
-  outline: 1px solid transparent;
+  outline: 1px solid var(--af-border-default);
   outline-offset: 4px;
 }
 .editor-canvas .af-widget__content {
@@ -47,7 +47,7 @@
   border-radius: var(--af-radius-2);
   min-width: 1em;
   min-height: 1em;
-  outline: 1px solid transparent !important;
+  outline: 1px solid var(--af-border-default) !important;
   outline-offset: 3px !important;
 }
 .inline-editable:hover {
@@ -187,4 +187,12 @@
 .canvas-empty p {
   font-size: 14px;
   margin: 0;
+}
+
+.editor-canvas [contenteditable] {
+  caret-color: currentColor;
+}
+.editor-canvas [contenteditable]:focus {
+  outline: 2px solid var(--af-color-brand-blue);
+  outline-offset: 3px;
 }
