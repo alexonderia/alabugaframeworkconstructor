@@ -48,9 +48,6 @@
 .editor-canvas .af-composition .widget-tools {
   color: var(--af-text-secondary);
 }
-.editor-canvas .af-composition .af-widget.is-selected {
-  outline-offset: 6px;
-}
 .editor-canvas[data-device='mobile'] .af-composition.af-page {
   padding: 56px var(--af-space-20);
 }

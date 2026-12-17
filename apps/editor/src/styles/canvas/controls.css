@@ -52,11 +52,18 @@
   pointer-events: none;
   z-index: 10;
 }
+#canvas [data-fitted-frame]:not([data-block-resizing]) > .boundary-handle {
+  --boundary-size: calc(var(--af-space-4) * var(--constructor-ui-scale, 1));
+  --handle-top: var(--fit-frame-top);
+  --handle-right: var(--fit-frame-right);
+  --handle-bottom: var(--fit-frame-bottom);
+  --handle-left: var(--fit-frame-left);
+}
+#canvas [data-fitted-frame]:not([data-block-resizing], [data-text-editing]) > .boundary-handle {
+  z-index: 12;
+}
 #canvas .af-widget.is-selected {
   outline-offset: -2px;
-}
-#canvas .af-widget.af-surface--card.is-selected {
-  outline-offset: 2px;
 }
 #canvas .af-widget.is-selected:not([data-text-editing]) {
   cursor: var(--block-cursor-move, move);
@@ -67,15 +74,15 @@
 }
 #canvas .boundary-handle[data-resize-direction='n'],
 #canvas .boundary-handle[data-resize-direction='s'] {
-  left: var(--boundary-size);
-  right: var(--boundary-size);
+  left: calc(var(--handle-left, 0px) + var(--boundary-size));
+  right: calc(var(--handle-right, 0px) + var(--boundary-size));
   width: auto;
   cursor: var(--block-cursor-ns, ns-resize);
 }
 #canvas .boundary-handle[data-resize-direction='w'],
 #canvas .boundary-handle[data-resize-direction='e'] {
-  top: var(--boundary-size);
-  bottom: var(--boundary-size);
+  top: calc(var(--handle-top, 0px) + var(--boundary-size));
+  bottom: calc(var(--handle-bottom, 0px) + var(--boundary-size));
   height: auto;
   cursor: var(--block-cursor-ew, ew-resize);
 }
@@ -85,7 +92,7 @@
     [data-resize-direction='nw'],
     [data-resize-direction='ne']
   ) {
-  top: 0;
+  top: var(--handle-top, 0px);
   bottom: auto;
 }
 #canvas
@@ -94,7 +101,7 @@
     [data-resize-direction='sw'],
     [data-resize-direction='se']
   ) {
-  bottom: 0;
+  bottom: var(--handle-bottom, 0px);
   top: auto;
 }
 #canvas
@@ -103,7 +110,7 @@
     [data-resize-direction='nw'],
     [data-resize-direction='sw']
   ) {
-  left: 0;
+  left: var(--handle-left, 0px);
   right: auto;
 }
 #canvas
@@ -112,7 +119,7 @@
     [data-resize-direction='ne'],
     [data-resize-direction='se']
   ) {
-  right: 0;
+  right: var(--handle-right, 0px);
   left: auto;
 }
 #canvas .boundary-handle:is([data-resize-direction='nw'], [data-resize-direction='se']) {

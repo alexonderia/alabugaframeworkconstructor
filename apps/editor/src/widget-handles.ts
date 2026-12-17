@@ -1,5 +1,5 @@
 import { type AFDocument, type Widget } from '@alabuga/framework/schema';
-import { frameworkDocument } from './template-metadata';
+import { frameworkDocument, markWidgetResized } from './template-metadata';
 import { holdBlockCursor } from './canvas-cursors';
 import { resizePosition, type ResizeDirection } from './block-geometry';
 import { gridRows, gridFrame, positionBounds } from '@alabuga/document-core';
@@ -85,7 +85,13 @@ export function bindWidgetHandle(
   const update = (position: Widget['position'], resized = resizing) =>
     change(
       (doc) => {
-        doc.pages[index].widgets.find((widget) => widget.id === id)!.position = position;
+        const widget = doc.pages[index].widgets.find((widget) => widget.id === id)!;
+        if (
+          resized &&
+          (widget.position.width !== position.width || widget.position.height !== position.height)
+        )
+          markWidgetResized(doc, id);
+        widget.position = position;
       },
       resized ? 'Размер блока изменён.' : 'Блок перемещён.',
     );
@@ -95,15 +101,11 @@ export function bindWidgetHandle(
     mode: ReturnType<typeof widgetLayout>,
     size: ReturnType<typeof responsiveSize>,
   ) =>
-    change(
-      (doc) =>
-        setResponsiveSize(
-          doc.pages[index].widgets.find((widget) => widget.id === id)!,
-          mode,
-          size,
-        ),
-      'Адаптивный размер блока изменён.',
-    );
+    change((doc) => {
+      const widget = doc.pages[index].widgets.find((widget) => widget.id === id)!;
+      setResponsiveSize(widget, mode, size);
+      markWidgetResized(doc, id);
+    }, 'Адаптивный размер блока изменён.');
   const keydown = (event: KeyboardEvent, direct = false) => {
     if (options.signal.aborted || event.defaultPrevented) return;
     if (options.surface && !direct && event.target !== handle) return;
@@ -390,6 +392,7 @@ export function bindWidgetHandle(
         releaseCursor();
         options.signal.removeEventListener('abort', onExit);
         panel.classList.remove('is-positioning');
+        box.removeAttribute('data-block-resizing');
         guides.remove();
         panel.classList.toggle('af-precise-panel', wasPrecisePanel);
         panel.style.minHeight = panelMinHeight;
@@ -427,6 +430,7 @@ export function bindWidgetHandle(
           if (!gestureStarted) {
             if (Math.hypot(dx, dy) < 4) return;
             gestureStarted = true;
+            if (resizing) box.setAttribute('data-block-resizing', '');
           }
           if (mode !== 'grid') {
             if (resizing) {

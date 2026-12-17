@@ -1,4 +1,27 @@
 import { widgetLayout, layoutNote } from './widget-layout';
+
+function fitBlockFrame(box: HTMLElement, bounds: DOMRect) {
+  const surfaces =
+    box.hasAttribute('data-block-resized') || !bounds.width || !bounds.height
+      ? []
+      : [...box.querySelectorAll<HTMLElement>('[data-widget-frame]:not([hidden])')]
+          .map((node) => node.getBoundingClientRect())
+          .filter(({ width, height }) => width > 0 && height > 0);
+  box.toggleAttribute('data-fitted-frame', surfaces.length > 0);
+  if (!surfaces.length) return;
+  const insets = {
+    top: (Math.min(...surfaces.map((rect) => rect.top)) - bounds.top) / bounds.height,
+    right: (bounds.right - Math.max(...surfaces.map((rect) => rect.right))) / bounds.width,
+    bottom: (bounds.bottom - Math.max(...surfaces.map((rect) => rect.bottom))) / bounds.height,
+    left: (Math.min(...surfaces.map((rect) => rect.left)) - bounds.left) / bounds.width,
+  };
+  for (const [side, inset] of Object.entries(insets)) {
+    const property = '--fit-frame-' + side;
+    const value = Math.max(0, inset * 100).toFixed(3) + '%';
+    if (box.style.getPropertyValue(property) !== value) box.style.setProperty(property, value);
+  }
+}
+
 /** Keep controls at a usable screen size inside the visible canvas viewport. */
 export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
   const viewport = canvas.parentElement!;
@@ -104,6 +127,7 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
     for (const box of boxes) {
       box.toggleAttribute('data-controls-active', box === owner);
       const rect = rectangles.get(box)!;
+      if (box.querySelector(':scope > .widget-fit-frame')) fitBlockFrame(box, rect);
       if (!rect.width || !rect.height) {
         const hidden = bars.get(box);
         if (hidden) hidden.hidden = true;
@@ -200,7 +224,7 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
           r.type === 'childList' ||
           r.attributeName === 'class' ||
           (r.target instanceof Element &&
-            r.target.matches('.af-widget,.af-panel,.af-page,.af-slide')),
+            r.target.matches('.af-widget,.af-panel,.af-page,.af-slide,[data-widget-frame]')),
       )
     )
       schedule();
@@ -209,7 +233,7 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['class', 'style'],
+    attributeFilter: ['class', 'style', 'hidden', 'data-block-resized'],
   });
   const scale = new MutationObserver(schedule);
   scale.observe(canvas, { attributes: true, attributeFilter: ['style'] });

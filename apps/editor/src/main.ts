@@ -24,7 +24,7 @@ import { captureFocus } from './focus';
 import { responsiveDrawer } from './responsive-drawer';
 import { readProjectFile } from './project-file';
 import { readViewState, writeViewState, type ViewState } from './view-state';
-import { frameworkDocument, templateInfo } from './template-metadata';
+import { frameworkDocument, markWidgetResized, templateInfo } from './template-metadata';
 const openAI: typeof import('./ai/panel').openAI = (...args) =>
   import('./ai/panel').then((m) => m.openAI(...args));
 import { insertDraft } from '@alabuga/ai/commands';
@@ -404,7 +404,10 @@ export async function mountEditor(
         };
       selected = copy.id;
       pageIndex = index;
-      commit((doc) => doc.pages[index].widgets.push(copy), 'Блок скопирован.');
+      commit((doc) => {
+        doc.pages[index].widgets.push(copy);
+        if (templateInfo(doc)?.resizedWidgets?.includes(id)) markWidgetResized(doc, copy.id);
+      }, 'Блок скопирован.');
     } catch (e) {
       message((e as Error).message, true);
     }

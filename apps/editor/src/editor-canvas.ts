@@ -2,6 +2,7 @@ import { type AFDocument, type Widget, widgetRegistry } from '@alabuga/framework
 import { type DocumentController, renderDocument, frameworkDom as dom } from './framework-adapter';
 import { canvasAffordances } from './canvas-affordances';
 import { installCanvasCursors } from './canvas-cursors';
+import { installTextCaret } from './text-caret';
 import { bindWidgetHandle } from './widget-handles';
 import { bindInline, type InlineCommit } from './inline';
 import { el, button, iconButton } from './ui';
@@ -9,6 +10,19 @@ import { geometryLocked } from './templates';
 import { blockControls } from './block-controls';
 import type { ResizeDirection } from './block-geometry';
 import { gridFrame } from '@alabuga/document-core';
+import { templateInfo } from './template-metadata';
+
+const contentFrame: Partial<Record<Widget['type'], string>> = {
+  calendar: ':scope > .af-calendar',
+  button: ':scope > [data-action-id]',
+  image: ':scope > .af-image',
+  quote: ':scope > .af-quote',
+  table: ':scope > .af-data-table',
+  cards: ':scope > .af-cards > .af-feature',
+  gallery: ':scope > .af-gallery > figure',
+  text: '.af-prose > :is(.af-divider,.af-alert), .af-prose .inline-editable',
+  metric: ':scope > :is(.af-metric__value,.af-caption) > .inline-editable',
+};
 
 interface CanvasActions {
   document: () => AFDocument;
@@ -55,6 +69,7 @@ export class EditorCanvas {
     signal: AbortSignal,
   ) {
     installCanvasCursors(elements.canvas);
+    installTextCaret(elements.canvas, this.lifetime.signal);
     canvasAffordances(elements.canvas, this.lifetime.signal);
     this.controls = blockControls(elements.canvas, actions.grid, this.lifetime.signal);
     elements.toolbar.querySelector('.editor-more-body')!.append(this.controls.element);
@@ -77,6 +92,7 @@ export class EditorCanvas {
     if (this.lifetime.signal.aborted) return;
     const { selected, preview } = state,
       pageIndex = state.section;
+    const resized = new Set(templateInfo(doc)?.resizedWidgets);
     this.preview = preview;
     this.elements.canvas.toggleAttribute(
       'data-standard-grid',
@@ -171,6 +187,7 @@ export class EditorCanvas {
           box.setAttribute('role', 'group');
           box.setAttribute('aria-label', 'Блок: ' + (w.title || widgetRegistry[w.type].title));
           box.classList.toggle('is-selected', w.id === selected);
+          box.toggleAttribute('data-block-resized', resized.has(w.id) || !!w.position.free);
           if (this.boundBoxes.has(box)) continue;
           this.boundBoxes.add(box);
           // Renderer owns initial grid placement; do not override its mobile rules.
@@ -185,6 +202,22 @@ export class EditorCanvas {
             box.dataset.textEditing = 'true';
             this.actions.focusWidget(w.id, index);
           });
+          // The automatic block frame encloses the visible surfaces as a single rectangle.
+          if (
+            !w.title &&
+            !box.classList.contains('af-surface--card') &&
+            !box.style.backgroundColor
+          ) {
+            const selector = contentFrame[w.type];
+            if (selector) {
+              content
+                .querySelectorAll(selector)
+                .forEach((node) => node.setAttribute('data-widget-frame', ''));
+              const frame = el('span', 'widget-fit-frame');
+              frame.setAttribute('aria-hidden', 'true');
+              box.append(frame);
+            }
+          }
           const bar = el('div', 'widget-tools');
           bar.style.left = w.position.col > page.grid.columns / 2 ? 'auto' : '0';
           bar.style.right = w.position.col > page.grid.columns / 2 ? '0' : 'auto';
@@ -255,9 +288,24 @@ export class EditorCanvas {
               if (!field) return;
               box.dataset.textEditing = 'true';
               field.focus({ preventScroll: true });
+              // Double click enters editing at the pointer instead of selecting a word.
+              const { clientX, clientY } = event;
+              const caret = document.caretPositionFromPoint?.(clientX, clientY);
+              const range = caret ? null : document.caretRangeFromPoint?.(clientX, clientY);
+              const node = caret?.offsetNode ?? range?.startContainer;
+              const selection = window.getSelection();
+              if (node && field.contains(node)) {
+                selection?.collapse(node, caret?.offset ?? range?.startOffset ?? 0);
+              } else if (!selection?.isCollapsed || !field.contains(selection.anchorNode)) {
+                selection?.collapse(field, 0);
+              }
             });
             box.addEventListener('focusout', (event) => {
-              if (!(event.relatedTarget instanceof Node) || !box.contains(event.relatedTarget))
+              if (
+                !(event.relatedTarget instanceof HTMLElement) ||
+                !event.relatedTarget.isContentEditable ||
+                !box.contains(event.relatedTarget)
+              )
                 delete box.dataset.textEditing;
             });
             box.addEventListener(

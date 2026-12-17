@@ -9,6 +9,7 @@ test('calendar grows with its block and remains interactive after reload preview
   page,
   context,
 }, info) => {
+  await page.clock.install({ time: new Date(2026, 11, 17, 12) });
   await page.setViewportSize({ width: 1440, height: 1600 });
   const doc = structuredClone(source);
   doc.pages = [doc.pages[0]];
@@ -31,6 +32,8 @@ test('calendar grows with its block and remains interactive after reload preview
   const box = page.locator('#canvas [data-widget-id=resizable-calendar]');
   const calendar = box.locator('.af-calendar');
   const day = box.locator('[data-date="2026-12-16"]');
+  await expect(day).toHaveAttribute('aria-pressed', 'true');
+  await expect(calendar.locator('[aria-current="date"]')).toHaveCount(0);
   await expect
     .poll(async () =>
       Number(
@@ -40,6 +43,17 @@ test('calendar grows with its block and remains interactive after reload preview
     .toBeGreaterThan(0);
   const before = (await day.boundingBox())!;
   await box.press('Enter');
+  await expect(calendar).toHaveAttribute('data-widget-frame', '');
+  const frame = box.locator(':scope > .widget-fit-frame');
+  await page.locator('#project-name').hover();
+  await expect(frame).toBeHidden();
+  await calendar.hover();
+  await expect(frame).toBeVisible();
+  const frameBounds = (await frame.boundingBox())!;
+  const calendarBounds = (await calendar.boundingBox())!;
+  for (const axis of ['x', 'y', 'width', 'height'] as const)
+    expect(Math.abs(frameBounds[axis] - calendarBounds[axis])).toBeLessThan(2);
+  await expect(box).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
   const handle = box.locator('[data-resize-direction=se]');
   await handle.scrollIntoViewIfNeeded();
   const bounds = (await handle.boundingBox())!;
@@ -52,12 +66,17 @@ test('calendar grows with its block and remains interactive after reload preview
   await expect
     .poll(async () => (await savedDocument(page)).pages[0].widgets[0].position.width)
     .toBeGreaterThan(3);
+  await expect(box).toHaveAttribute('data-block-resized', '');
+  await expect(frame).toBeHidden();
+  await calendar.hover();
+  await expect(box).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
   await expect
     .poll(async () => (await day.boundingBox())!.width)
     .toBeGreaterThan(before.width * 1.2);
   const enlarged = (await day.boundingBox())!.width;
   await page.locator('#close-inspector').click();
   await page.reload();
+  await expect(box).toHaveAttribute('data-block-resized', '');
   await expect.poll(async () => (await day.boundingBox())!.width).toBeGreaterThan(enlarged * 0.95);
   const pending = page.waitForEvent('download');
   await page.locator('#export').click();
@@ -65,6 +84,7 @@ test('calendar grows with its block and remains interactive after reload preview
   await (await pending).saveAs(file);
   await page.locator('#preview').click();
   const root = page.frameLocator('.project-preview iframe');
+  await expect(root.locator('.af-calendar [aria-current="date"]')).toHaveCount(0);
   await expect
     .poll(async () => (await root.locator('[data-date="2026-12-16"]').boundingBox())!.width)
     .toBeGreaterThan(before.width * 1.2);

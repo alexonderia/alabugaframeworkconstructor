@@ -21,8 +21,8 @@
 .editor-canvas .af-widget {
   position: relative;
   overflow: visible;
-  outline: 1px solid var(--af-border-default);
-  outline-offset: 4px;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
 }
 .editor-canvas .af-widget__content {
   overflow: auto;
@@ -30,16 +30,48 @@
 }
 .editor-canvas .af-widget:hover,
 .editor-canvas .af-widget:focus-within {
-  outline-color: var(--af-border-default);
   z-index: 3;
 }
+.editor-canvas .af-widget:where(:hover, :focus, :has(> .boundary-handle:focus)) {
+  outline-color: var(--af-border-default);
+}
 .editor-canvas .af-widget.is-selected {
-  outline: 2px solid var(--af-color-brand-blue);
+  outline-width: 2px;
   z-index: 4;
 }
-.editor-canvas .af-widget.invalid-position {
+.editor-canvas .af-widget.is-selected:where(:hover, :focus, :has(> .boundary-handle:focus)) {
+  outline-color: var(--af-color-brand-blue);
+}
+.editor-canvas .af-widget.invalid-position:where(:hover, :focus, :has(> .boundary-handle:focus)) {
   outline-color: var(--af-feedback-danger-text);
+}
+.editor-canvas .af-widget.invalid-position {
   background: var(--af-feedback-danger-bg);
+}
+.editor-canvas .af-widget[data-fitted-frame]:not([data-block-resizing]) {
+  outline-color: transparent;
+}
+.widget-fit-frame {
+  display: none;
+  position: absolute;
+  inset: var(--fit-frame-top) var(--fit-frame-right) var(--fit-frame-bottom) var(--fit-frame-left);
+  border: 1px solid var(--af-border-default);
+  pointer-events: none;
+  z-index: 8;
+}
+.editor-canvas
+  .af-widget[data-fitted-frame]:not([data-block-resizing]):is(
+    :focus,
+    :has([data-widget-frame]:hover, > .boundary-handle:is(:hover, :focus))
+  )
+  > .widget-fit-frame {
+  display: block;
+}
+.editor-canvas .is-selected > .widget-fit-frame {
+  border: 2px solid var(--af-color-brand-blue);
+}
+.editor-canvas .invalid-position > .widget-fit-frame {
+  border-color: var(--af-feedback-danger-text);
 }
 .inline-editable {
   cursor: text;
@@ -50,17 +82,29 @@
   outline: 1px solid var(--af-border-default) !important;
   outline-offset: 3px !important;
 }
-.inline-editable:hover {
-  outline-color: var(--af-border-default) !important;
-}
 .inline-editable:focus {
   outline-color: var(--af-color-brand-blue) !important;
   background: var(--af-color-neutral-50);
+  color: var(--af-text-primary);
 }
 .inline-editable:empty::before {
   content: 'Введите текст';
   color: var(--af-text-secondary);
   pointer-events: none;
+}
+.editor-canvas .inline-editable {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  outline-color: transparent !important;
+  outline-offset: -1px !important;
+}
+.editor-canvas .inline-editable:hover {
+  outline-color: var(--af-border-default) !important;
+}
+.editor-canvas .inline-editable:focus {
+  outline-color: var(--af-color-brand-blue) !important;
 }
 .widget-tools {
   position: absolute;
@@ -193,6 +237,17 @@
   caret-color: currentColor;
 }
 .editor-canvas [contenteditable]:focus {
+  caret-color: var(--af-color-brand-blue);
   outline: 2px solid var(--af-color-brand-blue);
   outline-offset: 3px;
+}
+.editor-canvas .inline-editable.has-canvas-caret {
+  caret-color: transparent;
+}
+.canvas-text-caret {
+  position: fixed;
+  width: 1px;
+  background: var(--af-color-brand-blue);
+  pointer-events: none;
+  z-index: 20;
 }

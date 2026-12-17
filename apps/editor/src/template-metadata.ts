@@ -9,6 +9,7 @@ export type TemplateInfo = {
   unplaced?: Section[];
   documentGrid?: Grid;
   gridOverrides?: string[];
+  resizedWidgets?: string[];
 };
 
 export type EditorDocument = AFDocument & { templateInfo?: TemplateInfo };
@@ -19,6 +20,11 @@ export function templateInfo(document: AFDocument) {
 
 export function editTemplateInfo(document: AFDocument) {
   return ((document as EditorDocument).templateInfo ??= {});
+}
+
+export function markWidgetResized(document: AFDocument, id: string) {
+  const ids = (editTemplateInfo(document).resizedWidgets ??= []);
+  if (!ids.includes(id)) ids.push(id);
 }
 
 export function sectionTemplateRef(document: AFDocument, id: string) {

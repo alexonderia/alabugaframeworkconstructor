@@ -12,7 +12,7 @@ import { saveCompositionDialog } from './composition-library';
 import { restoreUnplaced, placeUnplacedWidget } from './sections';
 import { widgetRegistry } from '@alabuga/framework/schema';
 import { sectionDisplayName } from './section-name';
-import { templateInfo } from './template-metadata';
+import { markWidgetResized, templateInfo } from './template-metadata';
 import {
   applyStandardGrid,
   gridFrameFields,
@@ -377,6 +377,13 @@ export class EditorInspector {
           this.actions.change(
             (d) => {
               const i = d.pages[pageIndex].widgets.findIndex((x) => x.id === next.id);
+              const previous = d.pages[pageIndex].widgets[i];
+              if (
+                previous.position.width !== next.position.width ||
+                previous.position.height !== next.position.height ||
+                JSON.stringify(previous.responsive) !== JSON.stringify(next.responsive)
+              )
+                markWidgetResized(d, next.id);
               d.pages[pageIndex].widgets[i] = structuredClone(next);
             },
             'Сохранено.',

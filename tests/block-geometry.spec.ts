@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { openEditor } from './open-editor';
 import { savedDocument } from './project-helper';
+import { templateInfo } from '../apps/editor/src/template-metadata';
 
 const fixture = {
   schemaVersion: 3,
@@ -24,12 +25,12 @@ const fixture = {
     },
   ],
 };
-async function setup(page: Page) {
+async function setup(page: Page, input: unknown = fixture) {
   await openEditor(page);
   await page.locator('#open').setInputFiles({
     name: 'geometry.json',
     mimeType: 'application/json',
-    buffer: Buffer.from(JSON.stringify(fixture)),
+    buffer: Buffer.from(JSON.stringify(input)),
   });
   await expect(page.locator('#project-name')).toHaveValue(fixture.title);
   await page.getByRole('button', { name: 'Масштаб 100%', exact: true }).click();
@@ -124,6 +125,8 @@ test('dragging selected text moves its block and double click retains text editi
 }) => {
   const box = await setup(page);
   const field = box.locator('[contenteditable]').last();
+  await page.locator('#project-name').hover();
+  await expect(field).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
   const rect = (await field.boundingBox())!;
   const step = await box.locator('..').evaluate((element) => {
     const scale = element.getBoundingClientRect().width / (element as HTMLElement).offsetWidth;
@@ -145,6 +148,23 @@ test('dragging selected text moves its block and double click retains text editi
   await field.dblclick();
   await expect(box).toHaveAttribute('data-text-editing', 'true');
   await expect(field).toHaveCSS('cursor', 'text');
+  await expect(field).toBeFocused();
+  await page.locator('#project-name').hover();
+  await expect(field).not.toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+  const caret = page.locator('.canvas-text-caret');
+  await expect(caret).toBeVisible();
+  const textCaret = await field.evaluate((element) => ({
+    color: getComputedStyle(element).outlineColor,
+    height: getSelection()!.getRangeAt(0).getBoundingClientRect().height,
+  }));
+  await expect(caret).toHaveCSS('background-color', textCaret.color);
+  expect((await caret.boundingBox())!.height).toBeLessThan(textCaret.height);
+  expect(
+    await field.evaluate((element) => {
+      const selection = window.getSelection();
+      return !!selection?.isCollapsed && element.contains(selection.anchorNode);
+    }),
+  ).toBe(true);
   await field.press('End');
   await field.pressSequentially('!');
   await expect
@@ -154,12 +174,40 @@ test('dragging selected text moves its block and double click retains text editi
     fixture.pages[0].widgets[0].position,
   );
   await field.press('Escape');
+  await expect(caret).toBeHidden();
   await expect(box).not.toHaveAttribute('data-text-editing');
   await page.locator('#page-settings-open').click();
   await page.locator('#close-inspector').click();
   await expect(box).not.toHaveClass(/is-selected/);
   await field.dblclick();
   await expect(box).toHaveAttribute('data-text-editing', 'true');
+});
+
+test('text reflows with the block and ignores previously saved text widths', async ({ page }) => {
+  const box = await setup(page, {
+    ...fixture,
+    templateInfo: { ...fixture.templateInfo, textWidths: { object: [20] } },
+  });
+  const field = box.locator('.inline-editable').last();
+  await field.dblclick();
+  await field.fill('Several words that wrap when the text frame gets narrower.');
+  await expect(field).toBeFocused();
+  const before = (await field.boundingBox())!;
+  expect(before.width).toBeGreaterThan((await box.boundingBox())!.width / 2);
+  await expect(box.locator('.inline-text-resize')).toHaveCount(0);
+  await field.press('Escape');
+  await box.locator('[data-resize-direction=e]').press('ArrowLeft');
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[0].widgets[0].position.width)
+    .toBe(3);
+  const after = (await field.boundingBox())!;
+  expect(after.width).toBeLessThan(before.width);
+  expect(after.height).toBeGreaterThanOrEqual(before.height);
+  expect(templateInfo(await savedDocument(page))).not.toHaveProperty('textWidths');
+  await page.locator('#undo').click();
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[0].widgets[0].position.width)
+    .toBe(4);
 });
 
 test('grid steps affect keyboard and pointer movement and remain editing preferences', async ({

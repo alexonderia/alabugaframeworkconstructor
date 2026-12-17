@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { checked } from './document-validation';
 import { findSpace, uid } from './model';
 import { planGridChange } from './grid-change';
+import { markWidgetResized, templateInfo } from './template-metadata';
 
 const format = 'alabuga/constructor-block';
 const envelope = z.strictObject({
@@ -13,6 +14,9 @@ const envelope = z.strictObject({
   sectionId: z.string(),
   grid: z.unknown(),
   widget: z.record(z.string(), z.unknown()),
+  // Read older clipboard payloads without applying their standalone text widths.
+  textWidths: z.array(z.number().min(1).max(100).nullable()).optional(),
+  resized: z.literal(true).optional(),
   modal: z.unknown().optional(),
 });
 const position = z.strictObject({
@@ -40,6 +44,7 @@ export function copyWidget(document: AFDocument, index: number, id: string) {
     sectionId: section.id,
     grid: section.grid,
     widget,
+    resized: templateInfo(document)?.resizedWidgets?.includes(id) ? true : undefined,
     ...(modal ? { modal } : {}),
   });
 }
@@ -92,5 +97,6 @@ export function pasteWidget(document: AFDocument, index: number, text: string) {
     } else if (widget.action.target === data.sectionId) widget.action.target = target.id;
   }
   candidate.pages[index].widgets.push(widget);
+  if (data.resized) markWidgetResized(candidate, widget.id);
   return { document: checked(candidate), id: widget.id };
 }

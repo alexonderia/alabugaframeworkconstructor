@@ -13,10 +13,13 @@ const ref = z.strictObject({
 });
 const metadataSchema = z.strictObject({
   sectionStyles: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), sectionStyleSchema).optional(),
+  // Accept saved per-fragment widths from older editors. Text now follows the block.
+  textWidths: z.record(z.string(), z.array(z.number().min(1).max(100).nullable())).optional(),
   document: ref.optional(),
   sections: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), ref).optional(),
   unplaced: z.array(z.unknown()).max(100).optional(),
   documentGrid: z.unknown().optional(),
+  resizedWidgets: z.array(z.string()).optional(),
   gridOverrides: z
     .array(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/))
     .max(100)
@@ -60,6 +63,13 @@ export function checked(input: unknown): EditorDocument {
       pages: [...document.pages, ...unplaced],
     }).pages.slice(document.pages.length);
   if (documentGrid !== undefined) info.documentGrid = validatedGrid(document, documentGrid);
+  if (parsed.data.resizedWidgets?.length) {
+    const ids = new Set(parsed.data.resizedWidgets);
+    const resized = [...document.pages, ...(info.unplaced ?? [])].flatMap((section) =>
+      section.widgets.filter(({ id }) => ids.has(id)).map(({ id }) => id),
+    );
+    if (resized.length) info.resizedWidgets = resized;
+  }
   if (gridOverrides?.length) {
     const ids = new Set(document.pages.map((section) => section.id));
     const overrides = [...new Set(gridOverrides)].filter((id) => ids.has(id));
