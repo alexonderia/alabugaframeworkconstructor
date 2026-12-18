@@ -1,16 +1,12 @@
+import { sectionSnapLines, keyboardGuideDelta } from './guide-geometry';
+import { sectionGuideSettings } from './layout-guides';
 import { type AFDocument, type Widget } from '@alabuga/framework/schema';
 import { frameworkDocument, markWidgetResized } from './template-metadata';
 import { holdBlockCursor } from './canvas-cursors';
 import { resizePosition, type ResizeDirection } from './block-geometry';
 import { gridRows, gridFrame, positionBounds } from '@alabuga/document-core';
 import { validateDocument, widgetRegistry } from '@alabuga/framework/schema';
-import {
-  manipulateRect,
-  positionFromRect,
-  trackLines,
-  type SnapPreferences,
-  type Rect,
-} from './snap-geometry';
+import { manipulateRect, positionFromRect, type SnapPreferences, type Rect } from './snap-geometry';
 import {
   widgetLayout,
   layoutNote,
@@ -110,7 +106,7 @@ export function bindWidgetHandle(
     if (options.signal.aborted || event.defaultPrevented) return;
     if (options.surface && !direct && event.target !== handle) return;
     if (event.ctrlKey || event.metaKey || event.isComposing) return;
-    const keyboardResize = resizing || (options.surface && event.altKey),
+    const keyboardResize = resizing || Boolean(options.surface && event.altKey),
       multiplier = event.shiftKey ? 10 : 1;
     const delta = (
       { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<
@@ -154,82 +150,130 @@ export function bindWidgetHandle(
       const doc = options.document(),
         page = doc.pages[index],
         step = options.step();
-      if (step.mode !== 'strict' || current().position.free) {
-        const box = boxNow(),
-          panel = box.parentElement!,
-          bounds = panel.getBoundingClientRect(),
-          rect = box.getBoundingClientRect(),
-          scale = bounds.width / panel.offsetWidth;
-        const initial = current().position.free
-          ? positionBounds(page.grid, current().position, panel.clientWidth)
-          : {
-              x: (rect.left - bounds.left) / scale,
-              y: (rect.top - bounds.top) / scale,
-              width: rect.width / scale,
-              height: rect.height / scale,
-            };
-        const f = gridFrame(page.grid),
-          sx = (panel.clientWidth + page.grid.gap) / page.grid.columns,
-          sy = page.grid.rowHeight + page.grid.gap,
-          strict = step.mode === 'strict';
-        const result = manipulateRect(
-          initial,
-          delta[0] * (strict ? sx * step.x : 1) * multiplier,
-          delta[1] * (strict ? sy * step.y : 1) * multiplier,
-          keyboardResize ? options.direction : 'move',
-          {
-            x: -f.left,
-            y: -f.top,
-            width: panel.clientWidth + f.left + f.right,
-            height:
-              doc.kind === 'presentation' ? f.height : 1000 * (page.grid.rowHeight + page.grid.gap),
-          },
-          { width: 16, height: 16 },
-          strict
-            ? {
-                x: trackLines(
-                  Array.from({ length: page.grid.columns + 1 }, (_, i) => i * sx),
-                  page.grid.gap,
-                  step.x,
+      if (
+        step.mode === 'strict' &&
+        !current().position.free &&
+        !page.grid.frame &&
+        sectionGuideSettings(doc, page.id).source === 'framework' &&
+        sectionGuideSettings(doc, page.id).layers.every((guide) => guide.snap)
+      ) {
+        const position = { ...current().position },
+          x = delta[0] * step.x * multiplier,
+          y = delta[1] * step.y * multiplier;
+        if (keyboardResize)
+          update(
+            resizePosition(
+              position,
+              current().type,
+              page.grid,
+              options.direction,
+              x,
+              y,
+              doc.kind === 'presentation' ? gridRows(page.grid) : 1000,
+            ),
+            true,
+          );
+        else
+          update(
+            {
+              ...position,
+              col: Math.max(1, Math.min(page.grid.columns - position.width + 1, position.col + x)),
+              row: Math.max(
+                1,
+                Math.min(
+                  (doc.kind === 'presentation' ? gridRows(page.grid) : 1000) - position.height + 1,
+                  position.row + y,
                 ),
-                y: trackLines(
-                  Array.from({ length: 1002 }, (_, i) => i * sy),
-                  page.grid.gap,
-                  step.y,
-                ).filter((line) => doc.kind !== 'presentation' || line <= f.contentHeight),
-              }
-            : { x: [], y: [] },
-          strict ? 'strict' : 'off',
-          0,
-          delta[0] ? 'x' : 'y',
-        );
-        update(positionFromRect(result.rect, page.grid, panel.clientWidth), keyboardResize);
+              ),
+            },
+            false,
+          );
         focus();
         return;
       }
-      const x = delta[0] * step.x * multiplier,
-        y = delta[1] * step.y * multiplier;
-      let position = { ...current().position };
-      if (keyboardResize) {
-        const maxRow = doc.kind === 'presentation' ? gridRows(page.grid) : 1000;
-        position = resizePosition(
-          position,
-          current().type,
+      const box = boxNow(),
+        panel = box.parentElement!,
+        bounds = panel.getBoundingClientRect(),
+        rect = box.getBoundingClientRect(),
+        scale = bounds.width / panel.offsetWidth;
+      const initial = current().position.free
+        ? positionBounds(page.grid, current().position, panel.clientWidth)
+        : {
+            x: (rect.left - bounds.left) / scale,
+            y: (rect.top - bounds.top) / scale,
+            width: rect.width / scale,
+            height: rect.height / scale,
+          };
+      const f = gridFrame(page.grid),
+        strict = step.mode === 'strict';
+      const lines = sectionSnapLines(doc, index, panel, step);
+      const edgeX =
+        keyboardResize && options.direction.includes('e') ? initial.x + initial.width : initial.x;
+      const edgeY =
+        keyboardResize && options.direction.includes('s') ? initial.y + initial.height : initial.y;
+      const minimum = widgetRegistry[current().type];
+      const nativeStrict = strict && sectionGuideSettings(doc, page.id).source === 'framework';
+      const result = manipulateRect(
+        initial,
+        strict
+          ? keyboardGuideDelta(
+              doc,
+              index,
+              panel,
+              edgeX,
+              delta[0],
+              'x',
+              keyboardResize && options.direction.includes('e'),
+              step.x * multiplier,
+            )
+          : delta[0] * multiplier,
+        strict
+          ? keyboardGuideDelta(
+              doc,
+              index,
+              panel,
+              edgeY,
+              delta[1],
+              'y',
+              keyboardResize && options.direction.includes('s'),
+              step.y * multiplier,
+            )
+          : delta[1] * multiplier,
+        keyboardResize ? options.direction : 'move',
+        {
+          x: -f.left,
+          y: -f.top,
+          width: panel.clientWidth + f.left + f.right,
+          height:
+            doc.kind === 'presentation' ? f.height : 1000 * (page.grid.rowHeight + page.grid.gap),
+        },
+        nativeStrict
+          ? {
+              width: Math.min(
+                initial.width,
+                (minimum.minWidth * (panel.clientWidth + page.grid.gap)) / page.grid.columns -
+                  page.grid.gap,
+              ),
+              height: Math.min(
+                initial.height,
+                minimum.minHeight * (page.grid.rowHeight + page.grid.gap) - page.grid.gap,
+              ),
+            }
+          : { width: 16, height: 16 },
+        strict ? lines : { x: [], y: [] },
+        strict ? 'strict' : 'off',
+        0,
+        delta[0] ? 'x' : 'y',
+      );
+      update(
+        positionFromRect(
+          result.rect,
           page.grid,
-          options.direction,
-          x,
-          y,
-          maxRow,
-        );
-      } else {
-        position.col = Math.max(
-          1,
-          Math.min(page.grid.columns - position.width + 1, position.col + x),
-        );
-        const rows = doc.kind === 'presentation' ? gridRows(page.grid) : 1000;
-        position.row = Math.max(1, Math.min(rows - position.height + 1, position.row + y));
-      }
-      update(position, keyboardResize);
+          panel.clientWidth,
+          !nativeStrict || !!current().position.free,
+        ),
+        keyboardResize,
+      );
     }
     focus();
   };
@@ -299,23 +343,10 @@ export function bindWidgetHandle(
       const stepX = (panel.clientWidth + g.gap) / g.columns,
         stepY = g.rowHeight + g.gap;
       const tracks = getComputedStyle(panel)
-          .gridTemplateRows.split(' ')
-          .map(parseFloat)
-          .filter(Number.isFinite),
-        starts = [0];
-      tracks.forEach((height) => starts.push(starts.at(-1)! + height + g.gap));
-      if (g.frame) starts.splice(0, starts.length, 0);
-      while (starts.length <= 1001) starts.push(starts.at(-1)! + stepY);
-      const lines = {
-        x: trackLines(
-          Array.from({ length: g.columns + 1 }, (_, i) => i * stepX),
-          g.gap,
-          snap.mode === 'strict' ? snap.x : 1,
-        ),
-        y: trackLines(starts, g.gap, snap.mode === 'strict' ? snap.y : 1).filter(
-          (line) => doc.kind !== 'presentation' || line <= gridFrame(g).contentHeight,
-        ),
-      };
+        .gridTemplateRows.split(' ')
+        .map(parseFloat)
+        .filter(Number.isFinite);
+      const lines = sectionSnapLines(doc, index, panel, snap);
       const initialRect: Rect = initial.free
           ? positionBounds(g, initial, panel.clientWidth)
           : {
@@ -333,7 +364,7 @@ export function bindWidgetHandle(
       };
       const min = widgetRegistry[current().type],
         minimum =
-          snap.mode === 'strict'
+          snap.mode === 'strict' && sectionGuideSettings(doc, page.id).source === 'framework'
             ? {
                 width: Math.min(initialRect.width, min.minWidth * stepX - g.gap),
                 height: Math.min(initialRect.height, min.minHeight * stepY - g.gap),
@@ -477,43 +508,6 @@ export function bindWidgetHandle(
               : targetOrder !== initialOrder;
             return;
           }
-          if (resizing && g.frame && snap.mode === 'strict' && !initial.free) {
-            const gridDeltaX = Math.round(dx / scale / stepX / snap.x) * snap.x;
-            const gridDeltaY = Math.round(dy / scale / stepY / snap.y) * snap.y;
-            const resized = resizePosition(
-              initial,
-              current().type,
-              g,
-              direction,
-              gridDeltaX,
-              gridDeltaY,
-            );
-            moved = JSON.stringify(resized) !== JSON.stringify(initial);
-            const independentImage =
-              moved &&
-              doc.kind === 'page' &&
-              current().type === 'image' &&
-              !!box.closest('.af-flow');
-            position = independentImage ? { ...resized, free: true } : resized;
-            if (independentImage) {
-              box.setAttribute('data-free-position', '');
-              for (const [key, value] of Object.entries({
-                x: position.col - 1,
-                y: position.row - 1,
-                width: position.width,
-                height: position.height,
-              }))
-                box.style.setProperty('--af-precise-' + key, String(value));
-              return;
-            }
-            const column = `${position.col} / span ${position.width}`;
-            const row = `${position.row} / span ${position.height}`;
-            box.style.gridColumn = column;
-            box.style.gridRow = row;
-            box.style.setProperty('--constructor-widget-column', column);
-            box.style.setProperty('--constructor-widget-row', row);
-            return;
-          }
           const result = manipulateRect(
             initialRect,
             dx / scale,
@@ -530,7 +524,8 @@ export function bindWidgetHandle(
             result.rect,
             g,
             panel.clientWidth,
-            snap.mode !== 'strict' ||
+            sectionGuideSettings(doc, page.id).source === 'custom' ||
+              snap.mode !== 'strict' ||
               !!initial.free ||
               (doc.kind === 'page' &&
                 tracks.some((height) => Math.abs(height - g.rowHeight) > 0.1)),

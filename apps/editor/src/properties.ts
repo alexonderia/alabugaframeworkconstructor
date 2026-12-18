@@ -34,6 +34,7 @@ type Callbacks = {
   settled: (valid: boolean) => void;
   columns: number;
   document: AFDocument;
+  editDocument?: (edit: (doc: AFDocument) => void) => boolean;
 };
 export function properties(host: HTMLElement, original: Widget, actions: Callbacks): () => boolean {
   const draft = structuredClone(original);
@@ -45,6 +46,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
     for (const group of host.querySelectorAll<HTMLDetailsElement>('details[data-setting]'))
       opened.set(group.dataset.setting!, group.open);
   host.dataset.propertyWidget = original.id;
+  let activeTab = host.dataset.propertyTab === 'style' ? 'style' : 'properties';
   disposeControls(host);
   host.replaceChildren(form);
   const feedback = el('p', 'property-feedback');
@@ -70,6 +72,18 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
           (invalid?.validationMessage ?? 'Проверьте значение.');
       result(text, true);
       if (invalid) {
+        const group = invalid.closest<HTMLElement>('[data-setting]');
+        const tab =
+          group?.dataset.setting === 'geometry' || group?.dataset.setting === 'content'
+            ? 'properties'
+            : 'style';
+        form.querySelector<HTMLButtonElement>(`[data-property-tab="${tab}"]`)?.click();
+        for (
+          let parent = invalid.parentElement;
+          parent && parent !== form;
+          parent = parent.parentElement
+        )
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
         invalid.setAttribute('aria-invalid', 'true');
         let hint = invalid.parentElement?.querySelector<HTMLElement>('.field-error');
         if (!hint) {
@@ -155,6 +169,8 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
     const context = el('div', 'block-settings-context');
     context.append(
       el('h2', 'af-title inspector-heading block-settings-type', widgetRegistry[draft.type].title),
+      iconButton('Дублировать блок', actions.duplicate, 'copy', 'af-btn af-btn--clear af-btn--sm'),
+      iconButton('Удалить блок', actions.remove, 'delete', 'af-btn af-btn--clear af-btn--sm'),
     );
     form.append(context);
     const name = field(form, 'Название блока', draft.title, (v) => (draft.title = v));
@@ -247,8 +263,32 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
           );
       input.step = precise ? 'any' : '1';
       input.required = true;
+      input.closest('label')!.querySelector('.af-label')!.textContent = {
+        col: 'X',
+        row: 'Y',
+        width: 'W',
+        height: 'H',
+      }[key];
     }
     form.append(geometry);
+    const positionFields = [...geometry.querySelectorAll(':scope > label')];
+    const positionGroup = settingsGroup(
+      'Положение',
+      'property-position-section section-property-group',
+    );
+    positionGroup.group.dataset.setting = 'position';
+    positionGroup.group.open = opened.get('position') ?? true;
+    const sizeGroup = settingsGroup('Размер', 'property-position-section section-property-group');
+    sizeGroup.group.dataset.setting = 'size';
+    sizeGroup.group.open = opened.get('size') ?? true;
+    positionGroup.body.classList.add('property-coordinate-row');
+    sizeGroup.body.classList.add('property-coordinate-row');
+    positionGroup.body.append(...positionFields.slice(0, 2));
+    sizeGroup.body.append(...positionFields.slice(2));
+    geometry.querySelector('legend')!.textContent = precise
+      ? 'Координаты в пикселях'
+      : 'Координаты в ячейках сетки';
+    geometry.append(positionGroup.group, sizeGroup.group);
     const placement = el('fieldset', 'block-editor');
     placement.append(el('legend', '', 'Размещение по ширине'));
     const maximum = () => Math.max(1, actions.columns - draft.position.width + 1);
@@ -628,7 +668,15 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       size.required = true;
     }
     const beforeDesign = new Set(form.children);
-    widgetDesign(form, draft, actions.document, schedule, actions.error, draw);
+    widgetDesign(
+      form,
+      draft,
+      actions.document,
+      schedule,
+      actions.error,
+      draw,
+      actions.editDocument,
+    );
     for (const disclosure of form.querySelectorAll<HTMLDetailsElement>('details[data-setting]'))
       disclosure.open = opened.get(disclosure.dataset.setting!) ?? disclosure.open;
     for (const node of Array.from(form.children))
@@ -642,7 +690,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       geometry: 'Размер и расположение',
     };
     for (const key of ['content', 'style', 'behavior', 'geometry'] as const) {
-      const entry = settingsGroup(labels[key], 'property-group');
+      const entry = settingsGroup(labels[key], 'property-group section-property-group');
       entry.group.dataset.setting = key;
       entry.group.open =
         opened.get(key) ?? (key === 'content' || (draft.type !== 'text' && key === 'style'));
@@ -656,14 +704,143 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
     }
     // Text comes first; its optional block name follows the fragments.
     if (draft.type === 'text') groups.get('content')!.body.append(nameField);
-    for (const key of ['content', 'style', 'behavior', 'geometry'] as const) {
+    const geometryBody = groups.get('geometry')!.body;
+    const alignment = settingsGroup(
+      'Выравнивание',
+      'property-position-section section-property-group',
+    );
+    alignment.group.dataset.setting = 'placement';
+    alignment.group.open = opened.get('placement') ?? false;
+    placement.before(alignment.group);
+    alignment.body.append(placement);
+    const adaptive = settingsGroup(
+      'Адаптивность',
+      'property-position-section section-property-group',
+    );
+    adaptive.group.dataset.setting = 'adaptive';
+    adaptive.group.open = opened.get('adaptive') ?? false;
+    const devices = el('div', 'property-segments');
+    devices.setAttribute('role', 'group');
+    devices.setAttribute('aria-label', 'Экран для редактирования');
+    for (const [value, title] of [
+      ['desktop', 'Компьютер'],
+      ['tablet', 'Планшет'],
+      ['mobile', 'Телефон'],
+    ]) {
+      const control = button(
+        title,
+        () => {
+          const select = document.getElementById('device') as HTMLSelectElement | null;
+          if (select) {
+            select.value = value;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        },
+        'af-btn af-btn--clear af-btn--sm',
+      );
+      control.setAttribute(
+        'aria-pressed',
+        String((document.getElementById('device') as HTMLSelectElement | null)?.value === value),
+      );
+      devices.append(control);
+    }
+    adaptive.body.append(devices);
+    for (const child of [...geometryBody.children])
+      if (child !== geometry && child !== alignment.group) adaptive.body.append(child);
+    geometryBody.append(adaptive.group);
+    const styleBody = groups.get('style')!.body;
+    for (const [index, fieldset] of [
+      ...styleBody.querySelectorAll<HTMLFieldSetElement>(':scope > fieldset'),
+    ].entries()) {
+      const legend = fieldset.querySelector('legend');
+      if (!legend) continue;
+      const key = 'style-fields-' + index;
+      const section = settingsGroup(
+        legend.textContent ?? 'Оформление',
+        'property-style-section section-property-group',
+      );
+      section.group.dataset.setting = key;
+      section.group.open = opened.get(key) ?? index === 0;
+      fieldset.before(section.group);
+      legend.hidden = true;
+      section.body.append(fieldset);
+    }
+    const tabs = el('fieldset', 'af-multi-switch af-multi-switch--sm property-view-switch');
+    tabs.setAttribute('role', 'radiogroup');
+    tabs.setAttribute('aria-label', 'Настройки блока');
+    tabs.append(el('legend', 'af-sr-only', 'Настройки блока'));
+    const tabButtons = new Map<string, HTMLInputElement>();
+    const selectTab = (key: string) => {
+      activeTab = key;
+      host.dataset.propertyTab = key;
+      for (const [name, control] of tabButtons) {
+        control.checked = name === key;
+        control.tabIndex = name === key ? 0 : -1;
+      }
+      for (const [name, entry] of groups)
+        entry.group.hidden =
+          (name === 'geometry' || name === 'content' ? 'properties' : 'style') !== key;
+    };
+    for (const [key, title] of [
+      ['properties', 'Свойства'],
+      ['style', 'Стиль'],
+    ]) {
+      const option = el('label', 'af-option');
+      const control = el('input', 'af-option__input');
+      control.type = 'radio';
+      control.name = 'property-view-' + original.id;
+      control.value = key;
+      control.addEventListener('change', () => selectTab(key));
+      control.dataset.propertyTab = key;
+      control.id = 'property-tab-' + original.id + '-' + key;
+      control.setAttribute(
+        'aria-controls',
+        (key === 'properties' ? ['geometry', 'content'] : ['style', 'behavior'])
+          .map((name) => 'property-panel-' + original.id + '-' + name)
+          .join(' '),
+      );
+      control.addEventListener('keydown', (event) => {
+        const keys = [...tabButtons.keys()];
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const next =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? keys.length - 1
+              : (keys.indexOf(key) + (event.key === 'ArrowRight' ? 1 : -1) + keys.length) %
+                keys.length;
+        selectTab(keys[next]);
+        tabButtons.get(keys[next])!.focus();
+      });
+      tabButtons.set(key, control);
+      option.append(control, el('span', 'af-option__label', title));
+      tabs.append(option);
+    }
+    form.prepend(tabs);
+    for (const key of ['geometry', 'content', 'style', 'behavior'] as const) {
       const { group, body } = groups.get(key)!;
+      group.id = 'property-panel-' + original.id + '-' + key;
+      group.setAttribute('role', 'region');
+      group.setAttribute(
+        'aria-labelledby',
+        'property-tab-' +
+          original.id +
+          '-' +
+          (key === 'geometry' || key === 'content' ? 'properties' : 'style'),
+      );
+      group.open = opened.get(key) ?? key !== 'content';
       if (body.children.length) form.append(group);
     }
-    const operations = el('section', 'block-operations');
+    selectTab(activeTab);
+    const { group: operations, body: operationsBody } = settingsGroup(
+      'Дополнительно',
+      'block-operations section-property-group',
+    );
     operations.setAttribute('aria-label', 'Действия с блоком');
-    operations.append(
-      el('h3', 'block-settings-subtitle', 'Действия с блоком'),
+    operations.dataset.setting = 'operations';
+    operations.open = opened.get('operations') ?? false;
+    operationsBody.append(
       small('Сбросить неприменённые изменения', () => {
         clearTimeout(timer);
         for (const key of Object.keys(draft)) Reflect.deleteProperty(draft, key);
@@ -672,11 +849,10 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         actions.settled(true);
       }),
     );
-    const footer = el('div', 'property-actions');
-    footer.append(feedback, small('Удалить блок', actions.remove, 'delete'));
-    operations.append(footer);
-    form.append(operations);
+    form.append(operations, feedback);
     mountControls(form);
+    for (const control of form.querySelectorAll('input.af-input'))
+      control.classList.add('af-input--sm');
   };
   draw();
   return () => apply();

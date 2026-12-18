@@ -27,7 +27,7 @@ const selectingText = () => !!window.getSelection()?.toString();
 const key = (event: KeyboardEvent, code: string, fallback: string) =>
   event.code === code || (!event.code && event.key.toLowerCase() === fallback);
 
-/** Native text editing and dialogs retain their own keyboard and clipboard behavior. */
+/** Inspector settings use project history. Inline text and dialogs keep native editing keys. */
 export function bindEditorShortcuts(
   root: HTMLElement,
   canvas: HTMLElement,
@@ -109,7 +109,7 @@ export function bindEditorShortcuts(
         if (actions.close()) event.preventDefault();
         return;
       }
-      if (editing(target)) return;
+      if (editing(target) && !(history && target.closest('#inspector'))) return;
       let action: (() => void) | undefined;
       if (command) {
         if (key(event, 'KeyZ', 'z')) action = event.shiftKey ? actions.redo : actions.undo;

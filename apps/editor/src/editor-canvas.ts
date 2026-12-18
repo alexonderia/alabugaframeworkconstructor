@@ -1,3 +1,4 @@
+import { mountGuideOverlay } from './guide-geometry';
 import { type AFDocument, type Widget, widgetRegistry } from '@alabuga/framework/schema';
 import { type DocumentController, renderDocument, frameworkDom as dom } from './framework-adapter';
 import { canvasAffordances } from './canvas-affordances';
@@ -49,6 +50,7 @@ interface CanvasElements {
 }
 /** Owns rendering and authoring controls; document mutations stay in the session. */
 export class EditorCanvas {
+  private guideCleanups: (() => void)[] = [];
   private controller: DocumentController | undefined;
   private renderedMode: boolean | undefined;
   private renderedSignature = '';
@@ -90,6 +92,7 @@ export class EditorCanvas {
   }
   render(doc: AFDocument, state: { section: number; selected: string; preview: boolean }) {
     if (this.lifetime.signal.aborted) return;
+    this.guideCleanups.splice(0).forEach((cleanup) => cleanup());
     const { selected, preview } = state,
       pageIndex = state.section;
     const resized = new Set(templateInfo(doc)?.resizedWidgets);
@@ -149,29 +152,7 @@ export class EditorCanvas {
           panel = shell.querySelector<HTMLElement>(dom.panel)!;
         shell.toggleAttribute('data-template-geometry', geometryLocked(doc, page.id));
         shell.querySelector(':scope > .canvas-grid-guides')?.remove();
-        if (page.grid.frame) {
-          const guides = el('div', 'canvas-grid-guides');
-          guides.setAttribute('aria-hidden', 'true');
-          guides.style.setProperty('--constructor-grid-columns', String(page.grid.columns));
-          guides.style.setProperty(
-            '--constructor-grid-tablet-columns',
-            String(Math.min(page.grid.columns, page.grid.responsive?.tabletColumns ?? 12)),
-          );
-          guides.style.setProperty(
-            '--constructor-grid-mobile-columns',
-            String(
-              Math.min(
-                page.grid.columns,
-                page.grid.responsive?.tabletColumns ?? 12,
-                page.grid.responsive?.mobileColumns ?? 4,
-              ),
-            ),
-          );
-          guides.style.setProperty('--constructor-grid-gap', page.grid.gap + 'px');
-          guides.style.setProperty('--constructor-grid-row', page.grid.rowHeight + 'px');
-          guides.append(el('div', 'canvas-grid-columns'), el('div', 'canvas-grid-rows'));
-          shell.append(guides);
-        }
+        this.guideCleanups.push(mountGuideOverlay(shell, panel, doc, index));
         if (doc.kind === 'page') shell.before(this.insertion(index));
         const tools = el('div', 'section-tools');
         tools.setAttribute('aria-label', 'Действия секции ' + (index + 1));
@@ -194,8 +175,19 @@ export class EditorCanvas {
           const content = box.querySelector<HTMLElement>(dom.content)!;
           content.removeAttribute('tabindex');
           if (content.getAttribute('role') === 'region') content.removeAttribute('role');
+          // Editing must not turn selected dates into visually disabled dates.
+          if (w.type === 'calendar')
+            content.addEventListener(
+              'click',
+              (event) => {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                this.actions.selectWidget(w.id);
+              },
+              { capture: true },
+            );
           content.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
-            if (w.type !== 'button') b.disabled = true;
+            if (w.type !== 'button' && w.type !== 'calendar') b.disabled = true;
             b.tabIndex = -1;
           });
           bindInline(box, w, index, this.actions.inlineCommit, () => {
@@ -525,6 +517,7 @@ export class EditorCanvas {
   }
 
   destroy() {
+    this.guideCleanups.splice(0).forEach((cleanup) => cleanup());
     if (this.lifetime.signal.aborted) return;
     this.lifetime.abort();
     cancelAnimationFrame(this.viewportFrame);

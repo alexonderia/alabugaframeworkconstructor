@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { frameworkDocument, type EditorDocument, type TemplateInfo } from './template-metadata';
 import { validatedGrid } from './document-grid';
 import { sectionStyleSchema } from './section-theme';
+import { layoutGuidesSchema } from './layout-guides';
 
 const ref = z.strictObject({
   id: z
@@ -12,6 +13,7 @@ const ref = z.strictObject({
   version: z.number().int().positive(),
 });
 const metadataSchema = z.strictObject({
+  layoutGuides: layoutGuidesSchema.optional(),
   sectionStyles: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), sectionStyleSchema).optional(),
   // Accept saved per-fragment widths from older editors. Text now follows the block.
   textWidths: z.record(z.string(), z.array(z.number().min(1).max(100).nullable())).optional(),
@@ -42,6 +44,15 @@ export function checked(input: unknown): EditorDocument {
   const document = checkedFramework(frameworkDocument(source));
   const { document: origin, sections, unplaced, documentGrid, gridOverrides } = parsed.data;
   const info: TemplateInfo = {};
+  if (parsed.data.layoutGuides) {
+    const ids = new Set(document.pages.map((section) => section.id));
+    info.layoutGuides = {
+      document: parsed.data.layoutGuides.document,
+      sections: Object.fromEntries(
+        Object.entries(parsed.data.layoutGuides.sections).filter(([id]) => ids.has(id)),
+      ),
+    };
+  }
   if (parsed.data.sectionStyles) {
     const ids = new Set(
       [...document.pages, ...((unplaced as typeof document.pages) ?? [])].map((s) => s.id),

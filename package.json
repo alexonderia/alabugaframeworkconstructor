@@ -48,7 +48,7 @@
   },
   "dependencies": {
     "@alabuga/document-core": "0.7.0",
-    "@alabuga/framework": "file:vendor/alabuga-framework-1.4.2.tgz",
+    "@alabuga/framework": "file:vendor/alabuga-framework-1.4.5.tgz",
     "zod": "^4.5.4"
   },
   "devDependencies": {
@@ -70,8 +70,8 @@
   "packageManager": "npm@11.17.0",
   "license": "UNLICENSED",
   "alabugaFramework": {
-    "minimum": "1.4.2",
+    "minimum": "1.4.5",
     "major": 1,
-    "version": "1.4.2"
+    "version": "1.4.5"
   }
 }

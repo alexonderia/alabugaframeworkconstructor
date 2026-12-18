@@ -161,20 +161,6 @@ html[data-block-cursor] * {
   cursor: var(--block-drag-cursor) !important;
 }
 
-#canvas[data-show-grid] .af-panel {
-  background-image:
-    linear-gradient(to right, var(--af-border-subtle) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--af-border-subtle) 1px, transparent 1px);
-  background-size: calc(
-      (100% + var(--af-panel-gap)) / var(--af-grid-active-columns, var(--af-columns))
-    )
-    calc(var(--af-row-height) + var(--af-panel-gap));
-}
-
-#canvas[data-show-grid] .af-flow > .af-panel {
-  background-image: linear-gradient(to right, var(--af-border-subtle) 1px, transparent 1px);
-}
-
 .editor-canvas .af-deck,
 .editor-canvas .af-deck__stage {
   overflow: visible;
@@ -231,6 +217,7 @@ html[data-block-cursor] * {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
   z-index: 5;
 }
 .canvas-snap-guides {
@@ -256,67 +243,19 @@ html[data-block-cursor] * {
 #canvas[data-show-grid] .canvas-grid-guides {
   display: block;
 }
-#canvas[data-show-grid] .af-layout-grid > .af-panel {
-  background-image: none;
-}
-.canvas-grid-columns {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--af-grid-left);
-  right: var(--af-grid-right);
-  background-image: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--af-color-neutral-300) 15%, transparent)
-      calc(100% - var(--constructor-grid-gap)),
-    transparent 0
-  );
-  background-size: calc((100% + var(--constructor-grid-gap)) / var(--constructor-grid-columns)) 100%;
-}
+.canvas-grid-columns,
 .canvas-grid-rows {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--af-grid-top);
-  bottom: var(--af-grid-bottom);
-  background-image: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--af-color-neutral-300) 15%, transparent) var(--constructor-grid-row),
-    transparent 0
-  );
-  background-size: 100% calc(var(--constructor-grid-row) + var(--constructor-grid-gap));
 }
 @container (max-width:1023px) {
   #canvas .af-layout-grid.af-page {
     padding-inline: 32px;
     padding-top: min(var(--af-grid-top), 96px);
   }
-  #canvas .af-page .canvas-grid-columns {
-    left: 32px;
-    right: 32px;
-    background-size: calc(
-        (100% + var(--constructor-grid-gap)) / var(--constructor-grid-tablet-columns)
-      )
-      100%;
-  }
-  #canvas .af-page .canvas-grid-rows {
-    top: min(var(--af-grid-top), 96px);
-  }
 }
 @container (max-width:639px) {
   #canvas .af-layout-grid.af-page {
     padding-inline: 20px;
     padding-top: min(var(--af-grid-top), 64px);
-  }
-  #canvas .af-page .canvas-grid-columns {
-    left: 20px;
-    right: 20px;
-    background-size: calc(
-        (100% + var(--constructor-grid-gap)) / var(--constructor-grid-mobile-columns)
-      )
-      100%;
-  }
-  #canvas .af-page .canvas-grid-rows {
-    top: min(var(--af-grid-top), 64px);
   }
 }

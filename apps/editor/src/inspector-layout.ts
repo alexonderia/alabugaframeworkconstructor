@@ -20,14 +20,24 @@ export function inspectorLayout(drawer: HTMLElement, signal: AbortSignal) {
   window.addEventListener('resize', schedule, { signal });
   window.addEventListener('scroll', schedule, { capture: true, passive: true, signal });
   const observer = new MutationObserver(() => {
-    for (const node of drawer.querySelectorAll('.af-btn--sm,.af-input--sm,.af-select--sm'))
-      if (!node.matches('.settings-input-reset'))
-        node.classList.remove('af-btn--sm', 'af-input--sm', 'af-select--sm');
+    if (drawer.dataset.inspectorView !== 'document') {
+      for (const control of drawer.querySelectorAll(
+        'input.af-input,select.af-select,button.af-btn',
+      )) {
+        const sizeClass =
+          control.tagName === 'INPUT'
+            ? 'af-input--sm'
+            : control.tagName === 'SELECT'
+              ? 'af-select--sm'
+              : 'af-btn--sm';
+        if (!control.classList.contains(sizeClass)) control.classList.add(sizeClass);
+      }
+    }
     schedule();
   });
   observer.observe(drawer, {
     attributes: true,
-    attributeFilter: ['hidden'],
+    attributeFilter: ['hidden', 'data-inspector-view'],
     childList: true,
     subtree: true,
   });

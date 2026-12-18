@@ -492,20 +492,24 @@ export async function mountEditor(
     learningMode?.update();
   }
 
-  run('undo', () => {
+  function undoEdit() {
+    inspectorView.flushForHistory();
     inspectorView.discard();
     if (session.undo()) {
       draw();
       message('Действие отменено.');
     }
-  });
-  run('redo', () => {
+  }
+  run('undo', undoEdit);
+  function redoEdit() {
+    inspectorView.flushForHistory();
     inspectorView.discard();
     if (session.redo()) {
       draw();
       message('Действие повторено.');
     }
-  });
+  }
+  run('redo', redoEdit);
   run('add-widget', () => openCatalog('widget', pageIndex));
   run('page-settings-open', () =>
     openInspector(matchMedia('(max-width:767px)').matches ? selected : ''),
@@ -741,8 +745,8 @@ export async function mountEditor(
       canvas.focus({ preventScroll: true });
       return true;
     },
-    undo: () => get('undo').click(),
-    redo: () => get('redo').click(),
+    undo: undoEdit,
+    redo: redoEdit,
     save: () => {
       if (document.activeElement instanceof HTMLElement && root.contains(document.activeElement))
         document.activeElement.blur();

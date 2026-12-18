@@ -28,7 +28,7 @@ for(const file of files){
 }
 // CSS checks cannot catch a control that never opted into Framework at all.
 async function sources(dir){return(await Promise.all((await readdir(dir,{withFileTypes:true})).map(e=>e.isDirectory()?sources(dir+'/'+e.name):e.name.endsWith('.ts')?[dir+'/'+e.name]:[]))).flat()}
-const contracts={input:/\baf-(?:input|checkbox|radio|switch)\b/,select:/\baf-select\b/,textarea:/\baf-textarea\b/,button:/\baf-btn\b/,summary:/\baf-btn\b/};
+const contracts={input:/\baf-(?:input|checkbox|radio|switch|option__input)\b/,select:/\baf-select\b/,textarea:/\baf-textarea\b/,button:/\baf-btn\b/,summary:/\baf-btn\b/};
 for(const file of await sources('apps/editor')){
  const text=await readFile(file,'utf8'),ast=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true);
  const check=(tag,classes,pos)=>{if(contracts[tag]&&!contracts[tag].test(classes))errors.push(`${file}:${ast.getLineAndCharacterOfPosition(pos).line+1}: ${tag} is missing its public Framework class`)};

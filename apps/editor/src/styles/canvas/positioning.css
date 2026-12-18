@@ -19,10 +19,3 @@
 .widget-handle:active {
   opacity: 1;
 }
-#canvas:not([data-snap-mode='off']) .af-panel.is-positioning {
-  background-image:
-    linear-gradient(to right, var(--af-color-neutral-300) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--af-color-neutral-50) 1px, transparent 1px);
-  background-size: calc((100% + var(--af-panel-gap)) / var(--af-columns))
-    calc(var(--af-row-height) + var(--af-panel-gap));
-}

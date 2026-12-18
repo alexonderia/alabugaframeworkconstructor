@@ -30,7 +30,7 @@ export const editorMarkup = `
   </details>
   <div id="design-settings"></div>
   <form id="settings" class="settings-group-body settings-grid-body">
-   <div class="settings-grid">
+   <div class="settings-grid" hidden>
     <label class="af-field"><span class="af-label">Колонки</span><input id="columns" class="af-input" type="number" min="1" max="24" required></label>
     <label class="af-field"><span class="af-label">Строка, px</span><input id="row-height" class="af-input" type="number" min="32" max="160" required></label>
     <label class="af-field"><span class="af-label">Отступ, px</span><input id="gap" class="af-input" type="number" min="0" max="48" required></label>

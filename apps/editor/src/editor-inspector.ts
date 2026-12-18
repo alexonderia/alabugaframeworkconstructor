@@ -1,13 +1,13 @@
 import type { AFDocument } from '@alabuga/framework/schema';
 import { frameworkDom as dom } from './framework-adapter';
 import { properties } from './properties';
-import { sectionDesign } from './design';
+import { sectionDesign, modalSettings } from './design';
 import { widgetLayout } from './widget-layout';
 import { headingFieldValue, selectField } from './ui-fields';
 import { inspectorLayout } from './inspector-layout';
 import { responsiveDrawer } from './responsive-drawer';
 import { disposeControls } from './component-lifecycle';
-import { el, button, invocationTarget } from './ui';
+import { el, button, invocationTarget, settingsGroup } from './ui';
 import { saveCompositionDialog } from './composition-library';
 import { restoreUnplaced, placeUnplacedWidget } from './sections';
 import { widgetRegistry } from '@alabuga/framework/schema';
@@ -19,7 +19,13 @@ import {
   gridScopeControl,
   standardGridButton,
 } from './grid-settings';
-import { applyInheritedGrid } from './document-grid';
+import { applyInheritedGrid, setSectionGrid } from './document-grid';
+import {
+  applyGuideDraft,
+  hasGuideDraft,
+  guideControls,
+  discardGuideDrafts,
+} from './guide-controls';
 import { controlHints, settingsInfo } from './control-hints';
 import { inspectorHelp } from './settings-help';
 
@@ -68,6 +74,10 @@ export class EditorInspector {
   private gridDraft: AFDocument['pages'][number]['grid'] | undefined;
   private readonly gridExtras = el('div', 'af-stack');
   private readonly gridFeedback = el('p', 'af-help');
+  private gridTimer: ReturnType<typeof setTimeout> | undefined;
+  private titleTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly gridPanel = el('div', 'section-grid-settings');
+  private readonly documentBackdrop = el('div', 'document-settings-backdrop');
   constructor(
     private readonly root: HTMLElement,
     private readonly drawer: HTMLElement,
@@ -87,11 +97,29 @@ export class EditorInspector {
       close,
     );
     const hints = controlHints(this.drawer, this.lifetime.signal);
+    this.documentBackdrop.hidden = true;
+    this.documentBackdrop.setAttribute('aria-hidden', 'true');
+    root.append(this.documentBackdrop);
+    this.documentBackdrop.addEventListener('click', () => this.close(), {
+      signal: this.lifetime.signal,
+    });
     const visibility = new MutationObserver(() => {
+      this.documentBackdrop.hidden =
+        this.drawer.hidden || this.drawer.dataset.inspectorView !== 'document';
       if (this.drawer.hidden) hints.hide();
     });
-    visibility.observe(this.drawer, { attributes: true, attributeFilter: ['hidden'] });
-    this.lifetime.signal.addEventListener('abort', () => visibility.disconnect(), { once: true });
+    visibility.observe(this.drawer, {
+      attributes: true,
+      attributeFilter: ['hidden', 'data-inspector-view'],
+    });
+    this.lifetime.signal.addEventListener(
+      'abort',
+      () => {
+        visibility.disconnect();
+        this.documentBackdrop.remove();
+      },
+      { once: true },
+    );
     this.access = responsiveDrawer(root, drawer, () => this.close(), this.lifetime.signal);
     inspectorLayout(drawer, this.lifetime.signal);
     inspectorHelp(drawer, this.lifetime.signal);
@@ -104,19 +132,16 @@ export class EditorInspector {
     const advancedTitle = el('summary', 'af-btn af-btn--clear');
     const chevron = el('span', 'af-icon af-icon--expand');
     chevron.setAttribute('aria-hidden', 'true');
-    advancedTitle.append(el('span', 'settings-group-title', 'Дополнительные параметры'), chevron);
-    this.sectionAdvanced.append(advancedTitle, settings, this.sectionExtras);
+    advancedTitle.append(el('span', 'settings-group-title', 'Сетка'), chevron);
+    this.sectionAdvanced.append(advancedTitle, settings);
+    this.get('design-settings').after(this.sectionExtras);
     this.get('design-settings').after(this.sectionAdvanced);
     const gridActions = el('div', 'settings-actions');
-    settings.append(this.gridExtras);
+    this.gridPanel.setAttribute('role', 'group');
+    this.gridPanel.setAttribute('aria-label', 'Слои и сетка');
+    this.gridPanel.append(this.gridExtras);
+    settings.append(this.gridPanel);
     gridActions.append(
-      applyGrid,
-      button('Отменить изменения сетки', () => {
-        this.loadGridDraft(this.actions.document().pages[this.actions.context().section], 'page');
-        this.gridFeedback.textContent = 'Изменения сетки отменены.';
-        this.gridFeedback.classList.remove('af-error');
-        this.actions.status('Изменения сетки отменены.');
-      }),
       standardGridButton(() => {
         if (!this.flush()) return;
         this.actions.change(
@@ -125,7 +150,7 @@ export class EditorInspector {
         );
       }),
     );
-    settings.append(gridActions, this.gridFeedback);
+    this.gridPanel.append(gridActions, this.gridFeedback);
     settings.addEventListener(
       'submit',
       (event) => {
@@ -139,10 +164,25 @@ export class EditorInspector {
     });
     settings.addEventListener(
       'input',
-      () => {
+      (event) => {
+        if ((event.target as HTMLElement).closest('[data-guide-settings]')) return;
         settings.dataset.dirty = 'true';
         this.gridFeedback.classList.remove('af-error');
-        this.gridFeedback.textContent = 'Изменения сетки ещё не применены.';
+        clearTimeout(this.gridTimer);
+        this.gridTimer = setTimeout(() => {
+          if (this.lifetime.signal.aborted || this.drawer.hidden) return;
+          if (settings.checkValidity()) this.updateSettings(true, false);
+        }, 220);
+      },
+      { signal: this.lifetime.signal },
+    );
+    this.get('page-title').addEventListener(
+      'input',
+      () => {
+        clearTimeout(this.titleTimer);
+        this.titleTimer = setTimeout(() => {
+          if (!this.lifetime.signal.aborted && !this.drawer.hidden) this.updateSettings(false);
+        }, 220);
       },
       { signal: this.lifetime.signal },
     );
@@ -169,7 +209,18 @@ export class EditorInspector {
     return !this.lifetime.signal.aborted && this.flushDraft();
   }
   discard() {
+    discardGuideDrafts(this.drawer);
+    clearTimeout(this.gridTimer);
+    clearTimeout(this.titleTimer);
     this.flushDraft = () => true;
+  }
+  flushForHistory() {
+    clearTimeout(this.gridTimer);
+    clearTimeout(this.titleTimer);
+    if (!this.drawer.hidden && !this.drawer.querySelector(':invalid')) {
+      this.flushPendingForms();
+      this.flushSectionSettings();
+    }
   }
   sync() {
     if (this.lifetime.signal.aborted) return;
@@ -191,9 +242,10 @@ export class EditorInspector {
     });
     this.drawer.querySelector('.inspector-body')!.scrollTop = 0;
     (id
-      ? Array.from(this.drawer.querySelectorAll<HTMLElement>('input,textarea')).find(
+      ? (this.drawer.querySelector<HTMLInputElement>('input.af-option__input:checked') ??
+        Array.from(this.drawer.querySelectorAll<HTMLElement>('input,textarea')).find(
           (node) => node.getClientRects().length,
-        )
+        ))
       : (this.drawer.querySelector<HTMLElement>('[role=tab][aria-selected=true]') ??
         Array.from(this.drawer.querySelectorAll<HTMLElement>('input,textarea')).find(
           (node) => node.getClientRects().length,
@@ -225,6 +277,8 @@ export class EditorInspector {
   }
   close() {
     if (!this.flushPendingForms() || !this.flushSectionSettings()) return;
+    for (const popup of this.drawer.querySelectorAll<HTMLElement>('[popover]:popover-open'))
+      popup.hidePopover();
     this.actions.preserveViewport(() => {
       this.drawer.hidden = true;
       this.root.classList.remove('has-inspector');
@@ -305,17 +359,17 @@ export class EditorInspector {
     if (this.lifetime.signal.aborted) return;
     const { selected, section: pageIndex, documentMode, preview } = this.actions.context();
     this.drawer.dataset.inspectorView = documentMode ? 'document' : selected ? 'block' : 'section';
-    this.drawer.toggleAttribute(
-      'data-compact-settings',
-      !documentMode && (Boolean(selected) || doc.kind === 'page'),
-    );
+    this.drawer.toggleAttribute('data-compact-settings', !documentMode);
     this.sectionAdvanced.hidden =
       Boolean(selected) || documentMode || preview || doc.kind !== 'page';
-    this.get('inspector-title').textContent = selected
-      ? 'Настройки блока'
-      : doc.kind === 'presentation'
-        ? 'Настройки слайда'
-        : 'Настройки секции';
+    this.sectionExtras.hidden = this.sectionAdvanced.hidden;
+    this.get('inspector-title').textContent = documentMode
+      ? 'Документ'
+      : selected
+        ? 'Настройки блока'
+        : doc.kind === 'presentation'
+          ? 'Настройки слайда'
+          : 'Секция сайта';
     if (!keepProperties && syncGrid) {
       this.loadGridDraft(active, doc.kind);
       this.gridFeedback.textContent = '';
@@ -323,7 +377,7 @@ export class EditorInspector {
     }
     if (!keepProperties) this.syncSectionTitle(active);
     if (documentMode && !preview) {
-      this.drawDocumentProperties(doc);
+      if (!keepProperties) this.drawDocumentProperties(doc);
       return;
     }
     this.get('design-settings').hidden = !!selected || preview;
@@ -364,6 +418,7 @@ export class EditorInspector {
     if (w && !preview)
       this.flushDraft = properties(this.host, w, {
         document: doc,
+        editDocument: (edit) => this.actions.change(edit, 'Настройки окна сохранены.'),
         layout: () =>
           widgetLayout(this.canvas.querySelector<HTMLElement>(dom.widgetById(selected))!),
         current: () =>
@@ -411,7 +466,8 @@ export class EditorInspector {
   }
 
   private drawDocumentProperties(doc: AFDocument) {
-    this.get('inspector-title').textContent = 'Настройки документа';
+    discardGuideDrafts(this.host);
+    this.get('inspector-title').textContent = 'Документ';
     this.get('design-settings').hidden = true;
     (this.drawer.querySelector('.page-settings') as HTMLElement).hidden = true;
     disposeControls(this.host);
@@ -444,6 +500,27 @@ export class EditorInspector {
       ),
     );
     this.drawUnplaced(this.host, doc, doc.pages[this.actions.context().section].id);
+    guideControls(
+      this.host,
+      doc,
+      this.actions.context().section,
+      (edit) => this.actions.change(edit, 'Настройки сетки документа применены.', true),
+      true,
+    );
+    const { group: modals, body: modalBody } = settingsGroup(
+      'Модальные окна проекта',
+      'settings-disclosure guide-settings',
+    );
+    modals.classList.add('guide-settings-document');
+    modals.querySelector('summary')!.classList.add('guide-disclosure-trigger');
+    this.host.append(modals);
+    modalSettings(modalBody, doc, (edit) => this.actions.change(edit, 'Настройки окна сохранены.'));
+    this.flushDraft = () =>
+      !hasGuideDraft(this.host) ||
+      this.actions.change(
+        (current) => applyGuideDraft(current, this.actions.context().section, this.host),
+        'Настройки сетки документа применены.',
+      );
   }
 
   private drawUnplaced(host: HTMLElement, doc: AFDocument, after: string) {
@@ -498,6 +575,7 @@ export class EditorInspector {
   }
 
   private loadGridDraft(active: AFDocument['pages'][number], kind: AFDocument['kind']) {
+    discardGuideDrafts(this.gridExtras);
     this.get<HTMLInputElement>('columns').value = String(active.grid.columns);
     this.get<HTMLInputElement>('row-height').value = String(active.grid.rowHeight);
     this.get<HTMLInputElement>('gap').value = String(active.grid.gap);
@@ -515,23 +593,26 @@ export class EditorInspector {
     this.get<HTMLFormElement>('settings').dataset.dirty = 'false';
   }
 
-  private updateSettings(includeGrid = true) {
+  private updateSettings(includeGrid = true, refresh = true) {
+    if (includeGrid) clearTimeout(this.gridTimer);
+    clearTimeout(this.titleTimer);
     const pageIndex = this.actions.context().section;
     const title = this.get<HTMLInputElement>('page-title').value,
       previousTitle = this.actions.document().pages[pageIndex].title,
-      columns = Number(this.get<HTMLInputElement>('columns').value),
-      rowHeight = Number(this.get<HTMLInputElement>('row-height').value),
-      gap = Number(this.get<HTMLInputElement>('gap').value);
+      { columns, rowHeight, gap } = this.actions.document().pages[pageIndex].grid;
     const applied = this.actions.change(
       (d) => {
         if (title !== headingFieldValue(previousTitle)) d.pages[pageIndex].title = title;
-        if (includeGrid)
+        if (includeGrid) {
+          setSectionGrid(d, d.pages[pageIndex].id, true);
           applyInheritedGrid(d, pageIndex, {
             ...structuredClone(this.gridDraft ?? d.pages[pageIndex].grid),
             columns,
             rowHeight,
             gap,
           });
+          applyGuideDraft(d, pageIndex, this.gridExtras);
+        }
       },
       'Настройки секции сохранены.',
       true,
@@ -540,10 +621,10 @@ export class EditorInspector {
       const current = this.actions.document();
       this.syncSectionTitle(current.pages[pageIndex]);
       if (includeGrid) {
-        this.loadGridDraft(current.pages[pageIndex], current.kind);
+        if (refresh) this.loadGridDraft(current.pages[pageIndex], current.kind);
+        else this.get<HTMLFormElement>('settings').dataset.dirty = 'false';
         this.gridFeedback.classList.remove('af-error');
-        this.gridFeedback.textContent =
-          'Сетка применена. Положение и размеры блоков пересчитаны. Можно отменить действие.';
+        this.gridFeedback.textContent = 'Изменения применены.';
       }
     } else if (includeGrid) {
       this.gridFeedback.classList.add('af-error');
@@ -582,11 +663,9 @@ export class EditorInspector {
       const p = this.actions.document().pages[pageIndex];
       if (
         this.get<HTMLInputElement>('page-title').value !== headingFieldValue(p.title) ||
-        Number(this.get<HTMLInputElement>('columns').value) !== p.grid.columns ||
-        Number(this.get<HTMLInputElement>('row-height').value) !== p.grid.rowHeight ||
-        Number(this.get<HTMLInputElement>('gap').value) !== p.grid.gap ||
         JSON.stringify(this.gridDraft?.frame) !== JSON.stringify(p.grid.frame) ||
-        JSON.stringify(this.gridDraft?.responsive) !== JSON.stringify(p.grid.responsive)
+        JSON.stringify(this.gridDraft?.responsive) !== JSON.stringify(p.grid.responsive) ||
+        hasGuideDraft(this.gridExtras)
       ) {
         if (!this.updateSettings()) return false;
       }

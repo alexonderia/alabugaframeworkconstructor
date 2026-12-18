@@ -1,11 +1,20 @@
 import type { AFDocument, Section } from '@alabuga/framework/schema';
 import { alabugaGrid } from './framework-grid-adapter';
-import { applyInheritedGrid, hasSectionGrid, setSectionGrid } from './document-grid';
+import { applyInheritedGrid, hasSectionGrid } from './document-grid';
 import { el, button } from './ui';
-import { inputField, checkboxField } from './ui-fields';
+import { inputField } from './ui-fields';
+import { guideControls } from './guide-controls';
+import { editTemplateInfo } from './template-metadata';
+import { defaultGuideSettings } from './layout-guides';
 
 export function applyStandardGrid(document: AFDocument, index: number) {
   applyInheritedGrid(document, index, alabugaGrid());
+  const settings = editTemplateInfo(document).layoutGuides;
+  if (settings) {
+    if (hasSectionGrid(document, document.pages[index].id))
+      settings.sections[document.pages[index].id] = defaultGuideSettings();
+    else settings.document = defaultGuideSettings();
+  }
 }
 
 export function gridScopeControl(
@@ -14,28 +23,7 @@ export function gridScopeControl(
   index: number,
   commit: (edit: (doc: AFDocument) => void, local: boolean) => boolean,
 ) {
-  const id = document.pages[index].id,
-    note = el('p', 'af-help');
-  const scope = el('fieldset', 'settings-scope');
-  scope.append(el('legend', '', 'Где применяется сетка'));
-  host.append(scope);
-  let local = hasSectionGrid(document, id);
-  const describe = () =>
-    (note.textContent = local
-      ? 'Параметры применяются только к этому разделу. Снимите флажок, чтобы наследовать общую сетку.'
-      : 'Общая сетка документа. Изменения применятся ко всем разделам без собственной сетки, в том числе к новым.');
-  const field = checkboxField(
-    scope,
-    document.kind === 'page' ? 'Своя сетка для этой секции' : 'Своя сетка для этого слайда',
-    local,
-    (value) => {
-      if (commit((doc) => setSectionGrid(doc, id, value), value)) local = value;
-      else field.checked = local;
-      describe();
-    },
-  );
-  describe();
-  scope.append(note);
+  guideControls(host, document, index, commit);
 }
 
 /** Optional frame fields share the existing grid form, draft and undo transaction. */

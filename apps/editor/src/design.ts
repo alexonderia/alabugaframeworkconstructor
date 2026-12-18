@@ -31,6 +31,7 @@ import {
   standardGridButton,
 } from './grid-settings';
 import { applyInheritedGrid } from './document-grid';
+import { applyGuideDraft } from './guide-controls';
 type Change = () => void;
 const themes = Object.fromEntries(
   stylePresets.flatMap((preset) => ('theme' in preset ? [[preset.theme, preset.title]] : [])),
@@ -74,6 +75,7 @@ export function widgetDesign(
   changed: Change,
   error: (s: string) => void,
   refresh: Change = changed,
+  editDocument?: (edit: (doc: AFDocument) => void) => boolean,
 ) {
   const update = (fn: () => void) => {
     fn();
@@ -93,12 +95,13 @@ export function widgetDesign(
     i.min = '0';
     i.max = '100';
   }
-  const motionDetails = el('details', 'settings-disclosure');
+  const { group: motionDetails, body: motionHost } = settingsGroup(
+    'Дополнительно: движение',
+    'settings-disclosure section-property-group',
+  );
   motionDetails.dataset.propertyGroup = 'behavior';
   motionDetails.dataset.setting = 'widget-motion';
-  motionDetails.append(el('summary', 'af-btn af-btn--clear af-btn--sm', 'Дополнительно: движение'));
-  const motionHost = el('div', 'af-stack');
-  motionDetails.append(motionHost);
+  motionHost.classList.add('af-stack');
   host.append(motionDetails);
   const motion = w.motion ?? { effect: 'none', speed: 'normal', intensity: 'subtle', step: 0 };
   select(
@@ -268,7 +271,14 @@ export function widgetDesign(
             p.title || `Секция ${i + 1}`,
           ]),
         );
-        select(targets, 'Цель действия', a.target, options, (v) => update(() => (a.target = v)));
+        select(targets, 'Цель действия', a.target, options, (v) => {
+          update(() => (a.target = v));
+          draw();
+        });
+        if (a.type === 'modal' && editDocument) {
+          const modal = doc.modals?.find((entry) => entry.id === a.target);
+          if (modal) modalFields(targets, modal, editDocument);
+        }
       }
     };
     select(
@@ -285,7 +295,7 @@ export function widgetDesign(
         else {
           const target = v === 'modal' ? doc.modals?.[0]?.id : doc.pages[0].id;
           if (!target) {
-            error('Сначала создайте окно в настройках секции.');
+            error('Сначала создайте окно в настройках документа.');
             return;
           }
           w.action = { type: v as 'modal' | 'section' | 'slide', target };
@@ -394,9 +404,10 @@ export function sectionDesign(
     page.appearance ?? makeComposition('blank', doc.kind).appearance!,
   );
   const apply = () => commit((d) => (d.pages[index].appearance = structuredClone(appearance)));
+  const background = designGroup(host, 'section-background', 'Фон', opened);
   if (appearance.background) {
     cropControl(
-      extras,
+      background,
       appearance.background,
       appearance.focalPoint,
       (p) => {
@@ -406,7 +417,7 @@ export function sectionDesign(
       'Кадр фона',
     );
     cropControl(
-      extras,
+      background,
       appearance.background,
       appearance.mobileFocalPoint,
       (p) => {
@@ -454,7 +465,7 @@ export function sectionDesign(
     },
   );
   select(
-    extras,
+    background,
     'Декор',
     appearance.decoration,
     { none: 'Нет', orbit: 'Окружность', lines: 'Линии' },
@@ -463,7 +474,6 @@ export function sectionDesign(
       apply();
     },
   );
-  const background = designGroup(style, 'section-background', 'Фоновое изображение', opened);
   const bg = input(
     background,
     'Фоновое изображение',
@@ -489,7 +499,7 @@ export function sectionDesign(
     },
   );
   select(
-    extras,
+    background,
     'Кадрирование фона',
     appearance.focal,
     { center: 'Центр', top: 'Верх', bottom: 'Низ', left: 'Слева', right: 'Справа' },
@@ -498,13 +508,23 @@ export function sectionDesign(
       apply();
     },
   );
-  select(extras, 'Затемнение', appearance.shade, { medium: 'Среднее', strong: 'Сильное' }, (v) => {
-    appearance.shade = v as typeof appearance.shade;
-    apply();
-  });
+  select(
+    background,
+    'Затемнение',
+    appearance.shade,
+    { medium: 'Среднее', strong: 'Сильное' },
+    (v) => {
+      appearance.shade = v as typeof appearance.shade;
+      apply();
+    },
+  );
   sectionTemplatesControls(structure, page, doc.kind, commit, tools);
-  motionScenarios(extras, doc, index, commit);
-  modalSettings(extras, doc, commit);
+  motionScenarios(
+    designGroup(extras, 'section-motion', 'Сценарий внимания', opened, true),
+    doc,
+    index,
+    commit,
+  );
 }
 
 function sectionTemplatesControls(
@@ -541,9 +561,11 @@ function sectionTemplatesControls(
       );
     },
   );
-  compositionChooser(host, page, kind, apply, tools.warning, tools.signal);
+  const templateActions = el('div', 'section-template-actions');
+  host.append(templateActions);
+  compositionChooser(templateActions, page, kind, apply, tools.warning, tools.signal);
   layoutChooser(
-    host,
+    templateActions,
     page,
     kind,
     (variant) =>
@@ -574,23 +596,30 @@ function designGroup(
   host.append(group);
   return body;
 }
-function modalSettings(
+function modalFields(
+  host: HTMLElement,
+  modal: NonNullable<AFDocument['modals']>[number],
+  commit: (edit: (d: AFDocument) => void) => boolean,
+) {
+  const title = input(host, 'Название окна', modal.title, () => {}),
+    text = input(host, 'Текст окна', modal.text, () => {}, true);
+  const save = () =>
+    commit((d) => {
+      const m = d.modals!.find((m) => m.id === modal.id)!;
+      m.title = title.value;
+      m.text = text.value;
+    });
+  title.addEventListener('change', save);
+  text.addEventListener('change', save);
+}
+
+export function modalSettings(
   host: HTMLElement,
   doc: AFDocument,
   commit: (edit: (d: AFDocument) => void) => boolean,
 ) {
-  host.append(el('h3', '', 'Модальные окна проекта'));
   for (const modal of doc.modals ?? []) {
-    const title = input(host, 'Название окна', modal.title, () => {}),
-      text = input(host, 'Текст окна', modal.text, () => {}, true);
-    const save = () =>
-      commit((d) => {
-        const m = d.modals!.find((m) => m.id === modal.id)!;
-        m.title = title.value;
-        m.text = text.value;
-      });
-    title.addEventListener('change', save);
-    text.addEventListener('change', save);
+    modalFields(host, modal, commit);
     host.append(
       button(
         'Удалить окно',
@@ -643,7 +672,7 @@ function slideDesign(
   const page = doc.pages[index];
   const active = host.dataset.slideTab ?? 'structure';
   host.replaceChildren();
-  host.append(el('h2', 'af-title inspector-heading', `Слайд ${index + 1}`));
+
   const nav = el('div', 'slide-settings-tabs');
   nav.setAttribute('role', 'tablist');
   nav.setAttribute('aria-label', 'Настройки слайда');
@@ -664,7 +693,11 @@ function slideDesign(
     ['background', 'Оформление'],
     ['behavior', 'Поведение'],
   ]) {
-    const tab = button(title, () => activate(id), 'slide-settings-tab');
+    const tab = button(
+      title,
+      () => activate(id),
+      'af-btn af-btn--clear af-btn--sm slide-settings-tab',
+    );
     tab.id = 'slide-tab-' + id;
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-controls', 'slide-panel-' + id);
@@ -694,25 +727,41 @@ function slideDesign(
   activate(active);
   const structure = panels.get('structure')!,
     background = panels.get('background')!,
-    behavior = panels.get('behavior')!;
-  slideHeadingSettings(structure, page, index, commit);
-  sectionTemplatesControls(structure, page, doc.kind, commit, tools);
-  structure.append(
+    behavior = designGroup(
+      panels.get('behavior')!,
+      'slide-behavior',
+      'Поведение слайда',
+      opened,
+      true,
+    );
+  const main = designGroup(structure, 'slide-structure', 'Основные настройки', opened, true);
+  slideHeadingSettings(main, page, index, commit);
+  sectionTemplatesControls(main, page, doc.kind, commit, tools);
+  main.append(
     button('Добавить слайд по шаблону', tools.addTemplate, 'af-btn af-btn--secondary af-btn--sm'),
   );
-  const grid = el('details', 'slide-grid settings-disclosure');
+  const { group: grid, body: gridBody } = settingsGroup(
+    'Сетка и размеры',
+    'slide-grid section-property-group',
+  );
   grid.dataset.setting = 'slide-grid';
   grid.open = opened.get('slide-grid') ?? false;
-  grid.append(el('summary', 'af-btn af-btn--clear af-btn--sm', 'Сетка и размеры'));
+
   const form = el('form', 'af-stack settings-grid-body');
   form.dataset.gridDraft = 'true';
+  let gridTimer: ReturnType<typeof setTimeout>;
   const feedback = el('p', 'af-help');
   feedback.setAttribute('role', 'status');
   feedback.setAttribute('aria-live', 'polite');
-  form.addEventListener('input', () => {
+  form.addEventListener('input', (event) => {
+    if ((event.target as HTMLElement).closest('[data-guide-settings]')) return;
     form.dataset.dirty = 'true';
     feedback.classList.remove('af-error');
-    feedback.textContent = 'Изменения сетки ещё не применены.';
+    feedback.textContent = '';
+    clearTimeout(gridTimer);
+    gridTimer = setTimeout(() => {
+      if (form.isConnected && form.checkValidity()) form.requestSubmit();
+    }, 220);
   });
   form.addEventListener(
     'invalid',
@@ -745,20 +794,15 @@ function slideDesign(
     field.required = true;
   }
   gridFrameFields(form, draft, doc.kind);
-  const originalValues = Array.from(form.querySelectorAll<HTMLInputElement>('input'), (field) => ({
-    field,
-    value: field.value,
-  }));
-  const save = el('button', 'af-btn', 'Применить сетку');
-  save.type = 'submit';
   const gridActions = el('div', 'settings-actions');
-  gridActions.append(save);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    clearTimeout(gridTimer);
     let issue = '';
     const applied = commit((d) => {
       try {
         applyInheritedGrid(d, index, draft);
+        applyGuideDraft(d, index, form);
       } catch (error) {
         issue = (error as Error).message;
         throw error;
@@ -772,23 +816,16 @@ function slideDesign(
     }
   });
   gridActions.append(
-    button('Отменить изменения сетки', () => {
-      Object.assign(draft, structuredClone(page.grid));
-      for (const { field, value } of originalValues) field.value = value;
-      form.dataset.dirty = 'false';
-      feedback.classList.remove('af-error');
-      feedback.textContent = 'Изменения сетки отменены.';
-      tools.notice?.('Изменения сетки отменены.');
-    }),
     standardGridButton(() => {
       commit((d) => applyStandardGrid(d, index));
     }),
   );
   form.append(gridActions, feedback);
-  grid.append(form);
-  structure.append(grid, el('h3', '', 'Элементы слайда'));
+  gridBody.append(form);
+  structure.append(grid);
+  const elements = designGroup(structure, 'slide-elements', 'Элементы слайда', opened, true);
   if (!page.widgets.length)
-    structure.append(el('p', 'af-help', 'Слайд пока пуст. Выберите шаблон или добавьте блок.'));
+    elements.append(el('p', 'af-help', 'Слайд пока пуст. Выберите шаблон или добавьте блок.'));
   page.widgets.forEach((w, i) => {
     const row = el('div', 'slide-element');
     const size = el(
@@ -804,7 +841,7 @@ function slideDesign(
       ),
       size,
     );
-    structure.append(row);
+    elements.append(row);
   });
   const appearance = structuredClone(
     page.appearance ?? makeComposition('blank', 'presentation').appearance!,
@@ -822,9 +859,8 @@ function slideDesign(
     group.append(el('legend', '', scope), button(label, action));
     background.append(group);
   }
-  const current = el('fieldset', 'block-editor');
-  current.append(el('legend', '', 'Настройки этого слайда'));
-  background.append(current);
+  const current = designGroup(background, 'slide-appearance', 'Оформление слайда', opened, true);
+  const slideBackground = designGroup(background, 'slide-background', 'Фон', opened);
   const { group: chromeGroup, body: chromeSettings } = settingsGroup(
     'Подпись и номер слайда',
     'section-property-group',
@@ -922,7 +958,7 @@ function slideDesign(
   );
   if (appearance.background)
     cropControl(
-      current,
+      slideBackground,
       appearance.background,
       appearance.focalPoint,
       (p) => {
@@ -950,7 +986,7 @@ function slideDesign(
   );
   sectionThemeControls(current, doc, index, commit);
   select(
-    current,
+    slideBackground,
     'Декор',
     appearance.decoration,
     { none: 'Нет', orbit: 'Окружность', lines: 'Линии' },
@@ -960,7 +996,7 @@ function slideDesign(
     },
   );
   const bg = input(
-    current,
+    slideBackground,
     'Фоновое изображение',
     appearance.background?.startsWith('data:') ? '' : (appearance.background ?? ''),
     () => {},
@@ -973,7 +1009,7 @@ function slideDesign(
     apply();
   });
   upload(
-    current,
+    slideBackground,
     'Загрузить фон',
     (src) => {
       appearance.background = src;
@@ -982,10 +1018,10 @@ function slideDesign(
       appearance.theme = 'image';
       apply();
     },
-    (s) => current.append(el('p', 'af-error', s)),
+    (s) => slideBackground.append(el('p', 'af-error', s)),
   );
   if (appearance.background) {
-    current.append(
+    slideBackground.append(
       el(
         'p',
         'af-help',
@@ -1007,7 +1043,7 @@ function slideDesign(
     );
   }
   select(
-    current,
+    slideBackground,
     'Кадрирование фона',
     appearance.focal,
     { center: 'Центр', top: 'Верх', bottom: 'Низ', left: 'Слева', right: 'Справа' },
@@ -1016,11 +1052,17 @@ function slideDesign(
       apply();
     },
   );
-  select(current, 'Затемнение', appearance.shade, { medium: 'Среднее', strong: 'Сильное' }, (v) => {
-    appearance.shade = v as typeof appearance.shade;
-    apply();
-  });
-  current.append(chromeGroup);
+  select(
+    slideBackground,
+    'Затемнение',
+    appearance.shade,
+    { medium: 'Среднее', strong: 'Сильное' },
+    (v) => {
+      appearance.shade = v as typeof appearance.shade;
+      apply();
+    },
+  );
+  background.append(chromeGroup);
   motionScenarios(behavior, doc, index, commit);
   select(
     behavior,
@@ -1053,12 +1095,12 @@ function slideDesign(
       '«Далее» раскрывает следующий шаг, затем переключает слайд. «Назад» возвращает предыдущий шаг. Автоматического перелистывания нет.',
     ),
   );
-  const advanced = el('details', 'settings-disclosure');
+  const { group: advanced, body: advancedBody } = settingsGroup(
+    'Дополнительно: шаги и эффекты',
+    'settings-disclosure section-property-group',
+  );
   advanced.dataset.setting = 'slide-motion';
   advanced.open = opened.get('slide-motion') ?? false;
-  advanced.append(
-    el('summary', 'af-btn af-btn--clear af-btn--sm', 'Дополнительно: шаги и эффекты'),
-  );
   behavior.append(advanced);
   page.widgets.forEach((w, i) => {
     const group = el('fieldset', 'block-editor');
@@ -1104,13 +1146,7 @@ function slideDesign(
           };
         }),
     );
-    advanced.append(group);
+    advancedBody.append(group);
   });
   behavior.append(button('Посмотреть этот слайд', tools.preview, 'af-btn'));
-  const modals = el('details', 'settings-disclosure');
-  modals.dataset.setting = 'slide-modals';
-  modals.open = opened.get('slide-modals') ?? false;
-  modals.append(el('summary', 'af-btn af-btn--clear af-btn--sm', 'Окна презентации'));
-  modalSettings(modals, doc, commit);
-  behavior.append(modals);
 }

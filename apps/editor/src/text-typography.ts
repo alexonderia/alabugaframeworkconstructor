@@ -13,13 +13,7 @@ export function textTypography(
 ) {
   const group = el('fieldset', 'text-typography');
   group.append(el('legend', '', 'Типографика'));
-  group.append(
-    el(
-      'p',
-      'af-help',
-      'Пустые поля наследуют оформление секции. Заполненные поля задают ручные значения для этого блока.',
-    ),
-  );
+  group.title = 'Авто — оформление секции. Заданные значения применяются к этому блоку.';
   if (widget.style?.size || (widget.style?.color && widget.style.color !== 'inherit'))
     group.append(
       el(
@@ -69,17 +63,16 @@ export function textTypography(
     (value) => set('family', (value || undefined) as TextStyle['family']),
   );
 
-  const sizeAndColor = el('div', 'settings-pair');
-  number(sizeAndColor, 'size', 'Размер, px', 8, 160, 1);
+  const sizeAndFace = el('div', 'settings-pair');
+  number(sizeAndFace, 'size', 'Размер, px', 8, 160, 1);
   const colorCell = el('div');
-  sizeAndColor.append(colorCell);
   colorField(colorCell, 'Цвет, HEX', widget.textStyle?.color, '#111827', (value) =>
     set('color', value),
   );
-  group.append(sizeAndColor);
+  group.append(sizeAndFace);
 
   selectField(
-    group,
+    sizeAndFace,
     'Начертание',
     widget.textStyle?.face ?? '',
     { '': 'Из композиции', regular: 'Обычный', bold: 'Полужирный', italic: 'Курсив' },
@@ -91,7 +84,7 @@ export function textTypography(
   number(spacing, 'letterSpacing', 'Межбуквенный интервал, px', -4, 20, 0.1);
   group.append(spacing);
 
-  selectField(
+  const alignment = selectField(
     group,
     'Выравнивание текста',
     widget.textStyle?.align ?? widget.align ?? '',
@@ -107,6 +100,30 @@ export function textTypography(
       set('align', (value || undefined) as TextStyle['align']);
     },
   );
+  alignment.closest('label')!.hidden = true;
+  const alignmentButtons = el('div', 'property-segments property-alignments');
+  alignmentButtons.setAttribute('role', 'group');
+  alignmentButtons.setAttribute('aria-label', 'Выравнивание текста');
+  for (const [value, title] of [
+    ['left', 'Слева'],
+    ['center', 'Центр'],
+    ['right', 'Справа'],
+    ['justify', 'По ширине'],
+  ]) {
+    const control = button(
+      title,
+      () => {
+        alignment.value = value;
+        alignment.dispatchEvent(new Event('change', { bubbles: true }));
+        for (const node of alignmentButtons.querySelectorAll('button'))
+          node.setAttribute('aria-pressed', String(node === control));
+      },
+      'af-btn af-btn--clear af-btn--sm',
+    );
+    control.setAttribute('aria-pressed', String(alignment.value === value));
+    alignmentButtons.append(control);
+  }
+  group.append(alignmentButtons, colorCell);
   group.append(
     button(
       'Вернуть типографику по теме секции',

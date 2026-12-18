@@ -55,13 +55,7 @@ export function sectionThemeControls(
       }[key];
   }
   const typography = group('Типографика');
-  typography.append(
-    el(
-      'p',
-      'af-help',
-      'Авто — оформление из основы темы. Заполненные поля задают параметры секции; ручные настройки блоков сохраняются.',
-    ),
-  );
+  typography.title = 'Авто — оформление из основы темы. Ручные настройки блоков сохраняются.';
   selectField(
     typography,
     'Шрифт секции',

@@ -15,6 +15,12 @@ import { checked, EditorModel } from '../apps/editor/src/model';
 import { duplicateSection, reusableSection } from '../apps/editor/src/sections';
 import { frameworkDocument, templateInfo } from '../apps/editor/src/template-metadata';
 import {
+  newGuide,
+  guideTracks,
+  sectionGuideSettings,
+  trackEdges,
+} from '../apps/editor/src/layout-guides';
+import {
   createDocumentFromTemplate,
   customTemplate,
   templateRegistry,
@@ -27,6 +33,48 @@ const content = (doc: ReturnType<typeof create>) =>
     id: section.id,
     widgets: section.widgets.map(({ position, ...widget }) => widget),
   }));
+
+test('guide tracks resolve stretch, fixed alignment, Auto and stride boundaries', () => {
+  const columns = { ...newGuide('columns'), count: 4, margin: 20, gutter: 10 };
+  assert.deepEqual(guideTracks(columns, 470), [
+    { start: 20, size: 100 },
+    { start: 130, size: 100 },
+    { start: 240, size: 100 },
+    { start: 350, size: 100 },
+  ]);
+  assert.deepEqual(trackEdges(guideTracks(columns, 470), 2), [20, 230, 240, 450]);
+  assert.deepEqual(
+    guideTracks({ ...columns, count: 2, size: 50, alignment: 'end', offset: 30 }, 200),
+    [
+      { start: 60, size: 50 },
+      { start: 120, size: 50 },
+    ],
+  );
+  assert.equal(guideTracks({ ...columns, count: null, size: 100 }, 470).length, 4);
+  assert.deepEqual(guideTracks({ ...columns, margin: 500 }, 470), []);
+});
+
+test('guide inheritance, duplication, validation and reset preserve local choices', () => {
+  let doc = create('presentation');
+  doc.templateInfo!.layoutGuides = {
+    document: { source: 'custom', preset: 'alabuga/standard@1.4.2', layers: [newGuide('grid')] },
+    sections: {},
+  };
+  const id = doc.pages[0].id;
+  setSectionGrid(doc, id, true);
+  doc.templateInfo!.layoutGuides.document.layers[0].size = 16;
+  assert.equal(sectionGuideSettings(doc, id).layers[0].size, 8);
+  duplicateSection(doc, 0);
+  const copy = doc.pages[1].id;
+  assert.deepEqual(sectionGuideSettings(doc, copy), sectionGuideSettings(doc, id));
+  doc = checked(doc);
+  assert.equal(sectionGuideSettings(doc, copy).layers[0].size, 8);
+  setSectionGrid(doc, copy, false);
+  assert.equal(sectionGuideSettings(doc, copy).layers[0].size, 16);
+  const invalid = structuredClone(doc);
+  invalid.templateInfo!.layoutGuides!.document.layers[0].opacity = 2;
+  assert.throws(() => checked(invalid));
+});
 
 for (const kind of ['page', 'presentation'] as const) {
   test(`${kind}: common grid remaps every inheriting section in one reversible operation`, () => {

@@ -13,7 +13,12 @@ export type ActionIcon =
   | 'up'
   | 'down'
   | 'info'
-  | 'chevron';
+  | 'chevron'
+  | 'eye'
+  | 'eye-off'
+  | 'columns'
+  | 'rows'
+  | 'grip';
 /** Application actions use the public Framework button icon slot. */
 export function actionIcon(name: ActionIcon) {
   if (name === 'close') {
@@ -22,6 +27,16 @@ export function actionIcon(name: ActionIcon) {
     return icon;
   }
   const paths = {
+    'eye-off': [
+      'M3 3l18 18',
+      'M10.5 5.1C17 4 22 12 22 12a20 20 0 0 1-4 4.5',
+      'M6.5 6.5A21 21 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5.5-1.5',
+      'M10 10a3 3 0 0 0 4 4',
+    ],
+    eye: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
+    columns: ['M3 3h7v18H3z', 'M14 3h7v18h-7z', 'M3 12h7', 'M14 12h7'],
+    rows: ['M3 5h18', 'M3 12h18', 'M3 19h18'],
+    grip: ['M8 4h.01M16 4h.01M8 12h.01M16 12h.01M8 20h.01M16 20h.01'],
     add: ['M12 5v14', 'M5 12h14'],
     info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 11v6', 'M12 7v.5'],
     chevron: ['M6 9l6 6 6-6'],

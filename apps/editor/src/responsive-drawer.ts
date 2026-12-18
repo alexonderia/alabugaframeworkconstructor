@@ -15,12 +15,17 @@ export function responsiveDrawer(
     else drawer.removeAttribute('role');
   };
   const sync = () => {
-    const modal = media.matches && isOpen();
+    const modal = (media.matches || drawer.dataset.inspectorView === 'document') && isOpen();
     if (modal) {
       drawer.setAttribute('role', 'dialog');
       drawer.setAttribute('aria-modal', 'true');
       for (const sibling of Array.from(root.children))
-        if (sibling instanceof HTMLElement && sibling !== drawer && sibling.tagName !== 'DIALOG') {
+        if (
+          sibling instanceof HTMLElement &&
+          sibling !== drawer &&
+          sibling.tagName !== 'DIALOG' &&
+          !sibling.classList.contains('document-settings-backdrop')
+        ) {
           if (!previous.has(sibling)) previous.set(sibling, sibling.inert);
           sibling.inert = true;
         }
@@ -32,14 +37,23 @@ export function responsiveDrawer(
     }
   };
   const observer = new MutationObserver(sync);
-  observer.observe(drawer, { attributes: true, attributeFilter: ['hidden'] });
+  observer.observe(drawer, {
+    attributes: true,
+    attributeFilter: ['hidden', 'data-inspector-view'],
+  });
   observer.observe(root, { attributes: true, attributeFilter: ['class'] });
   media.addEventListener('change', sync, { signal });
   window.addEventListener(
     'keydown',
     (event) => {
       if (root.classList.contains('is-learning')) return;
-      if (!media.matches || !isOpen() || document.querySelector('dialog[open]')) return;
+      if (
+        (!media.matches && drawer.dataset.inspectorView !== 'document') ||
+        !isOpen() ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      if (document.querySelector(':popover-open')) return;
       if (event.key === 'Escape') {
         if ((event.target as HTMLElement).closest('.outline-menu[open]')) return;
         event.preventDefault();

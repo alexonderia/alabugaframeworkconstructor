@@ -72,9 +72,13 @@ export function setSectionGrid(document: AFDocument, id: string, local: boolean)
     info = editTemplateInfo(candidate);
   info.documentGrid ??= documentGrid(candidate);
   const overrides = new Set(info.gridOverrides ?? []);
-  if (local) overrides.add(id);
-  else {
+  if (local) {
+    overrides.add(id);
+    if (info.layoutGuides && !info.layoutGuides.sections[id])
+      info.layoutGuides.sections[id] = structuredClone(info.layoutGuides.document);
+  } else {
     overrides.delete(id);
+    if (info.layoutGuides) delete info.layoutGuides.sections[id];
     candidate.pages[index] = plannedSection(candidate, candidate.pages[index], info.documentGrid);
   }
   if (overrides.size) info.gridOverrides = [...overrides];

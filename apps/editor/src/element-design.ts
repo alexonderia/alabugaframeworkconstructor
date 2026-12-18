@@ -1,5 +1,5 @@
 import { el, button } from './ui';
-import { selectField } from './ui-fields';
+import { selectField, checkboxField, colorField, inputField } from './ui-fields';
 import type { AFDocument, Widget, SlideTypography } from '@alabuga/framework/schema';
 import { slideTypeDefaults } from '@alabuga/framework/element-style';
 export function elementDesign(
@@ -12,6 +12,37 @@ export function elementDesign(
   const group = el('fieldset', 'block-editor');
   group.append(el('legend', '', 'Оформление блока'));
   host.append(group);
+  const emphasis = el('fieldset', 'block-editor property-emphasis');
+  emphasis.append(el('legend', '', 'Выделение объекта'));
+  selectField(
+    emphasis,
+    'Выделение объекта',
+    w.style?.emphasis ?? '',
+    {
+      '': 'По компоненту',
+      none: 'Выключено',
+      fill: 'Заливка',
+      outline: 'Обводка · 2 px',
+      'outline-thick': 'Обводка · 3 px',
+      shadow: 'Тень',
+    },
+    (value) => {
+      w.style = { ...w.style, locked: true };
+      if (value) w.style.emphasis = value as NonNullable<Widget['style']>['emphasis'];
+      else delete w.style.emphasis;
+      changed();
+    },
+  );
+  host.append(emphasis);
+  const fill = el('fieldset', 'block-editor property-fill');
+  fill.append(el('legend', '', 'Заливка'));
+  checkboxField(fill, 'Свой фон блока', !!w.style?.background, (enabled) => {
+    w.style = { ...w.style, locked: true };
+    if (enabled) w.style.background = '#ffffffff';
+    else delete w.style.background;
+    refresh();
+  });
+  host.append(fill);
   const select = (
     label: string,
     value: string,
@@ -51,29 +82,41 @@ export function elementDesign(
       refresh();
     },
   );
-  const background = el('input', 'af-input');
-  background.type = 'color';
-  background.value = w.style?.background?.slice(0, 7) ?? '#ffffff';
-  const label = el('label', '', 'Фон блока');
-  label.append(background);
-  group.append(label);
-  const opacity = el('input', 'af-input');
-  opacity.type = 'number';
+  const colorRow = el('div', 'settings-pair');
+  fill.append(colorRow);
+  const background = colorField(
+    colorRow,
+    'Фон блока',
+    w.style?.background?.slice(0, 7),
+    '#ffffff',
+    (value) => {
+      if (value) applyBackground(value);
+      else {
+        if (w.style) delete w.style.background;
+        refresh();
+      }
+    },
+  );
+  const opacity = inputField(
+    colorRow,
+    'Непрозрачность фона, %',
+    Math.round((parseInt(w.style?.background?.slice(7) || 'ff', 16) / 255) * 100),
+    () => applyBackground(),
+    'number',
+  );
   opacity.min = '0';
   opacity.max = '100';
-  opacity.value = String(
-    Math.round((parseInt(w.style?.background?.slice(7) || 'ff', 16) / 255) * 100),
-  );
-  const opacityLabel = el('label', '', 'Непрозрачность фона, %');
-  opacityLabel.append(opacity);
-  group.append(opacityLabel);
-  const applyBackground = () => {
+  for (const control of colorRow.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+    'input,button',
+  ))
+    control.disabled = !w.style?.background;
+  const applyBackground = (color = background.value || '#ffffff') => {
     const value = Number(opacity.value);
     if (!Number.isFinite(value) || value < 0 || value > 100) return;
     w.style = {
       ...w.style,
       background:
-        background.value +
+        color +
         Math.round((value / 100) * 255)
           .toString(16)
           .padStart(2, '0'),
@@ -81,10 +124,6 @@ export function elementDesign(
     };
     changed();
   };
-  opacity.addEventListener('input', applyBackground);
-  background.addEventListener('input', () => {
-    applyBackground();
-  });
   const reset = button(
     'Сбросить фон',
     () => {
@@ -93,7 +132,7 @@ export function elementDesign(
     },
     'af-btn af-btn--secondary af-btn--sm',
   );
-  group.append(reset);
+  fill.append(reset);
   if (doc.kind === 'presentation') {
     const roles: Record<keyof SlideTypography, [string, number[]]> = {
       heading: ['Размер заголовка', [64, 80, 96, 112]],
