@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "zod": "4.5.4",
-    "@alabuga/framework": "file:../../vendor/alabuga-framework-1.4.5.tgz",
+    "@alabuga/framework": "file:../../vendor/alabuga-framework-1.4.8.tgz",
     "@alabuga/document-core": "0.7.0"
   }
 }

@@ -60,7 +60,7 @@ test('AI upload, material selection and storage cleanup share Framework fields a
  const upload=dialog.locator('input[type=file]');await expect(upload).toBeEnabled();await upload.setInputFiles({name:'framework-check.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  const material=dialog.locator('.ai-material [data-material^="asset:"]');await expect(material).toBeVisible();await material.check();await expect(material).toBeChecked();await material.uncheck();await expect(material).toHaveCSS('appearance','none');
  await expectFrameworkControls(page);await capture(page,'ai-materials',info.project.name);await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
- await page.getByRole('tab',{name:'Материалы',exact:true}).click();
+ await page.getByRole('tab',{name:'Библиотека',exact:true}).click();
  await page.locator('.storage-open').click();const storage=page.getByRole('dialog',{name:'Хранилище и материалы',exact:true}),check=storage.getByRole('checkbox');
  await expect(check).toHaveCount(1);await expect(check).toHaveClass(/af-checkbox/);await expect(check.locator('..')).toHaveClass(/af-check/);
  await expectFrameworkControls(page);await check.check();await storage.getByRole('button',{name:'Удалить выбранные',exact:true}).click();await expect(check).toHaveCount(0);

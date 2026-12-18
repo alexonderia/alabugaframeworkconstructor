@@ -3,7 +3,7 @@ import { fitSlide } from './framework-adapter';
 import { slideBackgrounds, type FitSlideOptions } from '@alabuga/framework/slide-fit';
 import { renderDocument } from './framework-adapter';
 
-import type { AFDocument } from '@alabuga/framework/schema';
+import { widgetRegistry, type AFDocument } from '@alabuga/framework/schema';
 
 /** A detached preview; applying never overwrites edits made during calculation. */
 export function openSlideFit(
@@ -24,7 +24,9 @@ export function openSlideFit(
     results = el('ul');
   dialog.setAttribute('aria-label', all ? 'Оформить презентацию' : 'Подобрать оформление');
   status.setAttribute('role', 'status');
-  const options: FitSlideOptions = {},
+  const options: FitSlideOptions = source.pages[index].composition?.startsWith('ds-')
+      ? { keepLayout: true, keepBackground: true, keepTypography: true }
+      : {},
     controls: HTMLInputElement[] = [];
   let abort: AbortController | undefined,
     ready: AFDocument | undefined,
@@ -47,6 +49,7 @@ export function openSlideFit(
     const wrap = el('label', 'af-check'),
       input = el('input', 'af-checkbox');
     input.type = 'checkbox';
+    input.checked = options[key] ?? false;
     input.addEventListener('change', () => {
       options[key] = input.checked;
       invalidate();
@@ -159,7 +162,26 @@ export function openSlideFit(
             .map((p) => p.appearance?.backgroundId ?? p.appearance?.background ?? ''),
         });
         current.signal.throwIfAborted();
-        if (!r.success) throw new Error(`Слайд ${i + 1}: ${r.issues.join(' ')}`);
+        if (!r.success) {
+          const labels: Record<string, string> = {
+            title: 'Заголовок',
+            eyebrow: 'Подзаголовок',
+            footnote: 'Примечание',
+            body: 'Основной текст',
+          };
+          const issues = r.issues
+            .filter((issue) => !/^Слайд \d+: block-/.test(issue))
+            .map((issue) => {
+              let text = issue;
+              for (const w of source.pages[i].widgets)
+                text = text.replaceAll(
+                  w.id,
+                  '«' + (w.title || labels[w.slot ?? ''] || widgetRegistry[w.type].title) + '»',
+                );
+              return text;
+            });
+          throw new Error(`Слайд ${i + 1}. ${[...new Set(issues)].join(' ')}`);
+        }
         draft.pages[i] = r.slide;
         for (const note of [...r.changes, ...r.issues])
           results.append(el('li', '', `Слайд ${i + 1}: ${note}`));
@@ -174,7 +196,9 @@ export function openSlideFit(
       if (abort === current && dialog.isConnected)
         status.textContent = current.signal.aborted
           ? 'Расчёт отменён. Изменения не применены.'
-          : String(e);
+          : e instanceof Error
+            ? e.message
+            : String(e);
     } finally {
       if (abort === current) {
         run.disabled = false;

@@ -16,7 +16,7 @@ async function openProject(page:Page){
 
 async function menuAction(page:Page,name:string){
  if(name==='Хранилище и материалы'){
-  const materials=page.getByRole('tab',{name:'Материалы',exact:true});
+  const materials=page.getByRole('tab',{name:'Библиотека',exact:true});
   if(!await materials.isVisible())await page.locator('.outline-toggle').click();
   await materials.click();
   await page.locator('.storage-open').click();

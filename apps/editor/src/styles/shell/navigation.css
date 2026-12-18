@@ -73,7 +73,7 @@
 .outline-tabs {
   display: flex;
   gap: var(--af-space-4);
-  margin-top: var(--af-space-12);
+  margin-top: 0;
 }
 .outline-tabs > .af-btn {
   flex: 1;
@@ -118,6 +118,185 @@
 }
 .materials-body .constructor-file-name {
   flex: none;
+}
+
+/* Layers occupy the main pane; document navigation has its own bottom region. */
+#builder {
+  --constructor-outline-width: 280px;
+}
+#builder > .editor-help {
+  left: calc(var(--constructor-outline-width) + var(--af-space-24));
+}
+#builder > .editor-outline.has-layer-tree {
+  --constructor-layer-row-height: 30px;
+  border-radius: var(--af-radius-4);
+  box-shadow: none;
+}
+.has-layer-tree .outline-header {
+  padding: var(--af-space-8);
+}
+.object-layers {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.object-layers[hidden] {
+  display: none;
+}
+.layer-search {
+  position: relative;
+  flex: none;
+  margin: var(--af-space-8);
+}
+.layer-search > .af-btn__icon {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: var(--af-space-8);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--af-text-secondary);
+  pointer-events: none;
+}
+.layer-search > input {
+  width: 100%;
+  text-indent: 20px;
+}
+.layer-tree,
+.layer-tree-group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layer-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--af-space-4) var(--af-space-4) var(--af-space-12);
+  scrollbar-width: none;
+}
+.layer-tree-group[hidden] {
+  display: none;
+}
+.layer-tree-item {
+  outline: none;
+}
+.layer-tree-row {
+  display: flex;
+  align-items: center;
+  min-height: var(--constructor-layer-row-height);
+  padding-inline: calc(var(--layer-depth, 0) * 12px + 4px) var(--af-space-8);
+  gap: var(--af-space-4);
+  border-radius: var(--af-radius-4);
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: default;
+  user-select: none;
+}
+.layer-tree-row:hover {
+  background: var(--af-color-neutral-50);
+}
+.layer-tree-item[aria-selected='true'] > .layer-tree-row {
+  background: var(--af-state-selected-bg);
+  color: var(--af-text-link);
+}
+.layer-tree-item:focus-visible > .layer-tree-row {
+  outline: 2px solid var(--af-border-focus);
+  outline-offset: -2px;
+}
+.layer-tree-row > .layer-type-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.layer-tree-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.layer-tree-row > .layer-disclosure,
+.layer-disclosure-spacer {
+  flex: none;
+  width: 16px;
+  min-width: 16px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+}
+.layer-disclosure > svg {
+  width: 12px;
+  height: 12px;
+}
+.layer-tree-item[aria-expanded='false'] > .layer-tree-row > .layer-disclosure > svg {
+  rotate: -90deg;
+}
+.layer-search-empty {
+  margin: var(--af-space-12);
+}
+#builder .has-layer-tree .outline-heading-row h2 {
+  margin: 0;
+  font-size: 12px;
+}
+.has-layer-tree .outline-tabs {
+  margin-bottom: var(--af-space-8);
+}
+.layer-tree.outline-body {
+  display: block;
+  gap: 0;
+  padding: var(--af-space-4) var(--af-space-4) var(--af-space-12);
+  scrollbar-width: none;
+}
+.layer-tree .outline-row {
+  position: relative;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.layer-tree .outline-row > .layer-tree-row {
+  padding-right: 32px;
+}
+.layer-tree .outline-select {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.layer-tree .outline-menu {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.layer-tree .outline-menu > summary {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 24px;
+  min-height: 24px;
+  padding: var(--af-space-4);
+}
+.layer-tree .outline-menu > .outline-actions {
+  padding: var(--af-space-4);
+  margin: 4px 8px 8px calc(var(--layer-depth, 0) * 12px + 24px);
+}
+@media (pointer: coarse) {
+  #builder > .editor-outline.has-layer-tree {
+    --constructor-layer-row-height: 44px;
+  }
+  .layer-tree-row > .layer-disclosure {
+    min-height: 40px;
+    width: 24px;
+  }
 }
 .new-project-formats {
   display: grid;

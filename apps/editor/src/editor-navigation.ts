@@ -99,21 +99,24 @@ export function editorNavigation(
   root.append(help);
 
   const outline = root.querySelector<HTMLElement>('.editor-outline')!;
-  const sections = outline.querySelector<HTMLElement>('.outline-body')!;
+  const layers = outline.querySelector<HTMLElement>('.object-layers')!;
   const tabs = el('div', 'outline-tabs');
   tabs.setAttribute('role', 'tablist');
   tabs.setAttribute('aria-label', 'Панели проекта');
-  const sectionsTab = button('Секции', () => activate(false), 'af-btn af-btn--clear af-btn--sm');
-  const materialsTab = button('Материалы', () => activate(true), 'af-btn af-btn--clear af-btn--sm');
+  const sectionsTab = button('Слои', () => activate(false), 'af-btn af-btn--clear af-btn--sm');
+  const materialsTab = button(
+    'Библиотека',
+    () => activate(true),
+    'af-btn af-btn--clear af-btn--sm',
+  );
   const materials = el('div', 'materials-body');
   let picker: ReturnType<typeof mountAssetPicker> | undefined;
   let showingMaterials = false;
-  sections.id ||= 'project-sections';
   materials.id = 'project-materials';
   sectionsTab.id = 'project-sections-tab';
   materialsTab.id = 'project-materials-tab';
   for (const [tab, panel] of [
-    [sectionsTab, sections],
+    [sectionsTab, layers],
     [materialsTab, materials],
   ] as const) {
     tab.setAttribute('role', 'tab');
@@ -122,14 +125,14 @@ export function editorNavigation(
     panel.setAttribute('aria-labelledby', tab.id);
   }
   tabs.append(sectionsTab, materialsTab);
-  outline.querySelector('.outline-header')!.append(tabs);
+  outline.querySelector('.outline-header')!.prepend(tabs);
   const pickerHost = el('div');
   materials.append(storage, pickerHost);
   outline.append(materials);
   function activate(active: boolean) {
     showingMaterials = active;
-    sections.hidden = active || root.classList.contains('outline-collapsed');
-    sections.inert = sections.hidden;
+    layers.hidden = active;
+    layers.inert = active;
     materials.hidden = !active;
     sectionsTab.setAttribute('aria-selected', String(!active));
     materialsTab.setAttribute('aria-selected', String(active));
@@ -161,13 +164,6 @@ export function editorNavigation(
     },
     { signal },
   );
-  const visibility = new MutationObserver(() => {
-    if (showingMaterials && !sections.hidden) {
-      sections.hidden = true;
-      sections.inert = true;
-    }
-  });
-  visibility.observe(sections, { attributes: true, attributeFilter: ['hidden'] });
   root.addEventListener(
     'materials-changed',
     () => {
@@ -177,10 +173,6 @@ export function editorNavigation(
     },
     { signal },
   );
-  const kind = new MutationObserver(() => {
-    sectionsTab.textContent = root.dataset.documentKind === 'presentation' ? 'Слайды' : 'Секции';
-  });
-  kind.observe(root, { attributes: true, attributeFilter: ['data-document-kind'] });
   activate(false);
   const menus = [file, help];
   for (const details of menus) {
@@ -252,8 +244,6 @@ export function editorNavigation(
   signal.addEventListener(
     'abort',
     () => {
-      visibility.disconnect();
-      kind.disconnect();
       picker?.destroy();
       creation.dialog.close();
       creation.dialog.remove();

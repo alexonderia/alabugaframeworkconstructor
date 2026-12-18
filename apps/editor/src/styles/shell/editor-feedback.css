@@ -25,7 +25,7 @@
 .advanced-grid > summary {
   cursor: pointer;
 }
-.editor-outline h2 {
+.editor-outline .outline-heading-row h2 {
   display: flex;
   align-items: center;
   gap: var(--af-space-8);

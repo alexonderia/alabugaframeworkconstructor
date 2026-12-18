@@ -29,7 +29,7 @@
   background: var(--af-color-neutral-50);
   border-right: 1px solid var(--af-border-default);
 }
-.editor-outline h2 {
+.editor-outline .outline-heading-row h2 {
   font-size: 16px;
 }
 .outline-row {

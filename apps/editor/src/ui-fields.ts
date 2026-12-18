@@ -56,6 +56,12 @@ export function selectField(
     option.value = key;
     control.append(option);
   }
+  // A valid saved custom value must stay visible even when absent from presets.
+  if (value && !Object.hasOwn(options, value)) {
+    const option = el('option', '', value);
+    option.value = value;
+    control.append(option);
+  }
   control.value = value;
   control.addEventListener('change', () => update(control.value));
   return labelled(host, title, control);

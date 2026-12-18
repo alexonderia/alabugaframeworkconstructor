@@ -60,7 +60,8 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
   form.noValidate = true;
   const apply = (report = true) => {
     clearTimeout(timer);
-    if (!form.checkValidity()) {
+    const valid = form.checkValidity();
+    if (!valid) {
       const invalid = form.querySelector<HTMLInputElement>(
           'input:invalid,textarea:invalid,select:invalid',
         ),
@@ -72,18 +73,18 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
           (invalid?.validationMessage ?? 'Проверьте значение.');
       result(text, true);
       if (invalid) {
-        const group = invalid.closest<HTMLElement>('[data-setting]');
+        const group = invalid.closest<HTMLElement>('.property-group[data-setting]');
         const tab =
           group?.dataset.setting === 'geometry' || group?.dataset.setting === 'content'
             ? 'properties'
             : 'style';
-        form.querySelector<HTMLButtonElement>(`[data-property-tab="${tab}"]`)?.click();
+        if (report) form.querySelector<HTMLInputElement>(`[data-property-tab="${tab}"]`)?.click();
         for (
           let parent = invalid.parentElement;
           parent && parent !== form;
           parent = parent.parentElement
         )
-          if (parent instanceof HTMLDetailsElement) parent.open = true;
+          if (report && parent instanceof HTMLDetailsElement) parent.open = true;
         invalid.setAttribute('aria-invalid', 'true');
         let hint = invalid.parentElement?.querySelector<HTMLElement>('.field-error');
         if (!hint) {
@@ -97,12 +98,13 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       actions.error(text);
       actions.settled(false);
       if (report) form.reportValidity();
-      return false;
+      // Invalid input stays in its control; valid changes in other fields can still apply.
+      if (report) return false;
     }
     if (JSON.stringify(draft) === saved) {
-      result('Все изменения уже применены.');
-      actions.settled(true);
-      return true;
+      if (valid) result('Все изменения уже применены.');
+      actions.settled(valid);
+      return valid;
     }
     try {
       if (
@@ -117,9 +119,9 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         return false;
       }
       saved = JSON.stringify(draft);
-      result('Изменения применены. Состояние записи — в верхней панели.');
-      actions.settled(true);
-      return true;
+      if (valid) result('Изменения применены. Состояние записи — в верхней панели.');
+      actions.settled(valid);
+      return valid;
     } catch (e) {
       result((e as Error).message, true);
       actions.error((e as Error).message);
@@ -149,6 +151,28 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
     e.preventDefault();
     apply();
   });
+  for (const type of ['input', 'change'])
+    form.addEventListener(
+      type,
+      (event) => {
+        const control = event.target;
+        if (
+          !(
+            control instanceof HTMLInputElement ||
+            control instanceof HTMLTextAreaElement ||
+            control instanceof HTMLSelectElement
+          ) ||
+          control.validity.valid
+        )
+          return;
+        // The field's updater runs at target phase. Keep the last valid model value
+        // while allowing unfinished numeric input to remain visible in the control.
+        event.stopImmediatePropagation();
+        control.setAttribute('aria-invalid', 'true');
+        schedule();
+      },
+      { capture: true },
+    );
   form.addEventListener('input', () => {
     const slider = form.querySelector<HTMLInputElement>('[data-horizontal-position]');
     if (slider) {
@@ -357,6 +381,32 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         header.append(title);
         box.append(header);
         if ('text' in block) area(box, 'Текст', block.text, (v) => (block.text = v));
+        if (block.type === 'heading') {
+          block.highlights?.forEach((mark, i) => {
+            field(box, `Выделенный фрагмент ${i + 1}`, mark.text, (v) => (mark.text = v));
+            const color = field(
+              box,
+              `Цвет фрагмента ${i + 1}`,
+              mark.color,
+              (v) => (mark.color = v),
+            );
+            color.pattern = '#[0-9a-fA-F]{6}';
+          });
+          box.append(
+            small('Добавить цветной фрагмент', () => {
+              block.highlights ??= [];
+              block.highlights.push({ text: block.text, color: '#0c6ff1' });
+              draw();
+            }),
+          );
+          if (block.highlights?.length)
+            box.append(
+              small('Убрать выделение', () => {
+                delete block.highlights;
+                draw();
+              }),
+            );
+        }
         if (block.type === 'paragraph') {
           const { group, body } = settingsGroup('Параметры абзаца', 'paragraph-settings');
           const key = 'paragraph-' + index;
@@ -569,6 +619,16 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       );
       field(form, 'Описание изображения', draft.alt, (v) => (draft.alt = v)).required = true;
       field(form, 'Подпись', draft.caption, (v) => (draft.caption = v));
+      const zoom = field(
+        form,
+        'Масштаб кадрирования',
+        String(draft.zoom ?? 1),
+        (v) => (draft.zoom = Number(v)),
+      );
+      zoom.type = 'number';
+      zoom.min = '1';
+      zoom.max = '5';
+      zoom.step = '0.05';
       select(
         form,
         'Размещение',
@@ -582,12 +642,26 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
     }
     if (draft.type === 'table') {
       check(form, 'Переносить текст в ячейках', draft.wrap ?? false, (v) => (draft.wrap = v));
+      draft.headerRows?.forEach((row, ri) =>
+        row.forEach((cell, ci) => {
+          field(form, `Шапка ${ri + 1}, ячейка ${ci + 1}`, cell.label, (v) => (cell.label = v));
+        }),
+      );
+      draft.headerGroups?.forEach((group, i) => {
+        field(form, `Группа столбцов ${i + 1}`, group.label, (v) => (group.label = v));
+      });
       const columns = el('fieldset', 'block-editor');
       columns.append(el('legend', '', 'Колонки'));
       draft.columns.forEach((col, i) => {
         field(columns, `Колонка ${i + 1}`, col.label, (v) => (col.label = v));
+        if (draft.units)
+          field(columns, `Единицы ${i + 1}`, draft.units[i] ?? '', (v) => (draft.units![i] = v));
         const remove = small(`Удалить колонку ${i + 1}`, () => {
           draft.columns.splice(i, 1);
+          draft.units?.splice(i, 1);
+          delete draft.headerGroups;
+          delete draft.headerRows;
+          delete draft.merges;
           draft.rows.forEach((r) => delete r[col.key]);
           draw();
         });
@@ -599,6 +673,10 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
           if (draft.columns.length >= 30) return actions.error('Максимум 30 колонок.');
           const key = 'c' + crypto.randomUUID();
           draft.columns.push({ key, label: 'Новая колонка' });
+          draft.units?.push('');
+          delete draft.headerGroups;
+          delete draft.headerRows;
+          delete draft.merges;
           draw();
         }),
       );
@@ -609,7 +687,16 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         const i = tablePage * 10 + j,
           group = el('fieldset', 'block-editor');
         group.append(el('legend', '', `Строка ${i + 1}`));
-        draft.columns.forEach((col) => {
+        draft.columns.forEach((col, ci) => {
+          const covering = draft.merges?.find(
+            (s) =>
+              i >= s.row &&
+              i < s.row + s.rowSpan &&
+              ci >= s.column &&
+              ci < s.column + s.colSpan &&
+              (i !== s.row || ci !== s.column),
+          );
+          if (covering) return;
           const cell = field(
             group,
             col.label,
@@ -617,10 +704,30 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
             (v) => (row[col.key] = v),
           );
           cell.dataset.settingHelp = `Содержимое ячейки в строке ${i + 1}, столбце «${col.label}». Название столбца редактируется выше, в группе «Колонки».`;
+          const current = draft.merges?.find((s) => s.row === i && s.column === ci);
+          const spanField = (label: string, key: 'rowSpan' | 'colSpan', maximum: number) => {
+            const input = field(group, label, String(current?.[key] ?? 1), (v) => {
+              draft.merges ??= [];
+              let span = draft.merges.find((s) => s.row === i && s.column === ci);
+              if (!span) {
+                span = { row: i, column: ci, rowSpan: 1, colSpan: 1 };
+                draft.merges.push(span);
+              }
+              span[key] = Number(v);
+              draft.merges = draft.merges.filter((s) => s.rowSpan > 1 || s.colSpan > 1);
+            });
+            input.type = 'number';
+            input.min = '1';
+            input.max = String(maximum);
+            input.step = '1';
+          };
+          spanField(`Объединить строк в колонке ${ci + 1}`, 'rowSpan', draft.rows.length - i);
+          spanField(`Объединить колонок начиная с ${ci + 1}`, 'colSpan', draft.columns.length - ci);
         });
         group.append(
           small('Удалить строку', () => {
             draft.rows.splice(i, 1);
+            delete draft.merges;
             draw();
           }),
         );
@@ -829,7 +936,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
           '-' +
           (key === 'geometry' || key === 'content' ? 'properties' : 'style'),
       );
-      group.open = opened.get(key) ?? key !== 'content';
+      group.open = opened.get(key) ?? key !== 'behavior';
       if (body.children.length) form.append(group);
     }
     selectTab(activeTab);
@@ -838,6 +945,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       'block-operations section-property-group',
     );
     operations.setAttribute('aria-label', 'Действия с блоком');
+    operations.setAttribute('role', 'region');
     operations.dataset.setting = 'operations';
     operations.open = opened.get('operations') ?? false;
     operationsBody.append(

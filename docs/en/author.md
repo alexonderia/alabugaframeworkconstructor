@@ -6,7 +6,9 @@ Choose Create website or Create presentation in the gallery. Three methods are a
 
 Preview keeps the project's modification date. Search matches names. The card menu lets you rename, download or move a project to the trash. The trash supports restoration and permanent deletion.
 
-In the editor, File beside the project name contains project creation, JSON import and project settings. Version history has a separate button beside Undo and Redo; create restore points inside the history panel. The Materials tab is on the left, with storage management inside it.
+In the editor, File beside the project name contains project creation, JSON import and project settings. Version history has a separate button beside Undo and Redo; create restore points inside the history panel. Materials and storage management are in the Library tab on the left.
+
+The Layers tab combines slides or sections and their elements in one tree. Disclosure arrows expand children; a single click selects the exact element on the canvas and starts editing text or a cell. Search matches names and content while retaining matching layers' ancestors. Escape clears the query. Arrow keys navigate, expand and collapse the tree; Enter selects the element on the canvas. The menu on a slide or section row provides rename, duplicate, reorder and delete. The plus button above the tree adds a section or slide.
 
 ## Guided learning mode
 

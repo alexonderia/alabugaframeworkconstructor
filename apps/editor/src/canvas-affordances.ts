@@ -117,13 +117,6 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
     // Read geometry before changing tool visibility. Reading again after every
     // hidden slide's toolbar is removed forces layout hundreds of times.
     const rectangles = new Map(boxes.map((box) => [box, box.getBoundingClientRect()]));
-    const obstacles = [
-      ...rectangles.values(),
-      ...Array.from(
-        canvas.querySelectorAll<HTMLElement>('.af-heading,.af-slide__title,.section-insert button'),
-        (node) => node.getBoundingClientRect(),
-      ),
-    ].filter((rect) => rect.width && rect.height);
     for (const box of boxes) {
       box.toggleAttribute('data-controls-active', box === owner);
       const rect = rectangles.get(box)!;
@@ -160,51 +153,30 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
           areaTop = top,
           areaBottom = bottom;
         bar.style.maxWidth = Math.max(1, areaRight - areaLeft) + 'px';
+        const fitted = box.querySelector<HTMLElement>(':scope > .widget-fit-frame');
+        const anchor =
+          box.hasAttribute('data-fitted-frame') && fitted ? fitted.getBoundingClientRect() : rect;
         const width = bar.offsetWidth,
           height = bar.offsetHeight,
-          gap = 20,
+          gap = 8,
           clampX = (x: number) => Math.max(areaLeft, Math.min(x, areaRight - width)),
-          x = clampX(rect.left),
-          after = rect.bottom + gap;
+          x = clampX(anchor.left);
         const candidates = [
-          { x, y: rect.top - height - gap },
-          { x, y: after },
-          { x: clampX(rect.right + gap), y: rect.top },
-          { x: clampX(rect.left - width - gap), y: rect.top },
+          { x, y: anchor.top - height - gap },
+          { x, y: anchor.bottom + gap },
+          { x: anchor.right + gap, y: anchor.top },
+          { x: anchor.left - width - gap, y: anchor.top },
         ];
-        for (const y of [areaTop, areaBottom - height])
-          for (const column of [x, areaLeft, areaRight - width]) candidates.push({ x: column, y });
-        // Narrow headers can leave free space between the insertion row and logo.
-        // Search neighboring content edges before falling back above the document.
-        const between = obstacles
-          .flatMap((r) => [r.top - height - gap, r.bottom + gap])
-          .flatMap((y) => [x, areaLeft, areaRight - width].map((column) => ({ x: column, y })));
-        between.sort((a, b) => Math.abs(a.y - rect.top) - Math.abs(b.y - rect.top));
-        candidates.push(...between);
-        const intersects = (point: { x: number; y: number }) =>
-          obstacles.some(
-            (r) =>
-              point.x < r.right + 8 &&
-              point.x + width > r.left - 8 &&
-              point.y < r.bottom + 8 &&
-              point.y + height > r.top - 8,
-          );
-        const available = candidates.filter(
-            (p) =>
-              p.x >= areaLeft &&
-              p.x + width <= areaRight + 1 &&
-              p.y >= areaTop &&
-              p.y + height <= areaBottom + 1 &&
-              !intersects(p),
-          ),
-          surface = box.closest('.af-page,.af-slide')?.getBoundingClientRect();
-        const target = available.find(
-          (p) => surface && p.y >= surface.top + 4 && p.y + height <= surface.bottom - 4,
-        ) ??
-          available[0] ?? {
-            x,
-            y: Math.min(rect.top, ...obstacles.map((r) => r.top)) - height - gap,
-          };
+        const target = candidates.find(
+          (p) =>
+            p.x >= areaLeft &&
+            p.x + width <= areaRight &&
+            p.y >= areaTop &&
+            p.y + height <= areaBottom,
+        ) ?? {
+          x,
+          y: Math.max(areaTop, Math.min(anchor.top, areaBottom - height)),
+        };
         bar.style.left = target.x - bounds.left + viewport.scrollLeft + 'px';
         bar.style.right = 'auto';
         bar.style.top = target.y - bounds.top + viewport.scrollTop + 'px';

@@ -2,7 +2,7 @@ import { showDialog, el, button, invocationTarget } from './ui';
 import { actionIcon } from './action-icons';
 import { editorCatalog } from './catalog';
 import { editorMarkup } from './editor-shell';
-import { editorCommands, labelEditorCommands } from './editor-commands';
+import { editorCommands, labelEditorCommands, compactEditorQuery } from './editor-commands';
 import { EditorCanvas } from './editor-canvas';
 import { EditorInspector } from './editor-inspector';
 import { compactToolbar } from './toolbar';
@@ -49,6 +49,7 @@ import {
 } from './storage';
 import { projectDialog } from './projects';
 import { createOutline } from './outline';
+import { objectLayers } from './object-layers';
 import { inheritSectionGrid } from './document-grid';
 
 const backupTipKey = 'alabuga:backup-tip-shown';
@@ -304,6 +305,7 @@ export async function mountEditor(
     try {
       session.change(edit, group);
       canvasView.synchronize(session.document);
+      updateLayers(session.document, pageIndex, selected, preview);
       historyButtons();
       inspectorView.refresh();
       learningMode?.update();
@@ -320,6 +322,7 @@ export async function mountEditor(
     documentMode = false;
     get<HTMLSelectElement>('pages').value = String(index);
     canvasView.select(id);
+    updateLayers(session.document, pageIndex, selected, preview);
     if (changed && !drawer.hidden) {
       const doc = session.document;
       inspectorView.render(doc, doc.pages[index]);
@@ -486,6 +489,7 @@ export async function mountEditor(
     get('slide-actions').hidden = doc.kind !== 'presentation';
     if (preview) drawer.hidden = true;
     canvasView.render(doc, { section: pageIndex, selected, preview });
+    updateLayers(doc, pageIndex, selected, preview);
     inspectorView.render(doc, active, keepProperties, true);
     inspectorView.sync();
     zoomControls.sync();
@@ -683,30 +687,77 @@ export async function mountEditor(
       root.inert = false;
     }
   }
-  const updateOutline = createOutline(
-    root,
-    (index) => {
-      if (!flush()) return;
-      root.classList.remove('outline-open');
-      documentMode = false;
-      pageIndex = index;
-      selected = '';
-      draw();
-      scrollSection();
-    },
+  const updateOutline = createOutline(root, () =>
+    openCatalog('section', session.document.pages.length),
+  );
+  const updateLayers = objectLayers(root.querySelector<HTMLElement>('.editor-outline')!, canvas, {
+    signal: session.signal,
     sectionAction,
-    (from, to) => {
+    reorder: (from, to) => {
       if (!flush()) return;
-      commit((d) => {
-        const [p] = d.pages.splice(from, 1);
-        d.pages.splice(to, 0, p);
-      });
+      if (
+        !commit((d) => {
+          const [section] = d.pages.splice(from, 1);
+          d.pages.splice(to, 0, section);
+        })
+      )
+        return;
       pageIndex = to;
       draw();
     },
-    () => openCatalog('section', session.document.pages.length),
-    (id) => sectionNames[id],
-  );
+    document: (trigger) => {
+      if (!flush()) return false;
+      inspectorView.openDocument(trigger);
+      return documentMode;
+    },
+    select: (id) => {
+      if (!flush()) return false;
+      const index = session.document.pages.findIndex((page) =>
+        page.widgets.some((widget) => widget.id === id),
+      );
+      if (index >= 0 && matchMedia(compactEditorQuery).matches) {
+        root.classList.remove('outline-open');
+        outlineAccess.sync();
+        drawer.hidden = true;
+        selectWidget(id);
+        return selected === id && pageIndex === index;
+      }
+      if (index >= 0 && (selected !== id || pageIndex !== index || drawer.hidden))
+        openInspector(id, index);
+      return index >= 0 && selected === id && pageIndex === index;
+    },
+    section: (index) => {
+      if (!flush()) return false;
+      if (matchMedia(compactEditorQuery).matches) {
+        root.classList.remove('outline-open');
+        outlineAccess.sync();
+        drawer.hidden = true;
+        selected = '';
+        pageIndex = index;
+        documentMode = false;
+        draw();
+        scrollSection(index);
+        return true;
+      }
+      openInspector('', index);
+      scrollSection(index);
+      return pageIndex === index && !selected;
+    },
+    name: (id) => sectionNames[id],
+    background: (index) => {
+      if (!flush()) return false;
+      openInspector('', index);
+      drawer.querySelector<HTMLButtonElement>('#slide-tab-background')?.click();
+      const group = drawer.querySelector<HTMLDetailsElement>(
+        '[data-setting="slide-background"], [data-setting="section-background"]',
+      );
+      if (group) {
+        group.open = true;
+        group.scrollIntoView({ block: 'nearest' });
+      }
+      return pageIndex === index && !selected;
+    },
+  });
   function drawOutline(doc: AFDocument) {
     if (!preview) updateOutline(doc, pageIndex);
   }

@@ -19,6 +19,7 @@ export function renameSection(
     status = el('p'),
     save = el('button', 'af-btn', 'Сохранить название'),
     actions = el('div', 'af-dialog__actions library-dialog-actions section-name-actions');
+  const layerKey = menu?.closest<HTMLElement>('[data-layer-node]')?.dataset.layerNode;
   let saving = false;
   input.maxLength = 100;
   form.id = 'section-name-' + crypto.randomUUID();
@@ -72,6 +73,14 @@ export function renameSection(
   });
   document.body.append(dialog);
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  showDialog(dialog, () => menu?.querySelector<HTMLElement>(':scope>summary'));
+  showDialog(dialog, () =>
+    menu?.isConnected
+      ? menu.querySelector<HTMLElement>(':scope>summary')
+      : layerKey
+        ? document.querySelector<HTMLElement>(
+            `[data-layer-node="${CSS.escape(layerKey)}"] > .outline-menu > summary`,
+          )
+        : null,
+  );
   input.select();
 }

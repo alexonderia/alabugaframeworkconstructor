@@ -28,7 +28,7 @@ for (const width of [1440, 390]) {
     await expect(menu.getByRole('button', { name: 'Мои проекты', exact: true })).toHaveCount(0);
     expect(await menu.evaluate((n) => n.scrollHeight <= n.clientHeight)).toBe(true);
     await menu.getByRole('button', { name: 'Настройки проекта…', exact: true }).click();
-    await expect(page.locator('#inspector-title')).toHaveText('Настройки документа');
+    await expect(page.locator('#inspector-title')).toHaveText('Документ');
     for (const name of ['Мои проекты', 'История версий', 'Скачать копию (.json)'])
       await expect(
         page.locator('#inspector').getByRole('button', { name, exact: true }),
@@ -89,8 +89,8 @@ for (const width of [1440, 390]) {
     await open(page);
     const before = await page.locator('#canvas .af-widget--image').count();
     if (width < 768) await page.locator('.mobile-editor-actions .outline-toggle').click();
-    await page.getByRole('tab', { name: 'Материалы', exact: true }).click();
-    const panel = page.getByRole('tabpanel', { name: 'Материалы', exact: true });
+    await page.getByRole('tab', { name: 'Библиотека', exact: true }).click();
+    const panel = page.getByRole('tabpanel', { name: 'Библиотека', exact: true });
     await expect(
       panel.getByRole('searchbox', { name: 'Поиск материалов', exact: true }),
     ).toBeVisible();
@@ -114,7 +114,7 @@ for (const width of [1440, 390]) {
       await expect(page.locator('.editor-outline')).toBeHidden();
       await page.locator('.mobile-editor-actions .outline-toggle').click();
     }
-    await page.getByRole('tab', { name: 'Материалы', exact: true }).click();
+    await page.getByRole('tab', { name: 'Библиотека', exact: true }).click();
     await panel.getByRole('button', { name: 'Хранилище и материалы', exact: true }).click();
     await expect(
       page.getByRole('dialog', { name: 'Хранилище и материалы', exact: true }),

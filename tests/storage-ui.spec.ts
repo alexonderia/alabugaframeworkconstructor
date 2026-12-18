@@ -5,7 +5,7 @@ import { savedDocument } from './project-helper';
 async function openStorage(page: Page) {
   if (!(await page.locator('.editor-outline').isVisible()))
     await page.locator('.outline-toggle').click();
-  await page.getByRole('tab', { name: 'Материалы', exact: true }).click();
+  await page.getByRole('tab', { name: 'Библиотека', exact: true }).click();
   await page.getByRole('button', { name: 'Хранилище и материалы', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Хранилище и материалы', exact: true });
   await expect(dialog.getByRole('status')).toContainText(/Занято|Материалов:/);

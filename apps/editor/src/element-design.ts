@@ -164,6 +164,8 @@ export function elementDesign(
             ...w.typography,
             [key]: v ? Number(v) : slideTypeDefaults[key],
           };
+          if (w.type === 'text' && w.textStyle && (key === 'heading' || key === 'body'))
+            w.textStyle.size = v ? Number(v) : slideTypeDefaults[key];
         },
       );
     }
@@ -189,6 +191,13 @@ export function elementDesign(
       },
       (v) => {
         w.style = { ...w.style, color: v as NonNullable<Widget['style']>['color'] };
+        if (w.type === 'text' && w.textStyle && v !== 'inherit')
+          w.textStyle.color = {
+            ink: '#000d3c',
+            blue: '#0c6ff1',
+            white: '#ffffff',
+            muted: '#526375',
+          }[v as 'ink' | 'blue' | 'white' | 'muted'];
       },
     );
   select(

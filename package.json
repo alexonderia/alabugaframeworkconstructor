@@ -15,7 +15,7 @@
     "diagnose": "node scripts/diagnose.mjs",
     "docker:build": "node scripts/build-images.mjs",
     "ai:server": "tsx apps/ai-server/src/ai-server.ts",
-    "test:ai": "tsx --test tests/ai.test.ts tests/ai-server.test.ts tests/ai-content.test.ts tests/ai-reliability.test.ts",
+    "test:ai": "tsx --test tests/design-system-templates.test.ts tests/ai.test.ts tests/ai-server.test.ts tests/ai-content.test.ts tests/ai-reliability.test.ts",
     "ai:acceptance": "node scripts/ai-live.mjs",
     "ai:examples": "node scripts/ai-live.mjs --examples",
     "ai:report": "python scripts/ai-report.py",
@@ -23,7 +23,7 @@
     "predev": "tsx scripts/build-docs.ts",
     "dev": "vite --host 127.0.0.1",
     "build": "npm run typecheck && npm run check:boundaries && npm run check:ui && tsx scripts/build.ts",
-    "test": "tsx --test tests/editor.test.ts tests/editor-save.test.ts tests/editor-session.test.ts tests/project-import.test.ts tests/project-format.test.ts tests/templates.test.ts tests/block-geometry.test.ts tests/snap-geometry.test.ts tests/grid-change.test.ts tests/document-grid.test.ts tests/document-core.test.ts tests/widget-clipboard.test.ts tests/import-boundaries.test.mjs tests/style-entries.test.mjs tests/registry-config.test.mjs",
+    "test": "tsx --test tests/editor.test.ts tests/layer-tree.test.ts tests/table-clipboard.test.ts tests/editor-save.test.ts tests/editor-session.test.ts tests/project-import.test.ts tests/project-format.test.ts tests/templates.test.ts tests/block-geometry.test.ts tests/snap-geometry.test.ts tests/grid-change.test.ts tests/document-grid.test.ts tests/document-core.test.ts tests/widget-clipboard.test.ts tests/import-boundaries.test.mjs tests/style-entries.test.mjs tests/registry-config.test.mjs",
     "test:browser": "playwright test",
     "preview": "vite preview --outDir dist/site --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
@@ -43,12 +43,13 @@
     "test:compatibility": "node scripts/check-framework-version.mjs",
     "test:docker": "playwright test --config=playwright.docker.config.ts",
     "profile:editor": "node scripts/profile-editor.mjs",
+    "audit:templates": "node scripts/capture-template-reference.mjs",
     "audit:interface": "node scripts/audit-editor.mjs",
     "test:deploy:containers": "node scripts/check-deploy-rollback.mjs"
   },
   "dependencies": {
     "@alabuga/document-core": "0.7.0",
-    "@alabuga/framework": "file:vendor/alabuga-framework-1.4.5.tgz",
+    "@alabuga/framework": "file:vendor/alabuga-framework-1.4.8.tgz",
     "zod": "^4.5.4"
   },
   "devDependencies": {
@@ -72,6 +73,6 @@
   "alabugaFramework": {
     "minimum": "1.4.5",
     "major": 1,
-    "version": "1.4.5"
+    "version": "1.4.8"
   }
 }

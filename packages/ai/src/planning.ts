@@ -1,3 +1,4 @@
+import {designSystemTemplates} from '@alabuga/framework/compositions';
 import type {Material} from './contracts';
 export function imageChoices(id:string,task:string,materials:Material[]){
  const logo=id==='brand-cover'||/логотип/i.test(task),choices=materials.filter(m=>logo?m.category==='logo':m.category!=='logo');
@@ -18,6 +19,7 @@ export function sourceEvidence(source:string){
  return [...facts,...clauses];
 }
 export function requestedComposition(prompt:string){
+ const exact=designSystemTemplates.find(([id,title])=>prompt.toLocaleLowerCase().includes(id)||prompt.toLocaleLowerCase().includes(title.toLocaleLowerCase()));if(exact)return exact[0];
  const form=prompt.split(/[:«]/,1)[0];
  if(/три возможности|преимуществ|аргумент/i.test(form))return 'features';
  if(/таблиц/i.test(form))return 'table';

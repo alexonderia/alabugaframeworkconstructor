@@ -1,3 +1,4 @@
+import { designSystemTemplates } from '@alabuga/framework/compositions';
 import { showDialog, el, button, alert } from '../ui';
 import { disposeControls } from '../component-lifecycle';
 import { renderDocument } from '../framework-adapter';
@@ -46,6 +47,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
  <p id="ai-model-help" class="af-help">Установленные модели Ollama. Выбор применяется к следующей генерации, продолжению или повтору секции.</p>
  <label class="af-field"><span class="af-label">Результат</span><select class="af-select" name="target" aria-label="Результат"><option value="section">Секция сайта</option><option value="slide">Слайд</option><option value="page">Сайт</option><option value="presentation">Презентация</option></select></label>
  <label class="af-field"><span class="af-label">Количество</span><input class="af-input" name="count" type="number" min="1" max="6" value="1"></label>
+ <label class="af-field" data-template-picker><span class="af-label">Шаблон слайда</span><select class="af-select" name="composition"><option value="">Автоматически</option>${designSystemTemplates.map(([id, title]) => `<option value="${id}">${title}</option>`).join('')}</select></label>
  <label class="af-field"><span class="af-label">Аудитория</span><input class="af-input" name="audience" maxlength="200" placeholder="Для кого создаём документ"></label>
  <label class="af-field"><span class="af-label">Запрос</span><textarea class="af-textarea" name="prompt" rows="4" required minlength="3" maxlength="1800" placeholder="Создай секцию о визуальном конструкторе"></textarea></label>
  <label class="af-field"><span class="af-label">Исходные сведения</span><textarea class="af-textarea" name="sources" rows="6" maxlength="6000" placeholder="Факты, описание, показатели и ссылки"></textarea></label>
@@ -435,6 +437,9 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     if (mode === 'new') {
       const target = field('target').value,
         request: GenerationRequest = {
+          ...(target === 'slide' && field('composition').value
+            ? { composition: field('composition').value }
+            : {}),
           kind: target === 'slide' || target === 'presentation' ? 'presentation' : 'page',
           scope: target === 'slide' || target === 'section' ? 'section' : 'document',
           count: Number(field('count').value),
@@ -562,6 +567,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     }
   }
   function targets() {
+    $('[data-template-picker]').hidden = field('target').value !== 'slide';
     const target = field('target').value,
       single = ['section', 'slide'].includes(target);
     field('count').max = target === 'page' ? '5' : '6';
@@ -834,6 +840,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
             ? 'section'
             : 'slide';
       field('count').value = String(d.request.count);
+      field('composition').value = d.request.composition ?? '';
       field('prompt').value = d.request.prompt;
       field('audience').value = d.request.audience;
       field('sources').value = d.request.sources;

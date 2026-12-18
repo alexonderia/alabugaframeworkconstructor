@@ -4,6 +4,7 @@ import { type DocumentController, renderDocument, frameworkDom as dom } from './
 import { canvasAffordances } from './canvas-affordances';
 import { installCanvasCursors } from './canvas-cursors';
 import { installTextCaret } from './text-caret';
+import { preserveMovedFocus } from './moved-focus';
 import { bindWidgetHandle } from './widget-handles';
 import { bindInline, type InlineCommit } from './inline';
 import { el, button, iconButton } from './ui';
@@ -71,7 +72,15 @@ export class EditorCanvas {
     signal: AbortSignal,
   ) {
     installCanvasCursors(elements.canvas);
+    elements.canvas.addEventListener(
+      'canvas-notice',
+      (event) => {
+        this.actions.status((event as CustomEvent<string>).detail);
+      },
+      { signal: this.lifetime.signal },
+    );
     installTextCaret(elements.canvas, this.lifetime.signal);
+    preserveMovedFocus(elements.canvas, this.lifetime.signal);
     canvasAffordances(elements.canvas, this.lifetime.signal);
     this.controls = blockControls(elements.canvas, actions.grid, this.lifetime.signal);
     elements.toolbar.querySelector('.editor-more-body')!.append(this.controls.element);
@@ -151,6 +160,19 @@ export class EditorCanvas {
           page = doc.pages[index],
           panel = shell.querySelector<HTMLElement>(dom.panel)!;
         shell.toggleAttribute('data-template-geometry', geometryLocked(doc, page.id));
+        if (!this.boundBoxes.has(shell)) {
+          this.boundBoxes.add(shell);
+          shell.addEventListener('contextmenu', (event) => {
+            const target = event.target as HTMLElement;
+            if (target.closest(dom.widgets)) return;
+            event.preventDefault();
+            const sectionIndex = this.actions
+              .document()
+              .pages.findIndex((section) => section.id === shell.dataset.sectionId);
+            if (sectionIndex >= 0) this.actions.openInspector('', sectionIndex);
+          });
+        }
+
         shell.querySelector(':scope > .canvas-grid-guides')?.remove();
         this.guideCleanups.push(mountGuideOverlay(shell, panel, doc, index));
         if (doc.kind === 'page') shell.before(this.insertion(index));
@@ -168,6 +190,11 @@ export class EditorCanvas {
           box.setAttribute('role', 'group');
           box.setAttribute('aria-label', 'Блок: ' + (w.title || widgetRegistry[w.type].title));
           box.classList.toggle('is-selected', w.id === selected);
+          if (w.id !== selected)
+            box
+              .querySelectorAll('[data-layer-selected]')
+              .forEach((node) => node.removeAttribute('data-layer-selected'));
+          if (w.id !== selected) box.removeAttribute('data-layer-selected');
           box.toggleAttribute('data-block-resized', resized.has(w.id) || !!w.position.free);
           if (this.boundBoxes.has(box)) continue;
           this.boundBoxes.add(box);
@@ -190,10 +217,17 @@ export class EditorCanvas {
             if (w.type !== 'button' && w.type !== 'calendar') b.disabled = true;
             b.tabIndex = -1;
           });
-          bindInline(box, w, index, this.actions.inlineCommit, () => {
-            box.dataset.textEditing = 'true';
-            this.actions.focusWidget(w.id, index);
-          });
+          bindInline(
+            box,
+            w,
+            index,
+            this.actions.inlineCommit,
+            () => {
+              box.dataset.textEditing = 'true';
+              this.actions.focusWidget(w.id, index);
+            },
+            () => this.actions.focusWidget(w.id, index),
+          );
           // The automatic block frame encloses the visible surfaces as a single rectangle.
           if (
             !w.title &&
@@ -350,6 +384,10 @@ export class EditorCanvas {
   }
   select(id: string) {
     if (this.lifetime.signal.aborted) return;
+    this.elements.canvas.querySelectorAll<HTMLElement>('[data-layer-selected]').forEach((node) => {
+      if (node.closest<HTMLElement>(dom.widgets)?.dataset.widgetId !== id)
+        node.removeAttribute('data-layer-selected');
+    });
     this.elements.canvas
       .querySelectorAll<HTMLElement>(dom.widgets)
       .forEach((box) => box.classList.toggle('is-selected', box.dataset.widgetId === id));
@@ -502,17 +540,16 @@ export class EditorCanvas {
   suggestFit() {
     clearTimeout(this.fitHintTimer);
     this.fitHintTimer = setTimeout(() => {
-      const slide = this.elements.canvas.querySelector<HTMLElement>(dom.activeSlide),
-        panel = slide?.querySelector<HTMLElement>(dom.panel);
+      const slide = this.elements.canvas.querySelector<HTMLElement>(dom.activeSlide);
+      const index = this.actions
+        .document()
+        .pages.findIndex((p) => p.id === slide?.dataset.sectionId);
       this.fitHint.hidden =
         this.preview ||
         !slide ||
-        !(
-          (panel && panel.offsetTop + panel.offsetHeight > slide.clientHeight - 48) ||
-          [...slide.querySelectorAll<HTMLElement>(dom.overflow)].some(
-            (n) => n.scrollWidth > n.clientWidth + 2 || n.scrollHeight > n.clientHeight + 2,
-          )
-        );
+        !this.controller
+          ?.checkOverflow()
+          .some((issue) => issue.startsWith('Слайд ' + (index + 1) + ':'));
     }, 350);
   }
 

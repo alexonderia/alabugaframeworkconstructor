@@ -8,7 +8,19 @@ export function planGridChange(
   requested: Section['grid'],
   kind: AFDocument['kind'],
 ): Section {
-  return corePlanGridChange(source, frameworkGrid(requested, kind), kind, frameworkWidgetMinimum);
+  // Brand slide layouts retain canvas proportions when inheriting another frame.
+  // Whole-cell rounding is appropriate for flowing layouts, but shrinks fixed cards.
+  const input =
+    kind === 'presentation' && source.composition?.startsWith('ds-')
+      ? {
+          ...source,
+          widgets: source.widgets.map((w) => ({
+            ...w,
+            position: { ...w.position, free: true as const },
+          })),
+        }
+      : source;
+  return corePlanGridChange(input, frameworkGrid(requested, kind), kind, frameworkWidgetMinimum);
 }
 
 export function applyGridChange(document: AFDocument, index: number, grid: Section['grid']) {

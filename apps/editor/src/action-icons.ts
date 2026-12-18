@@ -1,6 +1,15 @@
 import { el } from '@alabuga/framework/dom';
 export type ActionIcon =
   | 'add'
+  | 'more'
+  | 'search'
+  | 'page'
+  | 'section'
+  | 'text'
+  | 'image'
+  | 'container'
+  | 'table'
+  | 'button'
   | 'close'
   | 'copy'
   | 'delete'
@@ -27,6 +36,15 @@ export function actionIcon(name: ActionIcon) {
     return icon;
   }
   const paths = {
+    more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
+    search: ['M20 20l-5-5', 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0'],
+    page: ['M14 2H5v20h14V7z', 'M14 2v5h5'],
+    section: ['M3 4h18v16H3z', 'M3 9h18', 'M8 4v5'],
+    text: ['M4 4h16', 'M12 4v16', 'M8 20h8'],
+    image: ['M3 3h18v18H3z', 'M3 17l6-6 4 4 3-3 5 5', 'M16 7h.01'],
+    container: ['M3 8V3h5', 'M16 3h5v5', 'M21 16v5h-5', 'M8 21H3v-5', 'M8 8h8v8H8z'],
+    table: ['M3 4h18v16H3z', 'M3 9h18', 'M3 15h18', 'M9 9v11', 'M15 9v11'],
+    button: ['M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2', 'M9 12h6'],
     'eye-off': [
       'M3 3l18 18',
       'M10.5 5.1C17 4 22 12 22 12a20 20 0 0 1-4 4.5',

@@ -59,11 +59,15 @@ for (const width of [1440, 390]) {
       .poll(async () => (await savedDocument(page)).pages[0].widgets[0].content.length)
       .toBe(2);
     const style = form.locator(':scope > details[data-setting=style]');
-    await style.locator(':scope > summary').click();
+    await form.getByRole('radio', { name: 'Стиль', exact: true }).locator('..').click();
+    if (!(await style.evaluate((node) => (node as HTMLDetailsElement).open)))
+      await style.locator(':scope > summary').click();
     await expect(
-      style.getByRole('combobox', { name: 'Выравнивание текста', exact: true }),
+      style.getByRole('group', { name: 'Выравнивание текста', exact: true }),
     ).toBeVisible();
-    await content.locator(':scope > summary').click();
+    await form.getByRole('radio', { name: 'Свойства', exact: true }).locator('..').click();
+    if (await content.evaluate((node) => (node as HTMLDetailsElement).open))
+      await content.locator(':scope > summary').click();
     await panel.locator('.inspector-body').evaluate((node) => (node.scrollTop = 0));
     await panel.screenshot({ path: info.outputPath(`block-settings-${width}.png`) });
     await expect(form.getByRole('region', { name: 'Действия с блоком', exact: true })).toHaveCount(

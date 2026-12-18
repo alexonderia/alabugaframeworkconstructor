@@ -1,6 +1,7 @@
 import { frameworkDom as dom } from './framework-adapter';
 import type { AFDocument, Widget } from '@alabuga/framework/schema';
 import { uid } from './model';
+import { bindTableEditing } from './table-editing';
 export type InlineCommit = (edit: (d: AFDocument) => void, group: string) => boolean;
 export function editable(
   node: HTMLElement,
@@ -24,7 +25,7 @@ export function editable(
   }
   const container = node,
     field = document.createElement('span');
-  field.textContent = node.textContent;
+  field.append(...Array.from(node.childNodes, (child) => child.cloneNode(true)));
   node = field;
   node.contentEditable = 'plaintext-only';
   node.setAttribute('role', 'textbox');
@@ -42,9 +43,15 @@ export function editable(
     // after every inserted editing field when a large document first mounts.
     before = node.textContent ?? '';
   node.addEventListener('focus', () => {
+    if (!node.dataset.restoringCanvasFocus) {
+      group = uid('edit');
+      before = plainText();
+    }
+    onFocus();
+  });
+  node.addEventListener('inline-edit-start', () => {
     group = uid('edit');
     before = plainText();
-    onFocus();
   });
   node.addEventListener('input', () => {
     const text = plainText();
@@ -61,12 +68,15 @@ export function editable(
     if (node.closest('a')) e.preventDefault();
   });
   node.addEventListener('keydown', (e) => {
+    if (node.contentEditable === 'false') return;
+    if (e.isComposing || e.keyCode === 229) return;
     e.stopPropagation();
     if (e.key === 'Escape' || (!multiline && e.key === 'Enter')) {
       e.preventDefault();
       node.blur();
     }
   });
+  return node;
 }
 export function bindInline(
   box: HTMLElement,
@@ -74,6 +84,7 @@ export function bindInline(
   pageIndex: number,
   commit: InlineCommit,
   onFocus: () => void,
+  onSelect: () => void = onFocus,
 ) {
   const widget = (d: AFDocument) => d.pages[pageIndex].widgets.find((x) => x.id === w.id)!;
   const bind = (
@@ -83,7 +94,7 @@ export function bindInline(
     multiline = true,
   ) => {
     if (node)
-      editable(node, label, (d, text) => write(widget(d), text), commit, onFocus, multiline);
+      return editable(node, label, (d, text) => write(widget(d), text), commit, onFocus, multiline);
   };
   bind(box.querySelector(dom.title), 'Название блока на странице', (w, t) => (w.title = t), false);
   if (w.type === 'text') {
@@ -173,17 +184,19 @@ export function bindInline(
       if (w.type === 'image') w.caption = t;
     });
   if (w.type === 'table')
-    box.querySelectorAll<HTMLElement>(dom.tableRows).forEach((row, i) =>
-      row.querySelectorAll<HTMLElement>('td').forEach((cell, j) => {
-        if (w.rows[i])
-          bind(
-            cell,
-            `Ячейка ${i + 1}, ${j + 1}`,
-            (w, t) => {
-              if (w.type === 'table') w.rows[i][w.columns[j].key] = t;
-            },
-            false,
-          );
-      }),
-    );
+    bindTableEditing(box, w, {
+      bind: (cell, label, write) =>
+        editable(
+          cell,
+          label,
+          (d, text) => write(widget(d), text),
+          commit,
+          () => {
+            if (cell.querySelector<HTMLElement>('[contenteditable]')?.isContentEditable) onFocus();
+            else onSelect();
+          },
+        ),
+      change: (write) => commit((d) => write(widget(d)), uid('table-edit')),
+      select: onSelect,
+    });
 }

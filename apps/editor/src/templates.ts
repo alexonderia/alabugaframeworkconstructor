@@ -115,8 +115,9 @@ function compositionDetails(preview: Section, kind: Kind): Composition {
 
 function category(key: string): SectionTemplate['category'] {
   if (key === 'blank') return 'blank';
-  if (['hero', 'brand-cover', 'divider', 'thesis'].includes(key)) return 'introduction';
-  if (['header', 'footer', 'cta', 'final'].includes(key)) return 'navigation';
+  if (['ds-cover', 'ds-divider', 'hero', 'brand-cover', 'divider', 'thesis'].includes(key))
+    return 'introduction';
+  if (['ds-contacts', 'header', 'footer', 'cta', 'final'].includes(key)) return 'navigation';
   return 'content';
 }
 
@@ -127,7 +128,7 @@ const sections: readonly SectionTemplate[] = kinds.flatMap((kind) =>
     return {
       id: `section/${kind}/${key}`,
       key,
-      version: 2,
+      version: key.startsWith('ds-') ? 3 : 2,
       kind,
       title,
       description,

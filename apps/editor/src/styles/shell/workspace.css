@@ -161,7 +161,7 @@
 #builder .outline-toggle {
   display: none;
 }
-#builder .editor-outline h2 {
+#builder .editor-outline .outline-heading-row h2 {
   display: flex;
   align-items: center;
   gap: var(--af-space-8);
@@ -243,11 +243,10 @@
   #builder .canvas-toolbar {
     flex-direction: row;
     align-items: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--af-space-8);
     padding: var(--af-space-8);
-    overflow-x: auto;
-    scrollbar-width: thin;
+    overflow: visible;
   }
   #builder :is(.section-toolbar, .editor-more-body, .canvas-zoom) {
     flex-wrap: nowrap;
@@ -276,14 +275,18 @@
     min-width: 0;
   }
   #builder .editor-more {
-    flex: 1;
-    min-width: max-content;
+    flex: 1 1 420px;
+    min-width: 0;
     padding: 0 0 0 var(--af-space-8);
     border-top: 0;
     border-left: 1px solid var(--af-border-subtle);
   }
   #builder .canvas-zoom {
     gap: var(--af-space-4);
+  }
+  #builder .editor-more-body {
+    flex-wrap: wrap;
+    min-width: 0;
   }
   #builder:not(.is-preview) > :is(.editor-outline, .editor-inspector) {
     top: calc(var(--constructor-header-height, 65px) + var(--af-space-16));
