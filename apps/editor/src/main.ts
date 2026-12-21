@@ -368,7 +368,7 @@ export async function mountEditor(
     },
     session.signal,
   );
-  function openCatalog(mode: 'section' | 'widget', index: number) {
+  function openCatalog(mode: 'section' | 'widget' | 'materials', index: number) {
     if (inspectorView.flushPendingForms() && inspectorView.flushSectionSettings())
       showCatalog(mode, index, pageIndex);
   }
@@ -1111,18 +1111,15 @@ export async function mountEditor(
   editorNavigation(root, {
     signal: session.signal,
     flush,
-    addMaterial: (src) => {
-      if (!flush()) throw new Error('Сначала исправьте настройки текущего проекта.');
-      const widget = createWidget('image', session.document, pageIndex);
-      if (widget.type !== 'image') return;
-      widget.src = src;
-      if (!commit((doc) => doc.pages[pageIndex].widgets.push(widget)))
-        throw new Error('Не удалось добавить материал. Проверьте настройки проекта.');
+    openLibrary: (mode) => openCatalog(mode, mode === 'section' ? pageIndex + 1 : pageIndex),
+    insertComponent: (type) => {
+      if (!flush()) return;
+      const widget = createWidget(type, session.document, pageIndex);
+      if (!commit((doc) => doc.pages[pageIndex].widgets.push(widget))) return;
       selected = widget.id;
       draw();
-      scrollSection();
-      message('Материал добавлен на холст.');
-      if (root.classList.contains('outline-open')) closeOutline();
+      focusSelectedWidget();
+      message('Компонент добавлен.');
     },
   });
   mountControls(root);

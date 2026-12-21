@@ -1,7 +1,6 @@
 import { el, button, libraryDialog, showDialog } from './ui';
 import { actionIcon, type ActionIcon } from './action-icons';
-import { mountAssetPicker } from './assets';
-import { mountControls } from './component-lifecycle';
+import type { Widget } from '@alabuga/framework/schema';
 
 /** Navigation owns placement; canonical commands keep their handlers and session lifetime. */
 export function editorNavigation(
@@ -9,7 +8,8 @@ export function editorNavigation(
   actions: {
     signal: AbortSignal;
     flush: () => boolean;
-    addMaterial: (src: string) => void;
+    openLibrary: (mode: 'widget' | 'section' | 'materials') => void;
+    insertComponent: (type: Widget['type']) => void;
   },
 ) {
   const { signal } = actions;
@@ -98,82 +98,101 @@ export function editorNavigation(
   help.append(helpTrigger, helpMenu);
   root.append(help);
 
-  const outline = root.querySelector<HTMLElement>('.editor-outline')!;
-  const layers = outline.querySelector<HTMLElement>('.object-layers')!;
-  const tabs = el('div', 'outline-tabs');
-  tabs.setAttribute('role', 'tablist');
-  tabs.setAttribute('aria-label', 'Панели проекта');
-  const sectionsTab = button('Слои', () => activate(false), 'af-btn af-btn--clear af-btn--sm');
-  const materialsTab = button(
-    'Библиотека',
-    () => activate(true),
-    'af-btn af-btn--clear af-btn--sm',
-  );
-  const materials = el('div', 'materials-body');
-  let picker: ReturnType<typeof mountAssetPicker> | undefined;
-  let showingMaterials = false;
-  materials.id = 'project-materials';
-  sectionsTab.id = 'project-sections-tab';
-  materialsTab.id = 'project-materials-tab';
-  for (const [tab, panel] of [
-    [sectionsTab, layers],
-    [materialsTab, materials],
+  const dock = el('nav', 'component-dock');
+  dock.setAttribute('aria-label', 'Компоненты и библиотека');
+  const tool = (label: string, icon: ActionIcon, run: () => void) => {
+    const control = button('', run, 'af-btn af-btn--clear af-btn--icon component-tool');
+    control.append(actionIcon(icon));
+    control.title = label;
+    control.setAttribute('aria-label', label);
+    return control;
+  };
+  const select = tool('Выбрать объект', 'cursor', () => {
+    root.querySelector<HTMLElement>('#canvas')?.focus({ preventScroll: true });
+  });
+  select.classList.add('component-tool-active');
+  dock.append(select, el('span', 'component-dock-divider'));
+  const popups: HTMLElement[] = [];
+  for (const [label, icon, entries] of [
+    ['Текст', 'text', [['text', 'Текст и заголовок']]],
+    [
+      'Изображения',
+      'image',
+      [
+        ['image', 'Изображение'],
+        ['gallery', 'Галерея'],
+      ],
+    ],
+    [
+      'Данные',
+      'table',
+      [
+        ['table', 'Таблица'],
+        ['metric', 'Метрика'],
+        ['calendar', 'Календарь'],
+      ],
+    ],
+    [
+      'Компоненты',
+      'container',
+      [
+        ['cards', 'Карточки'],
+        ['button', 'Кнопка'],
+        ['quote', 'Цитата'],
+      ],
+    ],
   ] as const) {
-    tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-controls', panel.id);
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-labelledby', tab.id);
-  }
-  tabs.append(sectionsTab, materialsTab);
-  outline.querySelector('.outline-header')!.prepend(tabs);
-  const pickerHost = el('div');
-  materials.append(storage, pickerHost);
-  outline.append(materials);
-  function activate(active: boolean) {
-    showingMaterials = active;
-    layers.hidden = active;
-    layers.inert = active;
-    materials.hidden = !active;
-    sectionsTab.setAttribute('aria-selected', String(!active));
-    materialsTab.setAttribute('aria-selected', String(active));
-    sectionsTab.tabIndex = active ? -1 : 0;
-    materialsTab.tabIndex = active ? 0 : -1;
-    outline.classList.toggle('show-materials', active);
-    if (active && !picker) {
-      picker = mountAssetPicker(
-        pickerHost,
-        (src) => {
-          actions.addMaterial(src);
-          activate(false);
-          if (outline.getClientRects().length && getComputedStyle(outline).display !== 'none')
-            sectionsTab.focus({ preventScroll: true });
-        },
-        { signal, initialCategory: '', confirmLabel: 'Добавить на холст' },
+    const popup = el('div', 'component-dock-popup');
+    popup.popover = 'auto';
+    popup.setAttribute('aria-label', label);
+    popup.append(el('strong', 'component-dock-popup-title', label));
+    const trigger = tool(label, icon, () => {
+      if (popup.matches(':popover-open')) {
+        popup.hidePopover();
+        return;
+      }
+      popup.showPopover();
+      const bounds = trigger.getBoundingClientRect();
+      popup.style.left =
+        Math.max(8, Math.min(bounds.left, innerWidth - popup.offsetWidth - 8)) + 'px';
+      popup.style.top = Math.max(8, bounds.top - popup.offsetHeight - 12) + 'px';
+    });
+    trigger.setAttribute('aria-haspopup', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.append(actionIcon('chevron'));
+    popup.addEventListener('toggle', () => {
+      trigger.setAttribute('aria-expanded', String(popup.matches(':popover-open')));
+    });
+    for (const [type, title] of entries) {
+      popup.append(
+        button(
+          title,
+          () => {
+            popup.hidePopover();
+            actions.insertComponent(type);
+          },
+          'af-btn af-btn--clear component-menu-item',
+        ),
       );
-      mountControls(materials);
     }
+    dock.append(trigger, popup);
+    popups.push(popup);
   }
-  tabs.addEventListener(
-    'keydown',
-    (event) => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const active = event.key === 'End' || (event.key !== 'Home' && !showingMaterials);
-      activate(active);
-      (active ? materialsTab : sectionsTab).focus();
-    },
-    { signal },
+  dock.append(
+    el('span', 'component-dock-divider'),
+    tool('Шаблоны и композиции', 'section', () => actions.openLibrary('section')),
+    tool('Библиотека материалов', 'image', () => actions.openLibrary('materials')),
+    tool('Все компоненты', 'add', () => actions.openLibrary('widget')),
   );
-  root.addEventListener(
-    'materials-changed',
-    () => {
-      picker?.destroy();
-      picker = undefined;
-      if (showingMaterials) activate(true);
-    },
-    { signal },
-  );
-  activate(false);
+  root.append(dock);
+  const materialsPane = root.querySelector('#catalog-materials-pane')!;
+  materialsPane.before(storage);
+  storage.hidden = true;
+  const syncStorage = () => {
+    storage.hidden = materialsPane.hasAttribute('hidden');
+  };
+  const observer = new MutationObserver(syncStorage);
+  observer.observe(materialsPane, { attributes: true, attributeFilter: ['hidden'] });
   const menus = [file, help];
   for (const details of menus) {
     const trigger = details.querySelector<HTMLElement>('summary')!;
@@ -244,7 +263,9 @@ export function editorNavigation(
   signal.addEventListener(
     'abort',
     () => {
-      picker?.destroy();
+      observer.disconnect();
+      for (const popup of popups) if (popup.matches(':popover-open')) popup.hidePopover();
+      dock.remove();
       creation.dialog.close();
       creation.dialog.remove();
       help.remove();

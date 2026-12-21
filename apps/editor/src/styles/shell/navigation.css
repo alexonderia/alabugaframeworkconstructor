@@ -1,4 +1,92 @@
 /* File actions, recovery, materials and help have separate, stable homes. */
+.component-dock {
+  position: fixed;
+  bottom: var(--af-space-24);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: var(--af-space-8);
+  padding: var(--af-space-8);
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--af-border-default);
+  border-radius: var(--af-radius-16);
+  background: var(--af-bg-surface);
+  color: var(--af-text-primary);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--af-color-brand-deep) 12%, transparent);
+}
+.component-dock .component-tool {
+  flex: none;
+  width: auto;
+  min-width: 40px;
+  height: 40px;
+  gap: var(--af-space-4);
+  color: var(--af-text-primary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--af-radius-8);
+}
+.component-dock .component-tool > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: inherit;
+}
+.component-dock .component-tool:hover,
+.component-dock .component-tool[aria-expanded='true'] {
+  background: var(--af-state-selected-bg);
+  color: var(--af-text-link);
+}
+.component-dock .component-tool-active,
+.component-dock .component-tool-active:hover {
+  background: var(--af-state-selected-bg);
+  color: var(--af-text-link);
+}
+.component-dock .component-tool > svg:last-child:not(:first-child) {
+  width: 12px;
+  height: 12px;
+}
+.component-dock-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--af-border-default);
+}
+.component-dock-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 220px;
+  max-width: calc(100vw - 16px);
+  padding: var(--af-space-8);
+  border: 1px solid var(--af-border-default);
+  border-radius: var(--af-radius-12);
+  background: var(--af-bg-surface);
+  color: var(--af-text-primary);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--af-color-brand-deep) 16%, transparent);
+}
+.component-dock-popup:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--af-space-4);
+}
+.component-dock-popup-title {
+  padding: var(--af-space-8);
+}
+.component-menu-item {
+  justify-content: flex-start;
+}
+@media (max-width: 767px) {
+  .component-dock {
+    bottom: calc(var(--constructor-mobile-actions-height, 64px) + var(--af-space-12));
+    gap: 0;
+    padding: var(--af-space-4);
+  }
+  .component-dock .component-tool {
+    min-width: 32px;
+    padding: var(--af-space-4);
+  }
+}
 #builder .project-menu > .command-menu,
 #builder .editor-help > .command-menu {
   width: 260px;
@@ -123,17 +211,20 @@
 /* Layers occupy the main pane; document navigation has its own bottom region. */
 #builder {
   --constructor-outline-width: 280px;
+  --constructor-panel-radius: var(--af-radius-12);
+  --constructor-panel-shadow: 0 4px 20px
+    color-mix(in srgb, var(--af-color-brand-deep) 8%, transparent);
 }
 #builder > .editor-help {
   left: calc(var(--constructor-outline-width) + var(--af-space-24));
 }
 #builder > .editor-outline.has-layer-tree {
   --constructor-layer-row-height: 30px;
-  border-radius: var(--af-radius-4);
-  box-shadow: none;
+  border-radius: var(--constructor-panel-radius);
+  box-shadow: var(--constructor-panel-shadow);
 }
 .has-layer-tree .outline-header {
-  padding: var(--af-space-8);
+  padding: var(--af-space-8) var(--af-space-12);
 }
 .object-layers {
   display: flex;
@@ -360,4 +451,150 @@ dialog.version-preview-dialog {
   #builder .command-menu > :is(.af-btn, .file-open) {
     min-height: 40px;
   }
+}
+
+.layer-tree .outline-menu > .section-action-popover[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(240px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: var(--af-space-8);
+  border: 1px solid var(--af-border-default);
+  border-radius: var(--af-radius-12);
+  background: var(--af-bg-surface);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--af-color-brand-deep) 12%, transparent);
+}
+.layer-tree .outline-menu > .outline-actions[popover]:not(:popover-open) {
+  display: none;
+}
+.layer-tree .outline-menu > .outline-actions[popover]:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--af-space-4);
+}
+.layer-tree .outline-actions[popover] > .af-btn {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.is-preview .component-dock {
+  display: none;
+}
+/* Shared surface treatment for the editor's four tool panels. */
+#builder .canvas-toolbar,
+#builder > .component-dock,
+#builder > .editor-inspector {
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border-default);
+  border-radius: var(--constructor-panel-radius);
+  box-shadow: var(--constructor-panel-shadow);
+}
+#builder .editor-inspector > .drawer-header {
+  padding: var(--af-space-8) var(--af-space-12);
+  min-height: 48px;
+  align-items: center;
+  border-bottom: 1px solid var(--af-border-subtle);
+}
+#builder .editor-inspector .drawer-header > h2 {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+#builder .editor-inspector .inspector-body {
+  padding: var(--af-space-12);
+  gap: var(--af-space-12);
+}
+#builder .editor-inspector .property-form {
+  gap: var(--af-space-12);
+}
+#builder .editor-header {
+  border-bottom: 1px solid var(--af-border-default);
+}
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) {
+  #builder.has-inspector > .editor-inspector {
+    border-radius: 0;
+    border: 0;
+  }
+}
+#builder .canvas-scroll {
+  padding-bottom: 96px;
+}
+
+/* Tool panels share the UI font; document typography belongs to the canvas. */
+#builder {
+  --constructor-ui-text-size: 13px;
+  --constructor-ui-heading-size: 14px;
+  --constructor-ui-caption-size: 12px;
+}
+#builder :is(.editor-header, .editor-outline, .canvas-toolbar, .component-dock, .editor-inspector) {
+  font-family: var(--af-font-body);
+  font-size: var(--constructor-ui-text-size);
+  font-weight: 400;
+  line-height: 1.4;
+}
+#builder
+  :is(.editor-header, .editor-outline, .canvas-toolbar, .component-dock, .editor-inspector)
+  :is(button, input, textarea, select, summary, .af-select-box, .af-select-option) {
+  font-family: var(--af-font-body);
+  font-size: var(--constructor-ui-text-size);
+  font-weight: 400;
+  line-height: 1.4;
+}
+#builder .has-layer-tree .outline-heading-row h2,
+#builder .editor-inspector .drawer-header > h2,
+#builder .editor-inspector .inspector-body .inspector-heading,
+#builder .component-dock-popup-title {
+  font-family: var(--af-font-body);
+  font-size: var(--constructor-ui-heading-size);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--af-text-primary);
+}
+#builder .editor-inspector .inspector-body .settings-group-title {
+  font-family: var(--af-font-body);
+  font-size: var(--constructor-ui-text-size);
+  font-weight: 400;
+  line-height: 1.4;
+}
+#builder .editor-inspector .inspector-body :is(.af-label, .setting-caption, legend, .af-help),
+#builder
+  .editor-inspector[data-compact-settings]
+  .inspector-body
+  :is(.af-label, .setting-caption, legend, .af-help),
+#builder .editor-header .header-save-state {
+  font-family: var(--af-font-body);
+  font-size: var(--constructor-ui-caption-size);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--af-text-secondary);
+}
+#builder .layer-tree-row,
+#builder .component-dock-popup .component-menu-item,
+#builder .outline-actions .af-btn:where(:not(:disabled)) {
+  font-family: var(--af-font-body);
+  font-size: var(--constructor-ui-text-size);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+#builder .editor-inspector[data-inspector-view='block'] .drawer-header > h2 {
+  font-weight: 500;
+}
+#builder
+  .editor-inspector[data-inspector-view='block']
+  .inspector-body
+  :is(
+    .inspector-heading,
+    .settings-group-title,
+    .block-fragment-title,
+    .block-settings-subtitle,
+    strong,
+    b
+  ) {
+  font-family: var(--af-font-body);
+  font-size: var(--constructor-ui-text-size);
+  font-weight: 400;
+  line-height: 1.4;
 }

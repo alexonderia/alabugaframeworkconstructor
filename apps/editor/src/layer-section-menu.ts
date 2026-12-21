@@ -18,7 +18,34 @@ export function layerSectionMenu(
     'aria-label',
     `Действия: ${kind === 'page' ? 'секция' : 'слайд'} «${title}»`,
   );
-  const controls = el('div', 'outline-actions');
+  const controls = el('div', 'outline-actions section-action-popover');
+  controls.popover = 'auto';
+  controls.setAttribute('aria-label', 'Быстрые действия');
+  summary.setAttribute('aria-haspopup', 'true');
+  summary.setAttribute('aria-expanded', 'false');
+  const position = () => {
+    const bounds = summary.getBoundingClientRect();
+    const width = controls.offsetWidth;
+    const height = controls.offsetHeight;
+    controls.style.left = Math.max(8, Math.min(bounds.right, innerWidth - width - 8)) + 'px';
+    controls.style.top = Math.max(8, Math.min(bounds.bottom + 4, innerHeight - height - 8)) + 'px';
+  };
+  menu.addEventListener('toggle', () => {
+    summary.setAttribute('aria-expanded', String(menu.open));
+    if (menu.open && menu.isConnected) {
+      if (!controls.matches(':popover-open')) controls.showPopover();
+      position();
+    } else if (controls.matches(':popover-open')) controls.hidePopover();
+  });
+  controls.addEventListener('toggle', () => {
+    if (!controls.matches(':popover-open')) menu.open = false;
+  });
+  menu.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) {
+      menu.open = false;
+      if (controls.matches(':popover-open')) controls.hidePopover();
+    }
+  });
   for (const [id, label, icon] of [
     ['rename', 'Переименовать', 'rename'],
     ['copy', 'Дублировать', 'copy'],
@@ -53,6 +80,7 @@ export function layerSectionMenu(
     'click',
     () => {
       menu.open = false;
+      controls.hidePopover();
     },
     { capture: true },
   );
@@ -66,6 +94,8 @@ export function layerSectionMenu(
       event.preventDefault();
       event.stopPropagation();
       menu.open = true;
+      if (!controls.matches(':popover-open')) controls.showPopover();
+      position();
       const buttons = controls.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
       (event.key === 'ArrowDown' ? buttons[0] : buttons[buttons.length - 1])?.focus();
     }

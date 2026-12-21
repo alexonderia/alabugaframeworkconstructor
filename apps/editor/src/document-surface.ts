@@ -56,7 +56,12 @@ export async function resourcesReady(root: HTMLElement, signal?: AbortSignal) {
 export function documentSurface(
   host: HTMLElement,
   input: AFDocument,
-  options: { width?: number; slide?: number; autoHeight?: boolean } = {},
+  options: {
+    width?: number;
+    slide?: number;
+    autoHeight?: boolean;
+    preserveDesktopFrame?: boolean;
+  } = {},
 ) {
   const abort = new AbortController(),
     frame = document.createElement('iframe');
@@ -68,6 +73,18 @@ export function documentSurface(
   frame.style.cssText = 'display:block;border:0;width:100%;height:1000px;background:white';
   host.append(frame);
   if (options.width) host.style.maxWidth = options.width + 'px';
+  const desktopWidth = options.preserveDesktopFrame
+    ? Math.max(0, ...input.pages.map((page) => page.grid.frame?.width ?? 0))
+    : 0;
+  let deviceWidth = options.width;
+  const fitWidth = () => {
+    const fixed = desktopWidth > 0 && deviceWidth === undefined;
+    frame.style.width = fixed ? desktopWidth + 'px' : '100%';
+    frame.style.zoom = fixed ? String(Math.min(1, host.clientWidth / desktopWidth)) : '1';
+  };
+  fitWidth();
+  const hostObserver = new ResizeObserver(fitWidth);
+  hostObserver.observe(host);
   let observer: ResizeObserver | undefined,
     root: HTMLElement | undefined,
     controller: DocumentController | undefined;
@@ -132,7 +149,9 @@ export function documentSurface(
       return controller;
     },
     async setWidth(width?: number) {
+      deviceWidth = width;
       host.style.maxWidth = width ? width + 'px' : '';
+      fitWidth();
       if (options.autoHeight !== false) frame.style.height = '1px';
       await ready;
       await new Promise<void>((resolve) =>
@@ -143,6 +162,7 @@ export function documentSurface(
     destroy() {
       abort.abort();
       observer?.disconnect();
+      hostObserver.disconnect();
       controller?.destroy();
       frame.remove();
     },

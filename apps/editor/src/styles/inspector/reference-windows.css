@@ -94,18 +94,18 @@
       [hidden]
     )
 ) {
-  --constructor-inspector-width: 456px;
+  --constructor-inspector-width: calc(var(--constructor-settings-width) + 16px);
 }
 #builder
   .editor-inspector:is([data-inspector-view='section'], [data-inspector-view='block'])
   > .drawer-header {
-  padding: 14px 20px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--af-border-subtle);
 }
 #builder
   .editor-inspector:is([data-inspector-view='section'], [data-inspector-view='block'])
   .inspector-body {
-  padding: 12px 20px;
+  padding: 12px;
   gap: 12px;
 }
 #builder
@@ -141,7 +141,7 @@
   .editor-inspector:is([data-inspector-view='section'], [data-inspector-view='block'])
   .setting-item:has(select) {
   display: grid;
-  grid-template-columns: minmax(130px, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 1.1fr);
   align-items: center;
   gap: 8px;
 }
@@ -501,7 +501,7 @@
   .editor-inspector:is([data-inspector-view='section'], [data-inspector-view='block'])
   .drawer-header
   > h2 {
-  font-size: 18px;
+  font-size: 16px;
 }
 .reference-window-header > h2,
 .guide-layer-editor .guide-editor-heading > strong {
@@ -607,7 +607,7 @@
 }
 
 :root {
-  --constructor-settings-width: 440px;
+  --constructor-settings-width: 320px;
 }
 #builder:has(
   > .editor-inspector:is([data-inspector-view='section'], [data-inspector-view='block']):not(

@@ -167,8 +167,8 @@
   left: 0;
   right: 0;
   top: 50%;
-  height: 1px;
-  background: var(--af-color-neutral-50);
+  height: 2px;
+  background: var(--af-border-default);
 }
 .insert-button {
   z-index: 1;
@@ -251,4 +251,16 @@
   background: var(--af-color-brand-blue);
   pointer-events: none;
   z-index: 20;
+}
+
+/* Pointer capture moves hover away from the widget during resizing. */
+.editor-canvas .af-widget[data-block-resizing] {
+  outline: calc(2px * var(--constructor-ui-scale, 1)) solid var(--af-color-brand-blue);
+  z-index: 4;
+}
+.editor-canvas .af-widget[data-block-resizing].invalid-position {
+  outline-color: var(--af-feedback-danger-text);
+}
+.editor-canvas .af-widget[data-block-resizing] > .widget-fit-frame {
+  display: none;
 }

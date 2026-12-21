@@ -1,4 +1,36 @@
 /* Framework applies widget alignment as inline text-align. Navigation uses flex. */
+/* Section backgrounds meet directly throughout the document. */
+.af-document--page .af-page {
+  border-top: 0;
+  border-bottom: 0;
+}
+.af-layout-grid {
+  container-type: inline-size;
+}
+/* Explicit desktop frames size type against their canvas, including when zoomed. */
+@container (min-width: 1024px) {
+  .af-layout-grid.af-composition .af-prose .af-title {
+    font-size: clamp(32px, 4cqw, 56px);
+  }
+  .af-layout-grid.af-composition:is(
+      [data-composition='hero'],
+      [data-composition='divider'],
+      [data-composition='final'],
+      [data-composition='thesis']
+    )
+    .af-title {
+    font-size: clamp(44px, 6cqw, 88px);
+  }
+  .af-layout-grid.af-composition[data-composition='brand-cover'] .af-title {
+    font-size: clamp(44px, 6cqw, 84px);
+  }
+  .af-layout-grid.af-composition[data-composition='asymmetric'] .af-title {
+    font-size: clamp(38px, 5cqw, 68px);
+  }
+  .af-layout-grid.af-composition .af-metric__value {
+    font-size: clamp(56px, 7cqw, 104px);
+  }
+}
 .af-widget--text[style*='text-align: center'] .af-prose > p {
   margin-inline: auto;
 }

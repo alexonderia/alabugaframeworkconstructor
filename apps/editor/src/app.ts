@@ -615,6 +615,7 @@ async function view(id: string, fromEditor: boolean) {
   const surface = documentSurface(host, doc, {
     width: deviceWidth(state.device),
     slide: state.section,
+    preserveDesktopFrame: true,
   });
   let stopped = false;
   const lifetime = new AbortController();

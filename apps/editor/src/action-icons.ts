@@ -1,5 +1,6 @@
 import { el } from '@alabuga/framework/dom';
 export type ActionIcon =
+  | 'cursor'
   | 'add'
   | 'more'
   | 'search'
@@ -36,6 +37,7 @@ export function actionIcon(name: ActionIcon) {
     return icon;
   }
   const paths = {
+    cursor: ['M4 3l16 8-8 2-3 8z'],
     more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
     search: ['M20 20l-5-5', 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0'],
     page: ['M14 2H5v20h14V7z', 'M14 2v5h5'],
