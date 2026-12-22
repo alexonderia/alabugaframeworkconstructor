@@ -43,10 +43,7 @@ test('slides and layers share one searchable tree and a single click enters a ne
 }, info) => {
   await open(page);
   const tree = page.getByRole('tree', { name: 'Слои документа' });
-  await expect(page.getByRole('tab', { name: 'Слои', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(tree).toBeVisible();
   await expect(
     tree.getByRole('treeitem', { name: 'Страница — Главная', exact: true }),
   ).toBeVisible();
@@ -104,13 +101,13 @@ test('slide commands stay in the unified list and clicking a slide reveals its e
   let menu = tree.locator('.outline-menu:not([hidden])');
   await menu.locator('summary').click();
   await menu.locator('[data-action=rename]').click();
-  const dialog = page.getByRole('dialog', { name: 'Название в структуре', exact: true });
-  await dialog.getByRole('textbox').fill('Новая подпись');
-  await dialog.getByRole('button', { name: 'Сохранить название', exact: true }).click();
-  await expect(dialog).toHaveCount(0);
+  const input = tree.getByRole('textbox', { name: 'Название в структуре', exact: true });
+  await input.fill('Новая подпись');
+  await input.press('Enter');
+  await expect(input).toHaveCount(0);
   await expect(tree.locator('[data-outline-index="1"]')).toContainText('Новая подпись');
   menu = tree.locator('.outline-menu:not([hidden])');
-  await expect(menu.locator('summary')).toBeFocused();
+  await expect(tree.locator('[data-layer-node="section:benefits"]')).toBeFocused();
   await menu.locator('summary').click();
   await menu.locator('[data-action=copy]').click();
   await expect(tree.locator('.outline-row')).toHaveCount(3);
@@ -125,7 +122,7 @@ test('slide commands stay in the unified list and clicking a slide reveals its e
   await expect(tree.locator('.outline-row')).toHaveCount(3);
 });
 
-test('tree disclosure and keyboard navigation preserve expansion across selection and tabs', async ({
+test('tree disclosure and keyboard navigation preserve expansion across selection and settings', async ({
   page,
 }) => {
   await open(page);
@@ -142,11 +139,9 @@ test('tree disclosure and keyboard navigation preserve expansion across selectio
   await title.press(' ');
   await expect(title).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#canvas [data-widget-id="hero-title"]')).toHaveClass(/is-selected/);
-  await page.getByRole('tab', { name: 'Библиотека', exact: true }).click();
-  await expect(tree).toBeHidden();
-  await expect(page.getByRole('searchbox', { name: 'Поиск материалов' })).toBeVisible();
+  await page.locator('#close-inspector').click();
+  await expect(tree).toBeVisible();
   await expect(page.locator('.outline-pages')).toHaveCount(0);
-  await page.getByRole('tab', { name: 'Слои', exact: true }).click();
   await expect(section).toHaveAttribute('aria-expanded', 'true');
   await expect(title).toHaveAttribute('aria-selected', 'true');
   await tree

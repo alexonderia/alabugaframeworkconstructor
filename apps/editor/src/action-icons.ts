@@ -1,5 +1,7 @@
 import { el } from '@alabuga/framework/dom';
 export type ActionIcon =
+  | 'components'
+  | 'library'
   | 'cursor'
   | 'add'
   | 'more'
@@ -28,7 +30,13 @@ export type ActionIcon =
   | 'eye-off'
   | 'columns'
   | 'rows'
-  | 'grip';
+  | 'grip'
+  | 'reset'
+  | 'align-left'
+  | 'align-center'
+  | 'align-right'
+  | 'align-justify';
+// Content actions share the same compact icon geometry as canvas actions.
 /** Application actions use the public Framework button icon slot. */
 export function actionIcon(name: ActionIcon) {
   if (name === 'close') {
@@ -37,6 +45,13 @@ export function actionIcon(name: ActionIcon) {
     return icon;
   }
   const paths = {
+    components: [
+      'M7 2l4 4-4 4-4-4z',
+      'M17 2l4 4-4 4-4-4z',
+      'M7 12l4 4-4 4-4-4z',
+      'M17 12l4 4-4 4-4-4z',
+    ],
+    library: ['M3 7l9-5 9 5-9 5z', 'M3 12l9 5 9-5', 'M3 17l9 5 9-5'],
     cursor: ['M4 3l16 8-8 2-3 8z'],
     more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
     search: ['M20 20l-5-5', 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0'],
@@ -58,6 +73,11 @@ export function actionIcon(name: ActionIcon) {
     rows: ['M3 5h18', 'M3 12h18', 'M3 19h18'],
     grip: ['M8 4h.01M16 4h.01M8 12h.01M16 12h.01M8 20h.01M16 20h.01'],
     add: ['M12 5v14', 'M5 12h14'],
+    reset: ['M3 10a9 9 0 1 1 2 8', 'M3 3v7h7'],
+    'align-left': ['M4 5h16', 'M4 9h11', 'M4 13h16', 'M4 17h11', 'M4 21h16'],
+    'align-center': ['M4 5h16', 'M7 9h10', 'M4 13h16', 'M7 17h10', 'M4 21h16'],
+    'align-right': ['M4 5h16', 'M9 9h11', 'M4 13h16', 'M9 17h11', 'M4 21h16'],
+    'align-justify': ['M4 5h16', 'M4 9h16', 'M4 13h16', 'M4 17h16', 'M4 21h16'],
     info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M12 11v6', 'M12 7v.5'],
     chevron: ['M6 9l6 6 6-6'],
     fit: ['M8 3H3v5', 'M16 3h5v5', 'M3 16v5h5', 'M21 16v5h-5', 'M8 8h8v8H8z'],

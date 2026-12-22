@@ -41,22 +41,24 @@ for (const kind of ['page', 'presentation'] as const) {
       }
       await panel.locator('#close-inspector').click();
       await page.locator('#canvas [data-widget-id=style-button]').press('Enter');
-      const geometry = panel.locator('[data-setting=geometry] > summary');
-      await expect(geometry).toBeVisible();
-      expect(await geometry.evaluate(summaryStyle)).toEqual(baseline);
-      await geometry.click();
-      await expect(panel.locator('[data-setting=geometry]')).toHaveJSProperty('open', false);
-      await panel.locator('[data-setting=content] > summary').click();
+      const content = panel.locator('[data-setting=content] > summary');
+      await expect(content).toBeVisible();
+      expect(await content.evaluate(summaryStyle)).toEqual(baseline);
+      await content.click();
+      await expect(panel.locator('[data-setting=content]')).toHaveJSProperty('open', false);
+      await content.click();
       await panel.getByRole('textbox', { name: 'Текст кнопки', exact: true }).fill('Новая подпись');
       await expect
         .poll(async () => (await savedDocument(page)).pages[0].widgets[0].label)
         .toBe('Новая подпись');
       await panel.getByRole('radio', { name: 'Стиль', exact: true }).locator('..').click();
-      await expect(panel.locator('.property-group[data-setting=style] > summary')).toBeVisible();
+      await expect(
+        panel.getByRole('combobox', { name: 'Пресет оформления', exact: true }),
+      ).toBeVisible();
       await chooseOption(panel.getByLabel('Пресет оформления', { exact: true }), 'card');
       await expect(panel.locator('.property-group[data-setting=geometry]')).toHaveJSProperty(
         'open',
-        false,
+        true,
       );
       await panel.locator('summary').filter({ hasText: 'Выделение объекта' }).click();
       await chooseOption(panel.getByLabel('Выделение объекта', { exact: true }), 'outline');

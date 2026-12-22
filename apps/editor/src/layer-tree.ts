@@ -1,5 +1,6 @@
 import type { AFDocument, Widget } from '@alabuga/framework/schema';
 import { sectionDisplayName } from './section-name';
+import { templateInfo } from './template-metadata';
 
 export interface LayerNode {
   id: string;
@@ -35,15 +36,6 @@ export function documentLayers(
         children: [],
       });
       const children: LayerNode[] = [];
-      if (widget.title)
-        children.push(
-          field(
-            'title',
-            'Текст — Название блока',
-            '.af-widget__title .inline-editable',
-            widget.title,
-          ),
-        );
       if (widget.type === 'text')
         widget.content.forEach((block, index) => {
           const selector = `.af-prose > :nth-child(${index + 1})`;
@@ -252,13 +244,20 @@ export function documentLayers(
       ],
     };
   });
-  return {
+  const root: LayerNode = {
     id: 'document',
     label: `${doc.kind === 'page' ? 'Страница' : 'Презентация'} — ${doc.title}`,
     type: 'document',
     section: 0,
     children: sections,
   };
+  const names = templateInfo(doc)?.layerNames;
+  const label = (node: LayerNode) => {
+    if (names?.[node.id]) node.label = names[node.id];
+    node.children.forEach(label);
+  };
+  label(root);
+  return root;
 }
 
 export function filterLayers(nodes: LayerNode[], query: string): LayerNode[] {

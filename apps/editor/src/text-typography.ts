@@ -1,5 +1,8 @@
-import type { Widget } from '@alabuga/framework/schema';
-import { el, button } from './ui';
+import type { AFDocument, Widget } from '@alabuga/framework/schema';
+import { fontChoices, fontSelection, isFont } from './font-catalog';
+import { setWidgetFont } from './brand-fonts';
+import { templateInfo, editTemplateInfo } from './template-metadata';
+import { el, iconButton } from './ui';
 import { colorField, numberField, selectField } from './ui-fields';
 
 type TextWidget = Extract<Widget, { type: 'text' }>;
@@ -10,6 +13,8 @@ export function textTypography(
   widget: TextWidget,
   changed: () => void,
   refresh: () => void,
+  document: AFDocument,
+  editDocument?: (edit: (doc: AFDocument) => void) => boolean,
 ) {
   const group = el('fieldset', 'text-typography');
   group.append(el('legend', '', 'Типографика'));
@@ -48,20 +53,26 @@ export function textTypography(
       set(key, value),
     );
   };
-  selectField(
+  const selectedFont = fontSelection(
+    templateInfo(document)?.fontVariants?.[widget.id] ?? widget.textStyle?.family,
+  );
+  const font = selectField(
     group,
     'Шрифт',
-    widget.textStyle?.family ?? '',
-    {
-      '': 'Из композиции',
-      body: 'Alabuga Sans',
-      heading: 'Alabuga Heading',
-      arial: 'Arial',
-      georgia: 'Georgia',
-      monospace: 'Моноширинный',
+    selectedFont,
+    fontChoices(selectedFont, 'Из композиции'),
+    (value) => {
+      if (editDocument && (isFont(value) || templateInfo(document)?.fontVariants?.[widget.id])) {
+        const inspector = host.closest('.editor-inspector');
+        editDocument((doc) => setWidgetFont(doc, widget.id, value));
+        queueMicrotask(() =>
+          inspector?.querySelector<HTMLElement>('[role="combobox"][aria-label="Шрифт"]')?.focus(),
+        );
+      } else set('family', (value || undefined) as TextStyle['family']);
     },
-    (value) => set('family', (value || undefined) as TextStyle['family']),
   );
+  const legacyFont = font.querySelector<HTMLOptionElement>('option[value="legacy"]');
+  if (legacyFont) legacyFont.disabled = true;
 
   const sizeAndFace = el('div', 'settings-pair');
   number(sizeAndFace, 'size', 'Размер, px', 8, 160, 1);
@@ -71,13 +82,14 @@ export function textTypography(
   );
   group.append(sizeAndFace);
 
-  selectField(
+  const face = selectField(
     sizeAndFace,
     'Начертание',
     widget.textStyle?.face ?? '',
     { '': 'Из композиции', regular: 'Обычный', bold: 'Полужирный', italic: 'Курсив' },
     (value) => set('face', (value || undefined) as TextStyle['face']),
   );
+  face.closest('label')?.classList.add('typography-face');
 
   const spacing = el('div', 'settings-pair');
   number(spacing, 'lineHeight', 'Межстрочный интервал', 0.8, 3, 0.05);
@@ -104,13 +116,13 @@ export function textTypography(
   const alignmentButtons = el('div', 'property-segments property-alignments');
   alignmentButtons.setAttribute('role', 'group');
   alignmentButtons.setAttribute('aria-label', 'Выравнивание текста');
-  for (const [value, title] of [
-    ['left', 'Слева'],
-    ['center', 'Центр'],
-    ['right', 'Справа'],
-    ['justify', 'По ширине'],
+  for (const [value, title, glyph] of [
+    ['left', 'Слева', 'align-left'],
+    ['center', 'Центр', 'align-center'],
+    ['right', 'Справа', 'align-right'],
+    ['justify', 'По ширине', 'align-justify'],
   ]) {
-    const control = button(
+    const control = iconButton(
       title,
       () => {
         alignment.value = value;
@@ -118,6 +130,7 @@ export function textTypography(
         for (const node of alignmentButtons.querySelectorAll('button'))
           node.setAttribute('aria-pressed', String(node === control));
       },
+      glyph as 'align-left' | 'align-center' | 'align-right' | 'align-justify',
       'af-btn af-btn--clear af-btn--sm',
     );
     control.setAttribute('aria-pressed', String(alignment.value === value));
@@ -125,9 +138,22 @@ export function textTypography(
   }
   group.append(alignmentButtons, colorCell);
   group.append(
-    button(
+    iconButton(
       'Вернуть типографику по теме секции',
       () => {
+        if (templateInfo(document)?.fontVariants?.[widget.id] && editDocument) {
+          editDocument((doc) => {
+            const target = doc.pages.flatMap((s) => s.widgets).find((w) => w.id === widget.id)!;
+            if (target.type === 'text') delete target.textStyle;
+            if (target.style) {
+              delete target.style.size;
+              delete target.style.color;
+            }
+            delete target.align;
+            delete editTemplateInfo(doc).fontVariants![widget.id];
+          });
+          return;
+        }
         delete widget.textStyle;
         if (widget.style) {
           delete widget.style.size;
@@ -136,7 +162,8 @@ export function textTypography(
         delete widget.align;
         refresh();
       },
-      'af-btn af-btn--ghost',
+      'reset',
+      'af-btn af-btn--clear af-btn--sm content-action',
     ),
   );
 }

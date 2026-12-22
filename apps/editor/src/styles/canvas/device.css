@@ -1,11 +1,26 @@
-#canvas[data-device='mobile'] .af-page:not(.af-flow) > .af-panel {
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-auto-rows: auto !important;
+#canvas:is([data-device='tablet'], [data-device='mobile']) {
+  padding: 0;
 }
-#canvas[data-device='mobile'] .af-page:not(.af-flow) > .af-panel > .af-widget {
-  grid-column: 1 !important;
-  grid-row: auto !important;
-  height: calc(
-    var(--af-widget-rows) * var(--af-row-height) + (var(--af-widget-rows) - 1) * var(--af-panel-gap)
-  );
+@container af-page-viewport (max-width: 1023px) {
+  #canvas .af-page.af-flow:not(.af-layout-grid) {
+    padding: 96px 24px;
+  }
+  #canvas .af-page.af-flow.af-spacing--normal:not(.af-layout-grid) {
+    padding-block: 64px;
+  }
+  #canvas .af-page.af-flow.af-spacing--compact:not(.af-layout-grid) {
+    padding-block: 28px;
+  }
+  #canvas .af-page:not(.af-flow, .af-layout-grid) {
+    padding: 24px 0;
+  }
+}
+@container af-page-viewport (max-width: 639px) {
+  #canvas .af-page.af-flow:not(.af-layout-grid),
+  #canvas .af-page.af-flow.af-spacing--normal:not(.af-layout-grid) {
+    padding: 56px 20px;
+  }
+  #canvas .af-page.af-flow.af-spacing--compact:not(.af-layout-grid) {
+    padding: 24px 20px;
+  }
 }

@@ -3,6 +3,8 @@ import { sectionGuideSettings } from './layout-guides';
 import { type AFDocument, type Widget } from '@alabuga/framework/schema';
 import { frameworkDocument, markWidgetResized } from './template-metadata';
 import { holdBlockCursor } from './canvas-cursors';
+import { adaptiveDevice } from './adaptive-layout';
+import { adaptiveKeyboard, adaptivePointer } from './adaptive-handles';
 import { resizePosition, type ResizeDirection } from './block-geometry';
 import { gridRows, gridFrame, positionBounds } from '@alabuga/document-core';
 import { validateDocument, widgetRegistry } from '@alabuga/framework/schema';
@@ -123,6 +125,14 @@ export function bindWidgetHandle(
     if (!options.flush()) return;
     options.select(id, index);
     keyboardGroup = options.keyboardGroup?.(event);
+    if (adaptiveDevice(boxNow())) {
+      adaptiveKeyboard(boxNow(), index, id, delta, keyboardResize, multiplier, {
+        ...options,
+        change,
+      });
+      focus();
+      return;
+    }
     const mode = widgetLayout(boxNow());
     if (mode !== 'grid' && handle.classList.contains('edge-handle')) return;
     if (mode === 'auto') {
@@ -325,6 +335,13 @@ export function bindWidgetHandle(
       const box = boxNow(),
         panel = box.parentElement!,
         mode = widgetLayout(box);
+      if (adaptiveDevice(box)) {
+        adaptivePointer(event, box, index, id, resizing, options, () => {
+          if (options.surface && editing?.isConnected)
+            lastTextClick = { field: editing, time: performance.now() };
+        });
+        return;
+      }
       if (mode === 'auto') {
         options.canvas.releasePointerCapture(event.pointerId);
         options.status(layoutNote(mode));

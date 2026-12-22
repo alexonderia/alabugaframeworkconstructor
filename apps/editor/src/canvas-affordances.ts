@@ -1,8 +1,13 @@
 import { widgetLayout, layoutNote } from './widget-layout';
+import { controlHints } from './control-hints';
+import { adaptiveDevice } from './adaptive-layout';
 
 function fitBlockFrame(box: HTMLElement, bounds: DOMRect) {
+  const adaptive =
+    getComputedStyle(box).getPropertyValue('--constructor-adaptive-item').trim() === '1';
+  box.toggleAttribute('data-adaptive-position', adaptive);
   const surfaces =
-    box.hasAttribute('data-block-resized') || !bounds.width || !bounds.height
+    box.hasAttribute('data-block-resized') || adaptive || !bounds.width || !bounds.height
       ? []
       : [...box.querySelectorAll<HTMLElement>('[data-widget-frame]:not([hidden])')]
           .map((node) => node.getBoundingClientRect())
@@ -25,6 +30,14 @@ function fitBlockFrame(box: HTMLElement, bounds: DOMRect) {
 /** Keep controls at a usable screen size inside the visible canvas viewport. */
 export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
   const viewport = canvas.parentElement!;
+  const hints = controlHints(viewport, signal);
+  viewport.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.target instanceof Element && event.target.closest('.af-widget')) hints.hide();
+    },
+    { signal },
+  );
   let frame = 0;
   const layer = document.createElement('div');
   layer.className = 'canvas-widget-tools';
@@ -77,6 +90,7 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
   document.addEventListener('focusout', () => schedule(), { signal });
   const position = () => {
     frame = 0;
+    const canvasScale = canvas.getBoundingClientRect().width / canvas.offsetWidth || 1;
     const bounds = viewport.getBoundingClientRect(),
       left = Math.max(0, bounds.left) + 4,
       right = Math.min(innerWidth, bounds.right) - 4;
@@ -133,11 +147,52 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
         resizeControl.disabled = mode === 'auto';
         resizeControl.title = mode === 'grid' ? 'Изменить ширину и высоту блока' : layoutNote(mode);
       }
+      for (const handle of box.querySelectorAll<HTMLElement>(':scope > .boundary-handle')) {
+        const direction = handle.dataset.resizeDirection ?? 'se';
+        const horizontal = /[ew]/.test(direction),
+          vertical = /[ns]/.test(direction);
+        handle.dataset.hint =
+          mode === 'auto'
+            ? layoutNote(mode)
+            : `${handle.getAttribute('aria-label')}. Потяните, чтобы изменить ${horizontal && vertical ? 'ширину и высоту' : horizontal ? 'ширину' : 'высоту'}${mode === 'grid' ? '.' : ` только для ${mode === 'tablet' ? 'планшета' : 'телефона'}.`}`;
+        handle.removeAttribute('title');
+      }
       const visibleLeft = Math.max(left, rect.left + 4),
         visibleRight = Math.min(right, rect.right - 4);
       const clipped = visibleRight <= visibleLeft || rect.bottom < top || rect.top > bottom;
       const bar = bars.get(box);
       if (bar) {
+        let hint = bar.querySelector<HTMLElement>('.widget-layout-hint');
+        if (!hint) {
+          hint = document.createElement('span');
+          hint.className = 'widget-layout-hint';
+          hint.tabIndex = 0;
+          hint.setAttribute('role', 'img');
+          hint.dataset.info = '';
+          bar.prepend(hint);
+        }
+        const adaptive = adaptiveDevice(box);
+        const device =
+          adaptive === 'tablet' || mode === 'tablet'
+            ? 'Планшет'
+            : adaptive === 'mobile' || mode === 'stack'
+              ? 'Телефон'
+              : 'Компьютер';
+        const label = box.hasAttribute('data-block-resizing')
+          ? `${Math.round(rect.width / canvasScale)} × ${Math.round(rect.height / canvasScale)} px`
+          : mode === 'grid'
+            ? '↔ ↕ Двигать'
+            : mode === 'auto'
+              ? 'Авто'
+              : '↕ Порядок';
+        if (hint.textContent !== label) hint.textContent = label;
+        hint.setAttribute('aria-label', `Управление блоком: ${device}`);
+        hint.dataset.hint =
+          mode === 'grid'
+            ? `${device}: перетащите блок, чтобы переместить. Shift удерживает движение по одной оси. Края и углы меняют размер.${adaptive ? ' Расположение сохраняется только для этого формата.' : ''} Двойное нажатие открывает настройки.`
+            : mode === 'auto'
+              ? layoutNote(mode)
+              : `${device}: перетащите блок вверх или вниз, чтобы изменить порядок. Правый край меняет ширину, нижний — высоту. Двойное нажатие открывает настройки.`;
         bar.hidden = box !== owner || clipped;
         for (const control of bar.querySelectorAll<HTMLButtonElement>('button'))
           control.tabIndex = bar.hidden ? -1 : 0;
@@ -205,7 +260,7 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['class', 'style', 'hidden', 'data-block-resized'],
+    attributeFilter: ['class', 'style', 'hidden', 'data-block-resized', 'data-block-resizing'],
   });
   const scale = new MutationObserver(schedule);
   scale.observe(canvas, { attributes: true, attributeFilter: ['style'] });

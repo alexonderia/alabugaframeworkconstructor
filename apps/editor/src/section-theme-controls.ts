@@ -3,6 +3,7 @@ import { el, button } from './ui';
 import { colorField, numberField, selectField } from './ui-fields';
 import { editTemplateInfo, templateInfo } from './template-metadata';
 import type { SectionStyle } from './section-theme';
+import { fonts, fontChoices, fontSelection, isFont } from './font-catalog';
 
 export function sectionThemeControls(
   host: HTMLElement,
@@ -56,20 +57,28 @@ export function sectionThemeControls(
   }
   const typography = group('Типографика');
   typography.title = 'Авто — оформление из основы темы. Ручные настройки блоков сохраняются.';
-  selectField(
+  const selectedFont = fontSelection(style.fontVariant ?? style.family);
+  const font = selectField(
     typography,
     'Шрифт секции',
-    style.family ?? '',
-    {
-      '': 'Из основы темы',
-      body: 'Alabuga Sans',
-      heading: 'Alabuga Heading',
-      arial: 'Arial',
-      georgia: 'Georgia',
-      monospace: 'Моноширинный',
+    selectedFont,
+    fontChoices(selectedFont, 'Из основы темы'),
+    (value) => {
+      const next = { ...style };
+      delete next.fontVariant;
+      if (isFont(value)) {
+        next.fontVariant = value;
+        next.family = fonts[value].family;
+        delete next.face;
+      } else if (value) next.family = value as SectionStyle['family'];
+      else delete next.family;
+      commit((d) => {
+        (editTemplateInfo(d).sectionStyles ??= {})[id] = next;
+      });
     },
-    (v) => set('family', (v || undefined) as SectionStyle['family']),
   );
+  const legacyFont = font.querySelector<HTMLOptionElement>('option[value="legacy"]');
+  if (legacyFont) legacyFont.disabled = true;
   const sizes = el('div', 'settings-pair');
   typography.append(sizes);
   const spacing = el('div', 'settings-pair');

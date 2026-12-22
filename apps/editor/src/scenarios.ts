@@ -86,19 +86,28 @@ export function motionScenarios(host: HTMLElement, doc: AFDocument, index: numbe
         el('span', 'motion-symbol', w.type === 'text' ? 'T' : w.type === 'metric' ? w.value : '◈'),
       );
     row.append(
-      el('span', '', `${w.motion?.step ?? 0} · ${w.title || widgetRegistry[w.type].title}`),
+      el(
+        'span',
+        'motion-row-title',
+        `${w.motion?.step ?? 0} · ${w.title || widgetRegistry[w.type].title}`,
+      ),
     );
+    const actions = el('div', 'motion-row-actions');
     for (const [delta, label] of [
       [-1, '↑'],
       [1, '↓'],
     ] as const) {
-      const b = button(label, () => reorder(i, i + delta), 'context-button');
+      const b = button(
+        label,
+        () => reorder(i, i + delta),
+        'af-btn af-btn--clear af-btn--sm af-btn--icon motion-order',
+      );
       b.disabled = i + delta < 0 || i + delta >= ordered.length;
       b.setAttribute('aria-label', `${label} порядок ${i + 1}`);
-      row.append(b);
+      actions.append(b);
     }
     if (i)
-      row.append(
+      actions.append(
         button(
           'Вместе',
           () =>
@@ -106,9 +115,10 @@ export function motionScenarios(host: HTMLElement, doc: AFDocument, index: numbe
               const current = d.pages[index].widgets.find((x) => x.id === w.id)!;
               set(current, ordered[i - 1].motion?.step ?? 0, current.motion?.effect ?? 'fade');
             }),
-          'context-button',
+          'af-btn af-btn--ghost af-btn--sm motion-join',
         ),
       );
+    row.append(actions);
     wrap.append(row);
   });
   host.append(wrap);

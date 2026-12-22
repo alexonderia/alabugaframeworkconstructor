@@ -3,6 +3,7 @@ import test from 'node:test';
 import { importCompositions } from '../apps/editor/src/composition-file';
 import { placeUnplacedWidget } from '../apps/editor/src/sections';
 import { validateDocument } from '@alabuga/framework/schema';
+import { compositionCatalog } from '@alabuga/framework/compositions';
 import { documentContent } from '../apps/editor/src/document-content';
 import { checked, EditorModel, emptyDocument, findSpace } from '../apps/editor/src/model';
 import { importProject } from '../apps/editor/src/project-file/format';
@@ -17,10 +18,29 @@ import {
   getSectionTemplate,
   instantiateSection,
   templateRegistry,
+  sectionTemplates,
 } from '../apps/editor/src/templates';
 
 const image = 'data:image/png;base64,iVBORw0KGgo=';
 const assetId = 'a'.repeat(64);
+
+test('every presentation composition is available as a fresh valid site section', () => {
+  const site = sectionTemplates('page');
+  for (const [key] of compositionCatalog('presentation')) {
+    const template = site.find((entry) => entry.key === key);
+    assert.ok(template, key);
+    const section = instantiateSection(template);
+    assert.equal(template.kind, 'page');
+    assert.equal(section.composition, key);
+    assert.doesNotThrow(() => checked({ ...emptyDocument('page'), pages: [section] }), key);
+    assert.notEqual(section.id, instantiateSection(template).id);
+    if (key.startsWith('ds-')) {
+      assert.equal(section.appearance?.layout, 'flow');
+      assert.equal(section.chrome, undefined);
+    }
+  }
+  assert.equal(new Set(site.map((entry) => entry.key)).size, site.length);
+});
 
 test('collection import validates every entry, resolves images and preserves the input', () => {
   const section = getSectionTemplate('page', 'split').create();

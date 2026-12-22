@@ -15,9 +15,6 @@
 .composition-thumbnail .af-composition {
   min-height: 500px;
 }
-.composition-thumbnail .af-document {
-  container-type: normal;
-}
 .composition-thumbnail .af-deck__controls {
   display: none;
 }

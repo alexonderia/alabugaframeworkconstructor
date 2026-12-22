@@ -239,7 +239,7 @@ test('grid steps affect keyboard and pointer movement and remain editing prefere
   const grid = page.locator('.slide-grid');
   await expect(grid).toHaveAttribute('open');
   await grid.getByLabel('Колонки', { exact: true }).fill('16');
-  await grid.getByRole('button', { name: 'Применить сетку', exact: true }).click();
+  await grid.getByLabel('Колонки', { exact: true }).press('Tab');
   await expect.poll(async () => (await savedDocument(page)).pages[0].grid.columns).toBe(16);
   expect((await savedDocument(page)).pages[0].widgets[0].position).toEqual({
     col: 6,

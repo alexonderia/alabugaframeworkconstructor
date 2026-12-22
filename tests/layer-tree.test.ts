@@ -2,6 +2,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyDocument, createWidget } from '../apps/editor/src/model';
 import { documentLayers, filterLayers } from '../apps/editor/src/layer-tree';
+import { editTemplateInfo } from '../apps/editor/src/template-metadata';
+import { checked } from '../apps/editor/src/document-validation';
+import { duplicateSection } from '../apps/editor/src/sections';
+
+test('nested layer names survive validation and duplication without changing content', () => {
+  const doc = emptyDocument('page');
+  const cards = createWidget('cards', doc, 0);
+  if (cards.type !== 'cards') throw new Error();
+  doc.pages[0].widgets.push(cards);
+  editTemplateInfo(doc).layerNames = { [`card:${cards.id}:0`]: 'Команда проекта' };
+  const parsed = checked(JSON.parse(JSON.stringify(doc)));
+  const original = structuredClone(parsed.pages[0].widgets[0]);
+  duplicateSection(parsed, 0);
+  const copyId = parsed.pages[1].widgets[0].id;
+  assert.equal(documentLayers(parsed).children[1].children[0].children[0].label, 'Команда проекта');
+  assert.equal(parsed.templateInfo?.layerNames?.[`card:${copyId}:0`], 'Команда проекта');
+  assert.deepEqual(parsed.pages[0].widgets[0], original);
+});
 
 test('layer search retains semantic ancestors and identities survive renaming', () => {
   const doc = emptyDocument('page');

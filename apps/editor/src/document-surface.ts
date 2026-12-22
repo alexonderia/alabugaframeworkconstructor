@@ -3,7 +3,14 @@ import { assetsBaseUrl } from './framework-adapter';
 import { hydrate } from './storage';
 import { documentContent } from './document-content';
 import { sectionThemeCSS } from './section-theme';
+import { adaptiveLayoutCSS } from './adaptive-layout';
+import { inlineGoogleFonts } from './inline-google-fonts';
 import documentAlignment from './styles/document-alignment.css?raw';
+import {
+  standalonePresentationPages,
+  presentationPageVariables,
+  presentationPageRuntime,
+} from './presentation-page-styles';
 
 let runtime: Promise<{ css: string; script: string }> | undefined;
 export function standaloneRuntime() {
@@ -12,8 +19,8 @@ export function standaloneRuntime() {
     import('@alabuga/framework/standalone.js?raw'),
   ])
     .then(([css, script]) => ({
-      css: css.default + '\n' + documentAlignment,
-      script: script.default,
+      css: css.default + '\n' + documentAlignment + '\n' + standalonePresentationPages(css.default),
+      script: script.default + '\n' + presentationPageRuntime,
     }))
     .catch((e) => {
       runtime = undefined;
@@ -78,9 +85,9 @@ export function documentSurface(
     : 0;
   let deviceWidth = options.width;
   const fitWidth = () => {
-    const fixed = desktopWidth > 0 && deviceWidth === undefined;
-    frame.style.width = fixed ? desktopWidth + 'px' : '100%';
-    frame.style.zoom = fixed ? String(Math.min(1, host.clientWidth / desktopWidth)) : '1';
+    const fixedWidth = options.preserveDesktopFrame ? (deviceWidth ?? desktopWidth) : 0;
+    frame.style.width = fixedWidth ? fixedWidth + 'px' : '100%';
+    frame.style.zoom = fixedWidth ? String(Math.min(1, host.clientWidth / fixedWidth)) : '1';
   };
   fitWidth();
   const hostObserver = new ResizeObserver(fitWidth);
@@ -100,7 +107,15 @@ export function documentSurface(
     const [stored, source] = await Promise.all([hydrate(input), standaloneRuntime()]);
     abort.signal.throwIfAborted();
     const data = documentContent(stored);
-    const sourceCSS = source.css + '\n' + sectionThemeCSS(stored);
+    const sourceCSS = await inlineGoogleFonts(
+      source.css +
+        '\n' +
+        sectionThemeCSS(stored) +
+        '\n' +
+        adaptiveLayoutCSS(stored) +
+        '\n' +
+        presentationPageVariables(stored),
+    );
     const title = document.createElement('title');
     title.textContent = input.title;
     const load = new Promise<void>((resolve, reject) => {

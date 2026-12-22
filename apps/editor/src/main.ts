@@ -1,5 +1,7 @@
 import { showDialog, el, button, invocationTarget } from './ui';
 import { actionIcon } from './action-icons';
+import { copyCardStyles } from './card-styles';
+import { copyFontVariants } from './brand-fonts';
 import { editorCatalog } from './catalog';
 import { editorMarkup } from './editor-shell';
 import { editorCommands, labelEditorCommands, compactEditorQuery } from './editor-commands';
@@ -7,7 +9,8 @@ import { EditorCanvas } from './editor-canvas';
 import { EditorInspector } from './editor-inspector';
 import { compactToolbar } from './toolbar';
 import { editorNavigation } from './editor-navigation';
-import { loadSectionNames, renameSection } from './section-labels';
+import { loadSectionNames } from './section-labels';
+import type { LayerNode } from './layer-tree';
 import { storageDialog } from './storage-dialog';
 import { mountControls, disposeControls } from './component-lifecycle';
 import { frameworkDom as dom } from './framework-adapter';
@@ -24,7 +27,13 @@ import { captureFocus } from './focus';
 import { responsiveDrawer } from './responsive-drawer';
 import { readProjectFile } from './project-file';
 import { readViewState, writeViewState, type ViewState } from './view-state';
-import { frameworkDocument, markWidgetResized, templateInfo } from './template-metadata';
+import {
+  frameworkDocument,
+  markWidgetResized,
+  templateInfo,
+  editTemplateInfo,
+  copyLayerNames,
+} from './template-metadata';
 const openAI: typeof import('./ai/panel').openAI = (...args) =>
   import('./ai/panel').then((m) => m.openAI(...args));
 import { insertDraft } from '@alabuga/ai/commands';
@@ -46,6 +55,7 @@ import {
   projectVersion,
   ProjectConflictError,
   subscribeProjectChanges,
+  writeSetting,
 } from './storage';
 import { projectDialog } from './projects';
 import { createOutline } from './outline';
@@ -409,6 +419,9 @@ export async function mountEditor(
       pageIndex = index;
       commit((doc) => {
         doc.pages[index].widgets.push(copy);
+        copyLayerNames(doc, new Map([[id, copy.id]]));
+        copyCardStyles(doc, new Map([[id, copy.id]]));
+        copyFontVariants(doc, new Map([[id, copy.id]]));
         if (templateInfo(doc)?.resizedWidgets?.includes(id)) markWidgetResized(doc, copy.id);
       }, 'Блок скопирован.');
     } catch (e) {
@@ -422,19 +435,8 @@ export async function mountEditor(
       d.pages[index].widgets = d.pages[index].widgets.filter((w) => w.id !== id);
     }, 'Блок удалён. Можно отменить действие.');
   }
-  function sectionAction(action: 'copy' | 'delete' | 'up' | 'down' | 'rename', index: number) {
+  function sectionAction(action: 'copy' | 'delete' | 'up' | 'down', index: number) {
     if (!flush()) return;
-    if (action === 'rename') {
-      const doc = session.document;
-      renameSection(
-        session.projectId,
-        doc.pages[index].id,
-        sectionDisplayName(doc.pages[index], doc.kind, index),
-        sectionNames,
-        () => draw(),
-      );
-      return;
-    }
     const d = session.document;
     if (action === 'delete' && d.pages.length === 1) return;
     let next = index;
@@ -459,6 +461,38 @@ export async function mountEditor(
     } catch (e) {
       message((e as Error).message, true);
     }
+  }
+  function layerName(node: LayerNode) {
+    const source = session.document;
+    const sectionId = source.pages[node.section].id;
+    return node.id.startsWith('widget:')
+      ? (source.pages[node.section].widgets.find((w) => w.id === node.widget)?.title ?? '')
+      : node.type === 'section'
+        ? sectionNames[sectionId] || source.pages[node.section].title
+        : (templateInfo(source)?.layerNames?.[node.id] ?? '');
+  }
+  function renameNode(node: LayerNode, name: string) {
+    if (!flush()) return false;
+    const sectionId = session.document.pages[node.section].id;
+    const applied = commit((d) => {
+      const section = d.pages.find((p) => p.id === sectionId)!;
+      if (node.type === 'section') section.title = name;
+      else if (node.id.startsWith('widget:'))
+        section.widgets.find((w) => w.id === node.widget)!.title = name;
+      else {
+        const names = (editTemplateInfo(d).layerNames ??= {});
+        if (name) names[node.id] = name;
+        else delete names[node.id];
+      }
+    }, 'Название в структуре сохранено.');
+    if (applied && node.type === 'section') {
+      delete sectionNames[sectionId];
+      void writeSetting('section-names:' + session.projectId, sectionNames).catch((error) =>
+        message((error as Error).message, true),
+      );
+      draw();
+    }
+    return applied;
   }
   const commands = editorCommands(root, session.signal, (text) => message(text, true));
   const run = commands.bind;
@@ -644,9 +678,14 @@ export async function mountEditor(
       return;
     }
     canvas.dataset.device = select.value;
+    writeViewState(session.projectId, {
+      section: pageIndex,
+      device: select.value as ViewState['device'],
+      scroll: window.scrollY,
+    });
     zoomControls.reset();
     zoomControls.sync();
-    if (selected && !drawer.hidden) {
+    if (!drawer.hidden) {
       const doc = session.document;
       inspectorView.render(doc, doc.pages[pageIndex]);
     }
@@ -744,10 +783,13 @@ export async function mountEditor(
       return pageIndex === index && !selected;
     },
     name: (id) => sectionNames[id],
+    rename: renameNode,
+    currentName: layerName,
     background: (index) => {
       if (!flush()) return false;
       openInspector('', index);
       drawer.querySelector<HTMLButtonElement>('#slide-tab-background')?.click();
+      drawer.querySelector<HTMLButtonElement>('#section-tab-style')?.click();
       const group = drawer.querySelector<HTMLDetailsElement>(
         '[data-setting="slide-background"], [data-setting="section-background"]',
       );
@@ -960,7 +1002,7 @@ export async function mountEditor(
       'af-btn af-btn--secondary af-btn--sm ai-open',
     ),
   );
-  const back = button('← Проекты', () => navigate('/projects'), 'af-btn af-btn--ghost');
+  const back = button('← Проекты', () => navigate('/projects'), 'af-btn af-btn--ghost af-btn--sm');
   root.querySelector('.editor-brand')!.replaceWith(back);
   const retry = button(
     'Повторить сохранение',

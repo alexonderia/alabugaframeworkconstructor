@@ -25,6 +25,7 @@ test('basic section and text settings are visible and expanded controls survive 
   ).toBeVisible();
   await expect(style).toHaveAttribute('open');
   await expect(page.locator('.advanced-grid')).not.toHaveAttribute('open');
+  await page.locator('#section-tab-style').click();
   await chooseOption(page.getByLabel('Фирменная тема', { exact: true }), 'contrast');
   await expect(page.locator('#canvas .af-page').first()).toHaveClass(/af-theme--contrast/);
   await expect(style).toHaveAttribute('open');
@@ -38,11 +39,9 @@ test('basic section and text settings are visible and expanded controls survive 
   await expect(
     properties.getByRole('textbox', { name: 'Текст', exact: true }).first(),
   ).toBeVisible();
-  for (const setting of ['style', 'behavior', 'geometry']) {
-    await expect(properties.locator(`details[data-setting=${setting}]`)).not.toHaveAttribute(
-      'open',
-    );
-  }
+  for (const setting of ['style', 'behavior'])
+    await expect(properties.locator(`details[data-setting=${setting}]`)).toBeHidden();
+  await expect(properties.locator('details[data-setting=geometry]')).toBeVisible();
   await expect(properties.getByLabel('Буквица', { exact: true }).first()).toBeHidden();
   await page.screenshot({ path: info.outputPath('text-settings-desktop.png') });
   await properties.getByText('Параметры абзаца', { exact: true }).first().click();
@@ -128,8 +127,7 @@ test('site text formatting and link spacing survive reload, preview, and HTML ex
   const block = page.locator('#canvas [data-widget-id=audit-text-a]');
   await block.press('Enter');
   const properties = page.locator('#properties');
-  await properties.locator('details[data-setting=content] > summary').click();
-  await properties.locator('details[data-setting=style] > summary').click();
+  await properties.getByRole('radio', { name: 'Стиль', exact: true }).locator('..').click();
   await page.evaluate(() => {
     window.addEventListener('click', (event) => {
       if ((event.target as Element).closest('.af-select-list [role="option"]'))
@@ -137,7 +135,7 @@ test('site text formatting and link spacing survive reload, preview, and HTML ex
     });
   });
   const font = properties.getByRole('combobox', { name: 'Шрифт', exact: true });
-  await chooseOption(font, 'georgia');
+  await chooseOption(font, 'alabuga-regular');
   await expect(page.locator('body')).toHaveAttribute(
     'data-select-option-default-prevented',
     'true',
@@ -152,14 +150,14 @@ test('site text formatting and link spacing survive reload, preview, and HTML ex
   );
   await properties.getByLabel('Межстрочный интервал', { exact: true }).fill('1.5');
   await properties.getByLabel('Межбуквенный интервал, px', { exact: true }).fill('1');
-  await chooseOption(
-    properties.getByRole('combobox', { name: 'Выравнивание текста', exact: true }),
-    'center',
-  );
+  await properties
+    .getByRole('group', { name: 'Выравнивание текста', exact: true })
+    .getByRole('button', { name: 'Центр', exact: true })
+    .click();
 
   const verify = async (target: typeof block) => {
     const paragraph = target.locator('.af-prose > p');
-    await expect(paragraph).toHaveCSS('font-family', /Georgia/);
+    await expect(paragraph).toHaveCSS('font-family', /Alabuga Sans Regular/);
     await expect(paragraph).toHaveCSS('font-size', '22px');
     await expect(paragraph).toHaveCSS('color', 'rgb(36, 56, 87)');
     await expect(paragraph).toHaveCSS('font-style', 'italic');

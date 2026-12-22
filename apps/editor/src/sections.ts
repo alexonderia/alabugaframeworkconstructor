@@ -1,4 +1,6 @@
 import type { AFDocument, Section } from '@alabuga/framework/schema';
+import { copyCardStyles } from './card-styles';
+import { copyFontVariants } from './brand-fonts';
 import { checked } from './document-validation';
 import { copySection, findSpace, retargetSection, uid } from './model';
 import {
@@ -6,6 +8,7 @@ import {
   markWidgetResized,
   sectionTemplateRef,
   templateInfo,
+  copyLayerNames,
 } from './template-metadata';
 import { sectionSlots, setSectionTemplate, type SectionTemplate } from './templates';
 import { hasSectionGrid, documentGrid } from './document-grid';
@@ -105,11 +108,32 @@ export function placeUnplacedWidget(
 export function duplicateSection(document: AFDocument, index: number) {
   const source = document.pages[index];
   const copy = copySection(source);
+  copyCardStyles(document, new Map(source.widgets.map((w, i) => [w.id, copy.widgets[i].id])));
+  copyFontVariants(document, new Map(source.widgets.map((w, i) => [w.id, copy.widgets[i].id])));
+  copyLayerNames(
+    document,
+    new Map([
+      [source.id, copy.id],
+      ...source.widgets.map((widget, i): [string, string] => [widget.id, copy.widgets[i].id]),
+    ]),
+  );
   const resized = new Set(templateInfo(document)?.resizedWidgets);
   source.widgets.forEach((widget, i) => {
     if (resized.has(widget.id)) markWidgetResized(document, copy.widgets[i].id);
   });
   const style = templateInfo(document)?.sectionStyles?.[source.id];
+  const adaptive = templateInfo(document)?.adaptiveLayouts?.[source.id];
+  if (adaptive) {
+    const layouts = structuredClone(adaptive);
+    for (const frame of Object.values(layouts))
+      if (frame)
+        frame.widgets = Object.fromEntries(
+          source.widgets.flatMap((widget, i) =>
+            frame.widgets[widget.id] ? [[copy.widgets[i].id, frame.widgets[widget.id]]] : [],
+          ),
+        );
+    (editTemplateInfo(document).adaptiveLayouts ??= {})[copy.id] = layouts;
+  }
   if (style) (editTemplateInfo(document).sectionStyles ??= {})[copy.id] = structuredClone(style);
   const guides = templateInfo(document)?.layoutGuides?.sections[source.id];
   if (guides) editTemplateInfo(document).layoutGuides!.sections[copy.id] = structuredClone(guides);

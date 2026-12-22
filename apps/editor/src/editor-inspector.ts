@@ -12,7 +12,15 @@ import { saveCompositionDialog } from './composition-library';
 import { restoreUnplaced, placeUnplacedWidget } from './sections';
 import { widgetRegistry } from '@alabuga/framework/schema';
 import { sectionDisplayName } from './section-name';
-import { markWidgetResized, templateInfo } from './template-metadata';
+import { markWidgetResized, templateInfo, editTemplateInfo } from './template-metadata';
+import {
+  adaptiveDevice,
+  adaptiveGrid,
+  adaptivePosition,
+  captureAdaptive,
+  saveAdaptive,
+} from './adaptive-layout';
+import { positionBounds } from '@alabuga/document-core';
 import {
   applyStandardGrid,
   gridFrameFields,
@@ -361,7 +369,11 @@ export class EditorInspector {
     this.drawer.dataset.inspectorView = documentMode ? 'document' : selected ? 'block' : 'section';
     this.drawer.toggleAttribute('data-compact-settings', !documentMode);
     this.sectionAdvanced.hidden =
-      Boolean(selected) || documentMode || preview || doc.kind !== 'page';
+      Boolean(selected) ||
+      documentMode ||
+      preview ||
+      doc.kind !== 'page' ||
+      this.get('design-settings').dataset.sectionTab === 'style';
     this.sectionExtras.hidden = this.sectionAdvanced.hidden;
     this.get('inspector-title').textContent = documentMode
       ? 'Документ'
@@ -369,7 +381,7 @@ export class EditorInspector {
         ? 'Настройки блока'
         : doc.kind === 'presentation'
           ? 'Настройки слайда'
-          : 'Секция сайта';
+          : 'Секция';
     if (!keepProperties && syncGrid) {
       this.loadGridDraft(active, doc.kind);
       this.gridFeedback.textContent = '';
@@ -388,6 +400,12 @@ export class EditorInspector {
         pageIndex,
         (edit) => this.actions.change(edit, 'Настройки сохранены.'),
         {
+          device: this.canvas.dataset.device as 'desktop' | 'tablet' | 'mobile',
+          setDevice: (device) => {
+            const select = this.get<HTMLSelectElement>('device');
+            select.value = device;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+          },
           fit: () => this.actions.fit(false),
           fitAll: () => this.actions.fit(true),
           editWidget: (id) => this.actions.openInspector(id, pageIndex),
@@ -413,26 +431,81 @@ export class EditorInspector {
     this.actions.stateChanged();
     this.flushDraft = () => true;
     const w = active.widgets.find((w) => w.id === selected);
+    const box = w ? this.canvas.querySelector<HTMLElement>(dom.widgetById(selected)) : null;
+    const device = box ? adaptiveDevice(box) : undefined;
+    const adaptiveFrame = device && box ? captureAdaptive(box.parentElement!) : undefined;
+    const inspectorDocument = device && adaptiveFrame ? structuredClone(doc) : doc;
+    if (device && adaptiveFrame)
+      inspectorDocument.pages[pageIndex].grid = adaptiveGrid(active, device, adaptiveFrame.width);
+    const inspectorWidget =
+      w && device && adaptiveFrame
+        ? { ...w, position: adaptivePosition(active, device, adaptiveFrame, w.id) }
+        : w;
     (this.drawer.querySelector('.page-settings') as HTMLElement).hidden =
       !!w || preview || doc.kind === 'presentation';
     if (w && !preview)
-      this.flushDraft = properties(this.host, w, {
-        document: doc,
+      this.flushDraft = properties(this.host, inspectorWidget!, {
+        document: inspectorDocument,
+        positionUnit: device ? 'px' : undefined,
+        positionContext:
+          device === 'tablet' ? 'Планшет' : device === 'mobile' ? 'Телефон' : undefined,
+        resetLayout: device
+          ? () =>
+              this.actions.change((d) => {
+                const layouts = editTemplateInfo(d).adaptiveLayouts?.[active.id];
+                if (layouts) delete layouts[device];
+              }, 'Автокомпоновка восстановлена.')
+          : undefined,
         editDocument: (edit) => this.actions.change(edit, 'Настройки окна сохранены.'),
         layout: () =>
           widgetLayout(this.canvas.querySelector<HTMLElement>(dom.widgetById(selected))!),
-        current: () =>
-          this.actions
+        current: () => {
+          const widget = this.actions
             .document()
             .pages[this.actions.context().section].widgets.find(
               (widget) => widget.id === this.actions.context().selected,
-            )!,
-        columns: active.grid.columns,
-        apply: (next) =>
-          this.actions.change(
+            )!;
+          const live = this.canvas.querySelector<HTMLElement>(dom.widgetById(selected));
+          return device && live
+            ? {
+                ...widget,
+                position: adaptivePosition(
+                  active,
+                  device,
+                  captureAdaptive(live.parentElement!),
+                  selected,
+                ),
+              }
+            : widget;
+        },
+        columns: inspectorDocument.pages[pageIndex].grid.columns,
+        apply: (next) => {
+          const live = this.canvas.querySelector<HTMLElement>(dom.widgetById(selected));
+          const frame = device && live ? captureAdaptive(live.parentElement!) : undefined;
+          return this.actions.change(
             (d) => {
               const i = d.pages[pageIndex].widgets.findIndex((x) => x.id === next.id);
               const previous = d.pages[pageIndex].widgets[i];
+              if (device && frame) {
+                const rect = positionBounds(
+                  adaptiveGrid(active, device, frame.width),
+                  next.position,
+                  frame.width,
+                );
+                const current = frame.widgets[next.id];
+                if (
+                  Math.abs(rect.x - current.x) > 0.01 ||
+                  Math.abs(rect.y - current.y) > 0.01 ||
+                  Math.abs(rect.width - current.width) > 0.01 ||
+                  Math.abs(rect.height - current.height) > 0.01
+                )
+                  saveAdaptive(d, active.id, device, frame, next.id, rect);
+                d.pages[pageIndex].widgets[i] = {
+                  ...structuredClone(next),
+                  position: previous.position,
+                };
+                return;
+              }
               if (
                 previous.position.width !== next.position.width ||
                 previous.position.height !== next.position.height ||
@@ -443,7 +516,8 @@ export class EditorInspector {
             },
             'Сохранено.',
             true,
-          ),
+          );
+        },
         remove: () => this.actions.removeWidget(),
         duplicate: () => this.actions.duplicateWidget(),
         error: (t) => this.actions.status(t, true),
@@ -659,6 +733,11 @@ export class EditorInspector {
       !documentMode &&
       this.actions.document().kind === 'page'
     ) {
+      const invalid = this.get('design-settings').querySelector<HTMLInputElement>('input:invalid');
+      if (invalid) {
+        invalid.reportValidity();
+        return false;
+      }
       if (!this.get<HTMLFormElement>('settings').reportValidity()) return false;
       const p = this.actions.document().pages[pageIndex];
       if (

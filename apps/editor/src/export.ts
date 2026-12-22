@@ -3,6 +3,9 @@ import { hydrate } from './storage';
 import { standaloneRuntime } from './document-surface';
 import { documentContent } from './document-content';
 import { sectionThemeCSS } from './section-theme';
+import { adaptiveLayoutCSS } from './adaptive-layout';
+import { presentationPageVariables } from './presentation-page-styles';
+import { inlineGoogleFonts } from './inline-google-fonts';
 export function projectFilename(title: string, extension: 'html' | 'json') {
   return (
     (title
@@ -53,7 +56,17 @@ export async function exportHTML(input: AFDocument) {
   ]);
   const hydrated = await hydrate(input);
   return renderExport(documentContent(hydrated), {
-    runtime: { ...runtime, css: runtime.css + '\n' + sectionThemeCSS(hydrated) },
+    runtime: {
+      ...runtime,
+      css:
+        runtime.css +
+        '\n' +
+        (await inlineGoogleFonts(sectionThemeCSS(hydrated))) +
+        '\n' +
+        adaptiveLayoutCSS(hydrated) +
+        '\n' +
+        presentationPageVariables(hydrated),
+    },
     assetsBaseUrl: new URL('../assets/', location.href).href,
   });
 }

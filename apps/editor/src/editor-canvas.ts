@@ -72,6 +72,31 @@ export class EditorCanvas {
     signal: AbortSignal,
   ) {
     installCanvasCursors(elements.canvas);
+    // Surface gestures capture the pointer on the canvas, so a double click
+    // over a non-text block can be dispatched to the canvas itself.
+    elements.canvas.addEventListener(
+      'dblclick',
+      (event) => {
+        const target =
+          event.target === elements.canvas
+            ? document.elementFromPoint(event.clientX, event.clientY)
+            : event.target instanceof Element
+              ? event.target
+              : null;
+        if (target?.closest('.widget-tools,.widget-handle,.image-change,input,textarea,select'))
+          return;
+        const box = target?.closest<HTMLElement>(dom.widgets);
+        if (!box || !elements.canvas.contains(box)) return;
+        const id = box.dataset.widgetId!;
+        const index = this.actions
+          .document()
+          .pages.findIndex((page) => page.widgets.some((widget) => widget.id === id));
+        if (index < 0) return;
+        if (event.target === elements.canvas) event.preventDefault();
+        this.actions.openInspector(id, index);
+      },
+      { signal: this.lifetime.signal, capture: true },
+    );
     elements.canvas.addEventListener(
       'canvas-notice',
       (event) => {
@@ -310,7 +335,14 @@ export class EditorCanvas {
               }),
             );
             box.addEventListener('dblclick', (event) => {
-              const field = (event.target as HTMLElement).closest<HTMLElement>('[contenteditable]');
+              const target = event.target as HTMLElement;
+              if (
+                target.closest('.widget-tools,.widget-handle,.image-change,input,textarea,select')
+              )
+                return;
+              event.preventDefault();
+              event.stopPropagation();
+              const field = target.closest<HTMLElement>('[contenteditable]');
               if (!field) return;
               box.dataset.textEditing = 'true';
               field.focus({ preventScroll: true });
@@ -324,6 +356,10 @@ export class EditorCanvas {
                 selection?.collapse(node, caret?.offset ?? range?.startOffset ?? 0);
               } else if (!selection?.isCollapsed || !field.contains(selection.anchorNode)) {
                 selection?.collapse(field, 0);
+              }
+              if (field.isConnected) {
+                box.dataset.textEditing = 'true';
+                field.focus({ preventScroll: true });
               }
             });
             box.addEventListener('focusout', (event) => {

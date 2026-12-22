@@ -8,7 +8,7 @@ import {test,expect} from '@playwright/test';
 const doc=savedDocument;
 test.beforeEach(async({page})=>{await openEditor(page);await page.locator('.project-menu summary').click();await chooseNewProject(page, 'new-page');await openBlockCatalog(page);await page.locator('[data-add=text]').click();await page.locator('#canvas .af-widget').hover();await page.getByRole('button',{name:'Настройки блока',exact:true}).click()});
 test('autosave finishes after blur, unchanged events and apply',async({page})=>{
- const title=page.getByLabel('Название блока',{exact:true});await title.fill('Автосохранение');await expect.poll(async()=>(await doc(page)).pages[0].widgets[0].title).toBe('Автосохранение');await title.blur();await expect(page.locator('#save-state')).toHaveText('Сохранено');
+ const title=page.getByLabel('Текст',{exact:true}).first();await title.fill('Автосохранение');await expect.poll(async()=>(await doc(page)).pages[0].widgets[0].content[0].text).toBe('Автосохранение');await title.blur();await expect(page.locator('#save-state')).toHaveText('Сохранено');
  await chooseOption(page.getByLabel('Новый фрагмент',{exact:true}),'heading');await expect(page.locator('#save-state')).toHaveText('Сохранено');await settledProperties(page);await expect(page.locator('#save-state')).toHaveText('Сохранено');await page.locator('#close-inspector').click();await expect(page.locator('#inspector')).not.toBeVisible();
 });
 test('invalid native input ends pending and can be corrected or discarded',async({page})=>{

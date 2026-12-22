@@ -1,3 +1,4 @@
+import { renameBlock } from './layer-name-helper';
 import { openBlockCatalog } from './block-catalog-helper';
 import {test,expect,type Page} from '@playwright/test';
 import {readFile,mkdir} from 'node:fs/promises';
@@ -10,7 +11,7 @@ async function capture(page:Page,name:string,engine:string){const directory=`art
 test('inspector keeps canvas text when another property is changed',async({page})=>{
  await fixture(page);const box=page.locator('#canvas [data-widget-id="audit-text-a"]');await box.focus();await box.press('Enter');
  const inline=box.getByRole('textbox',{name:'Текст на странице',exact:true}).first();await inline.fill('Текст, изменённый непосредственно на холсте.');
- await page.getByLabel('Название блока',{exact:true}).fill('Новое название');await page.getByLabel('Название блока',{exact:true}).blur();
+ await renameBlock(page, 'Новое название', 'audit-text-a');
  await expect.poll(async()=>(await portable(page)).pages[0].widgets[0].title).toBe('Новое название');
  expect((await portable(page)).pages[0].widgets[0].content[0].text).toBe('Текст, изменённый непосредственно на холсте.');await expect(inline).toHaveText('Текст, изменённый непосредственно на холсте.');
 });
@@ -23,9 +24,9 @@ test('cancelled resizing restores the visible block and clears positioning guide
 
 test('a pending inspector edit does not consume the first resize gesture',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await fixture(page);const box=page.locator('#canvas [data-widget-id="audit-text-a"]');await box.focus();await box.press('Enter');const before=(await portable(page)).pages[0].widgets[0].position;
- const handle=box.locator('.resize-handle');await expect(handle).toBeVisible();const r=(await handle.boundingBox())!;await page.getByLabel('Название блока',{exact:true}).fill('Сохранено перед жестом');
+ const handle=box.locator('.resize-handle');await expect(handle).toBeVisible();const r=(await handle.boundingBox())!;await page.getByLabel('Текст',{exact:true}).first().fill('Сохранено перед жестом');
  await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2,r.y+r.height/2+80,{steps:4});await page.mouse.up();
- await expect.poll(async()=>(await portable(page)).pages[0].widgets[0].position.height).toBe(before.height+1);expect((await portable(page)).pages[0].widgets[0].title).toBe('Сохранено перед жестом');await expect(box.locator('..')).not.toHaveClass(/is-positioning/);
+ await expect.poll(async()=>(await portable(page)).pages[0].widgets[0].position.height).toBe(before.height+1);expect((await portable(page)).pages[0].widgets[0].content[0].text).toBe('Сохранено перед жестом');await expect(box.locator('..')).not.toHaveClass(/is-positioning/);
 });
 
 test('responsive handles change visible width and order instead of invisible grid values',async({page},info)=>{

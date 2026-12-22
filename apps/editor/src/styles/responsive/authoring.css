@@ -69,10 +69,6 @@
   .is-preview .editor-canvas {
     min-width: 0 !important;
   }
-  .is-preview .editor-canvas .af-document--page .af-panel {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-auto-rows: auto !important;
-  }
 }
 @media print {
   .editor-header,

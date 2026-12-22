@@ -1,4 +1,5 @@
 import { elementDesign } from './element-design';
+import { collectionEditor } from './collection-editor';
 import { sectionThemeControls } from './section-theme-controls';
 import { textTypography } from './text-typography';
 import { layoutChooser } from './layout-chooser';
@@ -32,6 +33,8 @@ import {
 } from './grid-settings';
 import { applyInheritedGrid } from './document-grid';
 import { applyGuideDraft } from './guide-controls';
+import { sectionResponsive } from './section-responsive';
+import type { ViewState } from './view-state';
 type Change = () => void;
 const themes = Object.fromEntries(
   stylePresets.flatMap((preset) => ('theme' in preset ? [[preset.theme, preset.title]] : [])),
@@ -81,8 +84,9 @@ export function widgetDesign(
     fn();
     changed();
   };
-  if (w.type === 'text' && doc.kind === 'page') textTypography(host, w, changed, refresh);
-  elementDesign(host, w, doc, changed, refresh);
+  if (w.type === 'text' && doc.kind === 'page')
+    textTypography(host, w, changed, refresh, doc, editDocument);
+  elementDesign(host, w, doc, changed, refresh, editDocument);
   for (const [key, title] of [
     ['tabletOrder', 'Порядок на планшете'],
     ['mobileOrder', 'Порядок на телефоне'],
@@ -310,62 +314,46 @@ export function widgetDesign(
     draw();
   }
   if (w.type === 'cards' || w.type === 'gallery') {
-    const list = el('div');
-    list.dataset.propertyGroup = 'content';
-    host.append(list);
-    const draw = () => {
-      list.replaceChildren();
-      w.items.forEach((item, i) => {
-        const group = el('fieldset', 'block-editor');
-        group.append(el('legend', '', `Элемент ${i + 1}`));
-        if ('title' in item) {
-          input(group, 'Заголовок карточки', item.title, (v) => update(() => (item.title = v)));
-          input(group, 'Текст карточки', item.text, (v) => update(() => (item.text = v)), true);
-        } else {
-          input(
-            group,
-            'Адрес изображения галереи',
-            item.src.startsWith('data:') ? '' : item.src,
-            (v) => update(() => (item.src = v)),
-          );
-          upload(group, 'Загрузить в галерею', (src) => update(() => (item.src = src)), error);
-          input(group, 'Описание изображения галереи', item.alt, (v) =>
-            update(() => (item.alt = v)),
-          );
-          input(group, 'Подпись галереи', item.caption, (v) => update(() => (item.caption = v)));
-        }
-        const remove = button(
-          'Удалить элемент',
-          () => {
-            w.items.splice(i, 1);
-            draw();
-            changed();
-          },
-          'af-btn af-btn--ghost af-btn--sm',
+    collectionEditor(host, w, changed, (group, item) => {
+      if ('title' in item) {
+        const heading = input(group, 'Заголовок карточки', item.title, (v) =>
+          update(() => (item.title = v)),
         );
-        remove.disabled = w.items.length === 1;
-        group.append(remove);
-        list.append(group);
-      });
-      const add = button(
-        'Добавить элемент',
-        () => {
-          if (w.type === 'cards') w.items.push({ title: 'Новый аргумент', text: 'Описание' });
-          else
-            w.items.push({ src: '../assets/brand-landscape.svg', alt: 'Изображение', caption: '' });
-          draw();
-          changed();
-        },
-        'af-btn af-btn--ghost af-btn--sm',
-      );
-      add.disabled = w.items.length >= 6;
-      list.append(add);
-    };
-    draw();
+        const text = input(
+          group,
+          'Текст карточки',
+          item.text,
+          (v) => update(() => (item.text = v)),
+          true,
+        );
+        (text as HTMLTextAreaElement).rows = 3;
+        text.classList.add('af-textarea--sm');
+        for (const [control, title] of [
+          [heading, 'Заголовок'],
+          [text, 'Описание'],
+        ] as const) {
+          const label = control.closest<HTMLElement>('label')!;
+          label.dataset.explained = 'true';
+          label.querySelector<HTMLElement>('.af-label')!.textContent = title;
+        }
+      } else {
+        input(
+          group,
+          'Адрес изображения галереи',
+          item.src.startsWith('data:') ? '' : item.src,
+          (v) => update(() => (item.src = v)),
+        );
+        upload(group, 'Загрузить в галерею', (src) => update(() => (item.src = src)), error);
+        input(group, 'Описание изображения галереи', item.alt, (v) => update(() => (item.alt = v)));
+        input(group, 'Подпись галереи', item.caption, (v) => update(() => (item.caption = v)));
+      }
+    });
   }
 }
 
 type SlideTools = {
+  device?: ViewState['device'];
+  setDevice?: (device: ViewState['device']) => void;
   editWidget: (id: string) => void;
   addTemplate: () => void;
   preview: () => void;
@@ -525,6 +513,71 @@ export function sectionDesign(
     index,
     commit,
   );
+  const navigation = el('div', 'section-settings-tabs');
+  navigation.setAttribute('role', 'tablist');
+  navigation.setAttribute('aria-label', 'Настройки секции');
+  const structurePanel = el('div', 'section-settings-panel');
+  const stylePanel = el('div', 'section-settings-panel');
+  const responsive = tools.setDevice
+    ? sectionResponsive(
+        doc,
+        index,
+        commit,
+        {
+          device: tools.device ?? 'desktop',
+          setDevice: tools.setDevice,
+          editWidget: tools.editWidget,
+        },
+        opened,
+      )
+    : undefined;
+  if (responsive) structurePanel.append(responsive.group);
+  structurePanel.append(structure.parentElement!);
+  stylePanel.append(style.parentElement!, background.parentElement!);
+  const advanced = host.parentElement?.querySelector<HTMLElement>('.advanced-grid');
+  const controls = new Map<string, HTMLButtonElement>();
+  const activate = (key: string) => {
+    host.dataset.sectionTab = key;
+    structurePanel.hidden = key !== 'properties';
+    stylePanel.hidden = key !== 'style';
+    if (advanced) advanced.hidden = key !== 'properties';
+    extras.hidden = key !== 'properties';
+    for (const [name, control] of controls) {
+      control.setAttribute('aria-selected', String(name === key));
+      control.tabIndex = name === key ? 0 : -1;
+    }
+  };
+  for (const [key, title, panel] of [
+    ['properties', 'Свойства', structurePanel],
+    ['style', 'Стиль', stylePanel],
+  ] as const) {
+    const control = button(title, () => activate(key), 'af-btn af-btn--clear section-settings-tab');
+    control.id = 'section-tab-' + key;
+    panel.id = 'section-panel-' + key;
+    control.setAttribute('role', 'tab');
+    control.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', control.id);
+    controls.set(key, control);
+    navigation.append(control);
+    control.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next =
+        event.key === 'Home'
+          ? 'properties'
+          : event.key === 'End'
+            ? 'style'
+            : key === 'properties'
+              ? 'style'
+              : 'properties';
+      activate(next);
+      controls.get(next)!.focus();
+    });
+  }
+  if (responsive) host.append(responsive.switcher);
+  host.append(navigation, structurePanel, stylePanel);
+  activate(host.dataset.sectionTab === 'style' ? 'style' : 'properties');
 }
 
 function sectionTemplatesControls(

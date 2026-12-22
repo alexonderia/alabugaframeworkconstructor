@@ -1,0 +1,35 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { emptyDocument, createWidget, EditorModel } from '../apps/editor/src/model';
+import { checked } from '../apps/editor/src/document-validation';
+import { editTemplateInfo } from '../apps/editor/src/template-metadata';
+import { cardStyle, cardStylesCSS } from '../apps/editor/src/card-styles';
+import { copyWidget, pasteWidget } from '../apps/editor/src/widget-clipboard';
+import { duplicateSection } from '../apps/editor/src/sections';
+
+test('card preset survives validation, undo, duplication and clipboard without changing content', () => {
+  const doc = emptyDocument('page');
+  const widget = createWidget('cards', doc, 0);
+  doc.pages[0].widgets = [widget];
+  const before = structuredClone(widget);
+  const model = new EditorModel(doc);
+  model.change((d) => ((editTemplateInfo(d).cardStyles ??= {})[widget.id] = 'numbered-blue'));
+  assert.equal(cardStyle(model.document, widget.id), 'numbered-blue');
+  model.undo();
+  assert.equal(cardStyle(model.document, widget.id), 'default');
+  model.redo();
+  const parsed = checked(JSON.parse(JSON.stringify(model.document)));
+  duplicateSection(parsed, 0);
+  assert.equal(cardStyle(parsed, parsed.pages[1].widgets[0].id), 'numbered-blue');
+  const pasted = pasteWidget(parsed, 1, copyWidget(parsed, 0, widget.id)!)!;
+  assert.equal(cardStyle(pasted.document, pasted.id), 'numbered-blue');
+  assert.deepEqual(parsed.pages[0].widgets[0], before);
+  assert.match(cardStylesCSS(parsed), /af-feature__number/);
+  const invalid = structuredClone(parsed);
+  (invalid.templateInfo!.cardStyles as Record<string, string>)[widget.id] = 'unknown';
+  assert.throws(() => checked(invalid));
+  parsed.pages[0].composition = 'ds-goals';
+  editTemplateInfo(parsed).cardStyles![widget.id] = 'default';
+  duplicateSection(parsed, 0);
+  assert.equal(cardStyle(parsed, parsed.pages[1].widgets[0].id), 'default');
+});

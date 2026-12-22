@@ -3,6 +3,8 @@ import { el } from '@alabuga/framework/dom';
 /** Fit the complete composition into a padded preview without changing its layout. */
 export function compositionPreview(host: HTMLElement, doc: AFDocument) {
   const inner = el('div');
+  if (doc.kind === 'page' && doc.pages[0]?.composition?.startsWith('ds-'))
+    inner.style.width = (doc.pages[0].grid.frame?.width ?? 1920) + 'px';
   host.classList.add('composition-thumbnail');
   host.inert = true;
   host.setAttribute('aria-hidden', 'true');

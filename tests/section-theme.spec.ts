@@ -65,6 +65,7 @@ test('section theme inherits on canvas, after reload, in preview and standalone 
     'rgb(17, 34, 51)',
   );
   await page.locator('#page-settings-open').click();
+  await page.locator('#section-tab-style').click();
   await expect(page.locator('[data-setting=section-theme-defaults]')).toHaveCount(0);
   await expect(
     page.locator('.section-theme-group legend').filter({ hasText: 'Типографика' }),

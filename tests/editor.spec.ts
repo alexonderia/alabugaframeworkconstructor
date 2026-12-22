@@ -17,7 +17,7 @@ async function newDocument(page:any,id='new-page'){
 async function add(page:any,type:string,settings=true){await openBlockCatalog(page);await page.locator('[data-add="'+type+'"]').click();if(settings&&!(await page.locator('#inspector').isVisible())){await page.locator('.is-selected').hover();await page.locator('.canvas-widget-tools>.widget-tools:not([hidden])').getByRole('button',{name:'Настройки блока',exact:true}).click()}}
 test.beforeEach(async({page})=>{await openEditor(page);await newDocument(page)});
 test('add, edit, reject overlap, undo, duplicate, delete and restore draft',async({page})=>{
-  await add(page,'text');await page.getByLabel('Название блока',{exact:true}).fill('Мой текст');await page.getByRole('textbox',{name:'Текст',exact:true}).fill('Текст проекта');await settledProperties(page);
+  await add(page,'text');await page.getByRole('textbox',{name:'Текст',exact:true}).fill('Текст проекта');await settledProperties(page);
   await expect(page.locator('#canvas')).toContainText('Текст проекта');await openGeometry(page);await page.getByLabel('Ширина',{exact:true}).fill('5');await expect.poll(async()=>(await draft(page)).pages[0].widgets[0].position.width).toBe(5);
   await add(page,'metric');await openGeometry(page);await page.getByLabel('Колонка',{exact:true}).fill('1');await settledProperties(page);await expect(page.locator('#status')).toContainText('Пересечение');expect((await draft(page)).pages[0].widgets[1].position.col).toBe(6);
   await page.locator('#undo').click();await expect(page.locator('#canvas .af-widget')).toHaveCount(1);await page.locator('#redo').click();await expect(page.locator('#canvas .af-widget')).toHaveCount(2);

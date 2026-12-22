@@ -2,7 +2,18 @@ import type { Grid } from '@alabuga/document-core';
 import type { AFDocument, Section } from '@alabuga/framework/schema';
 
 export type TemplateRef = { id: string; version: number };
+export type AdaptiveRect = { x: number; y: number; width: number; height: number };
+export type AdaptiveFrame = {
+  width: number;
+  height: number;
+  widgets: Record<string, AdaptiveRect>;
+};
+export type AdaptiveLayouts = Record<string, Partial<Record<'tablet' | 'mobile', AdaptiveFrame>>>;
 export type TemplateInfo = {
+  fontVariants?: Record<string, import('./font-catalog').FontId>;
+  cardStyles?: Record<string, 'default' | 'numbered-blue'>;
+  layerNames?: Record<string, string>;
+  adaptiveLayouts?: AdaptiveLayouts;
   layoutGuides?: import('./layout-guides').LayoutGuides;
   sectionStyles?: Record<string, import('./section-theme-schema').SectionStyle>;
   document?: TemplateRef;
@@ -21,6 +32,18 @@ export function templateInfo(document: AFDocument) {
 
 export function editTemplateInfo(document: AFDocument) {
   return ((document as EditorDocument).templateInfo ??= {});
+}
+
+export function copyLayerNames(document: AFDocument, ids: ReadonlyMap<string, string>) {
+  const names = templateInfo(document)?.layerNames;
+  if (!names) return;
+  for (const [key, name] of Object.entries(names)) {
+    const parts = key.split(':');
+    const target = ids.get(parts[1]);
+    if (!target) continue;
+    parts[1] = target;
+    names[parts.join(':')] = name;
+  }
 }
 
 export function markWidgetResized(document: AFDocument, id: string) {

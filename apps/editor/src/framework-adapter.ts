@@ -10,6 +10,12 @@ import { validateDocument } from '@alabuga/framework/schema';
 import { documentContent } from './document-content';
 import { frameworkDocument, type EditorDocument } from './template-metadata';
 import { sectionThemeCSS } from './section-theme';
+import { adaptiveLayoutCSS } from './adaptive-layout';
+import {
+  installPresentationPages,
+  presentationPageVariables,
+  fitPresentationPages,
+} from './presentation-page-styles';
 export type { DocumentController, AFDocument };
 export const frameworkDom = Object.freeze({
   panel: '.af-panel',
@@ -57,13 +63,21 @@ export const renderDocument: typeof render = (container, input, options = {}) =>
   const themeId = 'theme-' + ++themeHost;
   container.setAttribute('data-section-theme-host', themeId);
   let document = readDocument(input);
+  installPresentationPages(container.ownerDocument);
   const controller = render(container, documentContent(document), {
     assetsBaseUrl: assetsBaseUrl(),
     ...options,
   });
+  const disposePageSizing = fitPresentationPages(container);
   const applyTheme = () => {
     container.querySelector('[data-section-theme]')?.remove();
-    const css = sectionThemeCSS(document, `[data-section-theme-host="${themeId}"]`);
+    const scope = `[data-section-theme-host="${themeId}"]`;
+    const css =
+      sectionThemeCSS(document, scope) +
+      '\n' +
+      adaptiveLayoutCSS(document, scope) +
+      '\n' +
+      presentationPageVariables(document);
     if (css) {
       const style = container.ownerDocument.createElement('style');
       style.dataset.sectionTheme = '';
@@ -74,6 +88,10 @@ export const renderDocument: typeof render = (container, input, options = {}) =>
   applyTheme();
   return {
     ...controller,
+    destroy() {
+      disposePageSizing();
+      controller.destroy();
+    },
     update(input) {
       const next = readDocument(input);
       controller.update(documentContent(next));

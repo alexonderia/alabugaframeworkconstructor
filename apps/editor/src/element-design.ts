@@ -1,4 +1,7 @@
-import { el, button } from './ui';
+import { el, iconButton } from './ui';
+import { cardStyle } from './card-styles';
+import { editTemplateInfo, templateInfo } from './template-metadata';
+import { settingsInfo } from './control-hints';
 import { selectField, checkboxField, colorField, inputField } from './ui-fields';
 import type { AFDocument, Widget, SlideTypography } from '@alabuga/framework/schema';
 import { slideTypeDefaults } from '@alabuga/framework/element-style';
@@ -8,6 +11,7 @@ export function elementDesign(
   doc: AFDocument,
   changed: () => void,
   refresh: () => void,
+  editDocument?: (edit: (doc: AFDocument) => void) => boolean,
 ) {
   const group = el('fieldset', 'block-editor');
   group.append(el('legend', '', 'Оформление блока'));
@@ -57,23 +61,44 @@ export function elementDesign(
   selectField(
     group,
     'Пресет оформления',
-    w.surface === 'card'
-      ? 'card'
-      : w.style?.color === 'blue'
-        ? 'accent'
-        : w.style?.color === 'muted'
-          ? 'muted'
-          : w.surface === 'plain'
-            ? 'plain'
-            : 'theme',
+    w.type === 'cards' && cardStyle(doc, w.id) === 'numbered-blue'
+      ? 'numbered-blue'
+      : w.surface === 'card'
+        ? 'card'
+        : w.style?.color === 'blue'
+          ? 'accent'
+          : w.style?.color === 'muted'
+            ? 'muted'
+            : w.surface === 'plain'
+              ? 'plain'
+              : 'theme',
     {
       theme: 'По теме секции',
       plain: 'Без рамки',
       accent: 'Акцент',
       muted: 'Второстепенное',
       card: 'Карточка',
+      ...(w.type === 'cards' ? { 'numbered-blue': 'Синий верх с номером' } : {}),
     },
     (value) => {
+      if (w.type === 'cards' && editDocument) {
+        editDocument((d) => {
+          const target = d.pages.flatMap((s) => s.widgets).find((item) => item.id === w.id)!;
+          (editTemplateInfo(d).cardStyles ??= {})[w.id] =
+            value === 'numbered-blue' ? 'numbered-blue' : 'default';
+          target.surface =
+            value === 'card'
+              ? 'card'
+              : value === 'plain' || value === 'numbered-blue'
+                ? 'plain'
+                : undefined;
+          target.style = {
+            ...target.style,
+            color: value === 'accent' ? 'blue' : value === 'muted' ? 'muted' : 'inherit',
+          };
+        });
+        return;
+      }
       w.surface = value === 'card' ? 'card' : value === 'plain' ? 'plain' : undefined;
       w.style = {
         ...w.style,
@@ -124,13 +149,14 @@ export function elementDesign(
     };
     changed();
   };
-  const reset = button(
+  const reset = iconButton(
     'Сбросить фон',
     () => {
       if (w.style) delete w.style.background;
       refresh();
     },
-    'af-btn af-btn--secondary af-btn--sm',
+    'reset',
+    'af-btn af-btn--clear af-btn--sm content-action',
   );
   fill.append(reset);
   if (doc.kind === 'presentation') {
@@ -217,15 +243,31 @@ export function elementDesign(
       };
     },
   );
-  group.append(
-    el(
-      'p',
-      'af-help',
+  const tools = el('div', 'style-tools');
+  group.append(tools);
+  tools.append(
+    settingsInfo(
+      'Наследование оформления',
       'Параметры «Из темы» следуют секции. Ручные значения действуют только для этого блока.',
     ),
-    button(
+    iconButton(
       'Вернуть оформление по теме секции',
       () => {
+        if ((w.type === 'cards' || templateInfo(doc)?.fontVariants?.[w.id]) && editDocument) {
+          editDocument((d) => {
+            const target = d.pages.flatMap((s) => s.widgets).find((item) => item.id === w.id)!;
+            delete target.style;
+            delete target.typography;
+            if (target.type === 'text') delete target.textStyle;
+            delete target.align;
+            delete target.surface;
+            const styles = editTemplateInfo(d).cardStyles;
+            if (styles) delete styles[w.id];
+            const fonts = editTemplateInfo(d).fontVariants;
+            if (fonts) delete fonts[w.id];
+          });
+          return;
+        }
         delete w.style;
         delete w.typography;
         if (w.type === 'text') delete w.textStyle;
@@ -233,7 +275,8 @@ export function elementDesign(
         delete w.surface;
         refresh();
       },
-      'af-btn af-btn--ghost',
+      'reset',
+      'af-btn af-btn--clear af-btn--sm content-action',
     ),
   );
 }

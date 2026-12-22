@@ -123,8 +123,25 @@ function category(key: string): SectionTemplate['category'] {
 
 const kinds = ['page', 'presentation'] as const;
 const sections: readonly SectionTemplate[] = kinds.flatMap((kind) =>
-  compositionCatalog(kind).map(([key, title, description]): SectionTemplate => {
-    const create = () => remapSectionGrid(makeComposition(key, kind), alabugaGrid(), kind);
+  [
+    ...compositionCatalog(kind),
+    ...(kind === 'page'
+      ? compositionCatalog('presentation').filter(
+          ([key]) => !compositionCatalog('page').some(([pageKey]) => pageKey === key),
+        )
+      : []),
+  ].map(([key, title, description]): SectionTemplate => {
+    const create = () => {
+      const section = makeComposition(
+        key,
+        kind === 'page' && key.startsWith('ds-') ? 'presentation' : kind,
+      );
+      if (kind === 'page' && key.startsWith('ds-')) {
+        section.appearance!.layout = 'flow';
+        delete section.chrome;
+      }
+      return remapSectionGrid(section, alabugaGrid(), kind);
+    };
     return {
       id: `section/${kind}/${key}`,
       key,

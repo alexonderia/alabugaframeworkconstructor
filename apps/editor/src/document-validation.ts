@@ -4,6 +4,8 @@ import { frameworkDocument, type EditorDocument, type TemplateInfo } from './tem
 import { validatedGrid } from './document-grid';
 import { sectionStyleSchema } from './section-theme';
 import { layoutGuidesSchema } from './layout-guides';
+import { adaptiveLayoutsSchema } from './adaptive-layout-schema';
+import { fontIds } from './font-catalog';
 
 const ref = z.strictObject({
   id: z
@@ -13,6 +15,12 @@ const ref = z.strictObject({
   version: z.number().int().positive(),
 });
 const metadataSchema = z.strictObject({
+  fontVariants: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), z.enum(fontIds)).optional(),
+  cardStyles: z
+    .record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), z.enum(['default', 'numbered-blue']))
+    .optional(),
+  layerNames: z.record(z.string().min(1).max(256), z.string().max(200)).optional(),
+  adaptiveLayouts: adaptiveLayoutsSchema.optional(),
   layoutGuides: layoutGuidesSchema.optional(),
   sectionStyles: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), sectionStyleSchema).optional(),
   // Accept saved per-fragment widths from older editors. Text now follows the block.
@@ -44,6 +52,34 @@ export function checked(input: unknown): EditorDocument {
   const document = checkedFramework(frameworkDocument(source));
   const { document: origin, sections, unplaced, documentGrid, gridOverrides } = parsed.data;
   const info: TemplateInfo = {};
+  if (parsed.data.fontVariants) {
+    const ids = new Set(
+      [...document.pages, ...((unplaced as typeof document.pages) ?? [])].flatMap((s) =>
+        s.widgets.filter((w) => w.type === 'text').map((w) => w.id),
+      ),
+    );
+    info.fontVariants = Object.fromEntries(
+      Object.entries(parsed.data.fontVariants).filter(([id]) => ids.has(id)),
+    );
+  }
+  if (parsed.data.cardStyles) {
+    const ids = new Set(
+      [...document.pages, ...((unplaced as typeof document.pages) ?? [])].flatMap((s) =>
+        s.widgets.filter((w) => w.type === 'cards').map((w) => w.id),
+      ),
+    );
+    info.cardStyles = Object.fromEntries(
+      Object.entries(parsed.data.cardStyles).filter(([id]) => ids.has(id)),
+    );
+  }
+  if (parsed.data.layerNames) info.layerNames = parsed.data.layerNames;
+  if (parsed.data.adaptiveLayouts) {
+    info.adaptiveLayouts = Object.fromEntries(
+      Object.entries(parsed.data.adaptiveLayouts).filter(([id]) =>
+        document.pages.some((page) => page.id === id),
+      ),
+    );
+  }
   if (parsed.data.layoutGuides) {
     const ids = new Set(document.pages.map((section) => section.id));
     info.layoutGuides = {

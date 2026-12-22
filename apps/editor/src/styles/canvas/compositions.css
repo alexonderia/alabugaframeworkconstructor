@@ -2,7 +2,7 @@
   max-width: 1440px;
 }
 .editor-canvas[data-device='tablet'] {
-  width: 820px;
+  width: 768px;
   max-width: none;
   min-width: 0 !important;
 }

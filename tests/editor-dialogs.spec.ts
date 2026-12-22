@@ -19,7 +19,7 @@ async function hittable(control:Locator){
 test('AI property changes and duplication retain the latest canvas content after reload',async({page})=>{
  await page.setViewportSize({width:1536,height:1000});await aiDraft(page);await page.locator('.ai-elements button').first().click();
  const heading=page.locator('.ai-preview').getByRole('textbox',{name:'Заголовок на странице',exact:true});await heading.first().fill('Сохранённый заголовок');await heading.first().blur();
- await page.getByLabel('Название блока',{exact:true}).fill('Новое имя');await page.getByLabel('Название блока',{exact:true}).blur();await expect(page.locator('.ai-preview')).toContainText('Новое имя');await expect(heading.first()).toHaveText('Сохранённый заголовок');
+ await page.getByRole('radio',{name:'Стиль',exact:true}).locator('..').click();await chooseOption(page.getByLabel('Внутренние отступы',{exact:true}),'compact');await expect(heading.first()).toHaveText('Сохранённый заголовок');
  await heading.first().fill('Заголовок для копии');await heading.first().blur();await page.getByRole('button',{name:'Дублировать',exact:true}).click();
  await expect(heading).toHaveCount(2);await expect(heading).toHaveText(['Заголовок для копии','Заголовок для копии']);await expect(page.locator('.ai-save')).toHaveText('Черновик сохранён в браузере');
  await page.reload();await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();await expect(heading).toHaveText(['Заголовок для копии','Заголовок для копии']);

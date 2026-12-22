@@ -4,7 +4,9 @@ import { z } from 'zod';
 import { checked } from './document-validation';
 import { findSpace, uid } from './model';
 import { planGridChange } from './grid-change';
-import { markWidgetResized, templateInfo } from './template-metadata';
+import { markWidgetResized, templateInfo, editTemplateInfo } from './template-metadata';
+import { cardStyle } from './card-styles';
+import { fontIds } from './font-catalog';
 
 const format = 'alabuga/constructor-block';
 const envelope = z.strictObject({
@@ -17,6 +19,8 @@ const envelope = z.strictObject({
   // Read older clipboard payloads without applying their standalone text widths.
   textWidths: z.array(z.number().min(1).max(100).nullable()).optional(),
   resized: z.literal(true).optional(),
+  cardStyle: z.enum(['default', 'numbered-blue']).optional(),
+  fontVariant: z.enum(fontIds).optional(),
   modal: z.unknown().optional(),
 });
 const position = z.strictObject({
@@ -44,6 +48,8 @@ export function copyWidget(document: AFDocument, index: number, id: string) {
     sectionId: section.id,
     grid: section.grid,
     widget,
+    fontVariant: widget.type === 'text' ? templateInfo(document)?.fontVariants?.[id] : undefined,
+    cardStyle: widget.type === 'cards' ? cardStyle(document, id) : undefined,
     resized: templateInfo(document)?.resizedWidgets?.includes(id) ? true : undefined,
     ...(modal ? { modal } : {}),
   });
@@ -97,6 +103,10 @@ export function pasteWidget(document: AFDocument, index: number, text: string) {
     } else if (widget.action.target === data.sectionId) widget.action.target = target.id;
   }
   candidate.pages[index].widgets.push(widget);
+  if (widget.type === 'text' && data.fontVariant)
+    (editTemplateInfo(candidate).fontVariants ??= {})[widget.id] = data.fontVariant;
+  if (widget.type === 'cards' && data.cardStyle)
+    (editTemplateInfo(candidate).cardStyles ??= {})[widget.id] = data.cardStyle;
   if (data.resized) markWidgetResized(candidate, widget.id);
   return { document: checked(candidate), id: widget.id };
 }

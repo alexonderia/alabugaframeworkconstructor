@@ -4,6 +4,7 @@ import { el, button } from './ui';
 import { actionIcon, type ActionIcon } from './action-icons';
 import { documentLayers, filterLayers, type LayerNode } from './layer-tree';
 import { layerSectionMenu, type SectionAction } from './layer-section-menu';
+import { renameLayer } from './layer-labels';
 
 export function objectLayers(
   host: HTMLElement,
@@ -13,8 +14,10 @@ export function objectLayers(
     section: (index: number) => boolean;
     background: (index: number) => boolean;
     name: (id: string) => string | undefined;
+    rename: (node: LayerNode, name: string) => boolean;
+    currentName: (node: LayerNode) => string;
     document: (trigger: HTMLElement) => boolean;
-    sectionAction: (action: SectionAction, index: number) => void;
+    sectionAction: (action: Exclude<SectionAction, 'rename'>, index: number) => void;
     reorder: (from: number, to: number) => void;
     signal: AbortSignal;
   },
@@ -39,6 +42,8 @@ export function objectLayers(
   host.querySelector('.outline-header')!.after(panel);
   const expanded = new Map<string, boolean>([['document', true]]);
   const elements = new Map<string, HTMLElement>();
+  let clickTimer: ReturnType<typeof setTimeout> | undefined;
+  actions.signal.addEventListener('abort', () => clearTimeout(clickTimer), { once: true });
   let model: LayerNode | undefined,
     selectedWidget = '',
     selectedNode = '',
@@ -225,17 +230,45 @@ export function objectLayers(
         });
       }
       label.title = node.description || node.label;
+      const beginRename = () => {
+        clearTimeout(clickTimer);
+        renameLayer(
+          label,
+          actions.currentName(node),
+          (name) => actions.rename(node, name),
+          () => focusRow(elements.get(node.id)),
+        );
+      };
       row.append(icon, label);
+      if (node.type !== 'section' && node.type !== 'document') {
+        const rename = button('', beginRename, 'af-btn af-btn--clear af-btn--sm layer-rename');
+        rename.setAttribute('aria-label', `Переименовать слой: ${node.label}`);
+        rename.append(actionIcon('rename'));
+        row.append(rename);
+      }
       row.addEventListener('click', (event) => {
         event.stopPropagation();
-        if (!(event.target as Element).closest('.layer-disclosure')) activate(node, true);
+        clearTimeout(clickTimer);
+        if (
+          !(event.target as Element).closest('.layer-disclosure,.layer-rename,.layer-name-input')
+        ) {
+          clearTimeout(clickTimer);
+          // Selecting a section can scroll the tree. Let a double click start
+          // editing before a single click changes the target's position.
+          if (event.detail < 2)
+            clickTimer = setTimeout(() => {
+              if (item.isConnected) activate(node, true);
+            }, 350);
+        }
       });
       row.addEventListener('dblclick', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        if (!(event.target as Element).closest('.layer-disclosure')) activate(node, true);
+        if (!(event.target as Element).closest('.layer-disclosure,.layer-rename,.layer-name-input'))
+          beginRename();
       });
       item.addEventListener('keydown', (event) => {
+        clearTimeout(clickTimer);
         if (
           node.type === 'section' &&
           event.altKey &&
@@ -277,7 +310,8 @@ export function objectLayers(
             if (node.children.length && !children.hidden) toggle(false);
             else
               focusRow(item.parentElement?.closest<HTMLElement>('[role="treeitem"]') ?? undefined);
-          } else if (event.key === 'Enter' || event.key === 'F2') activate(node, true);
+          } else if (event.key === 'F2') beginRename();
+          else if (event.key === 'Enter') activate(node, true);
           else if (event.key === ' ') activate(node, true);
         }
       });
@@ -289,7 +323,8 @@ export function objectLayers(
             sectionCount,
             node.description || node.label,
             kind,
-            actions.sectionAction,
+            (action, index) =>
+              action === 'rename' ? beginRename() : actions.sectionAction(action, index),
           ),
         );
       elements.set(node.id, item);

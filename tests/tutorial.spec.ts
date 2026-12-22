@@ -62,7 +62,7 @@ for (const kind of ['page', 'presentation'] as const) {
     await expect(panel(page).getByRole('checkbox')).toHaveCount(0);
     await expect(next(page)).toBeDisabled();
     await expect(page.locator('textarea.tutorial-target')).toBeFocused();
-    await page.getByLabel('Название блока', { exact: true }).fill('Новое имя блока');
+    await expect(page.getByLabel('Название блока', { exact: true })).toHaveCount(0);
     await savedDocument(page);
     await expect(next(page)).toBeDisabled();
     await page.locator('textarea.tutorial-target').fill('Новый заголовок');

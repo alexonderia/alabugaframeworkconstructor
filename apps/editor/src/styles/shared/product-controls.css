@@ -14,3 +14,14 @@ summary.af-btn {
   white-space: normal;
   text-align: left;
 }
+.af-select-list {
+  box-sizing: border-box;
+  width: max-content !important;
+  min-width: var(--constructor-select-min-width, 0px);
+  max-width: var(--constructor-select-max-width, calc(100vw - 16px));
+}
+.af-select-list .af-select-option {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}

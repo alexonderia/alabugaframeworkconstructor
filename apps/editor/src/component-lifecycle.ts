@@ -1,5 +1,6 @@
 import { initComponents } from '@alabuga/framework/components';
 import { enhanceFilePicker } from './file-picker';
+import { fitSelectWidth } from './select-width';
 const mounted = new WeakMap<HTMLElement, () => void>();
 /** Enhance only editor controls. Never walk the author-controlled canvas. */
 export function mountControls(root: HTMLElement) {
@@ -15,6 +16,18 @@ export function mountControls(root: HTMLElement) {
   root.addEventListener('click', suppressNativeSelect);
   const controls = new Map<HTMLElement, () => void>();
   const sync = () => {
+    for (const control of root.querySelectorAll<HTMLElement>(
+      '.editor-inspector .af-btn:not(.af-btn--sm,.af-btn--lg)',
+    ))
+      control.classList.add('af-btn--sm');
+    for (const field of root.querySelectorAll<HTMLElement>(
+      '.editor-inspector input.af-input:not(.af-input--sm,[type=color],[type=file]), .editor-header input.af-input:not(.af-input--sm)',
+    ))
+      field.classList.add('af-input--sm');
+    for (const select of root.querySelectorAll<HTMLElement>(
+      '.editor-inspector select.af-select:not(.af-select--sm)',
+    ))
+      select.classList.add('af-select--sm');
     for (const [control, cleanup] of controls)
       if (!root.contains(control)) {
         cleanup();
@@ -26,12 +39,16 @@ export function mountControls(root: HTMLElement) {
       if (controls.has(control) || control.closest('.af-document--page,.af-document--presentation'))
         continue;
       // Framework observes option/value changes itself, including dynamic lists.
-      controls.set(
-        control,
+      const dispose =
         control instanceof HTMLInputElement && control.type === 'file'
           ? enhanceFilePicker(control)
-          : initComponents(control),
-      );
+          : initComponents(control);
+      const disposeWidth =
+        control instanceof HTMLSelectElement ? fitSelectWidth(control) : () => {};
+      controls.set(control, () => {
+        disposeWidth();
+        dispose();
+      });
     }
   };
   const observer = new MutationObserver(sync);

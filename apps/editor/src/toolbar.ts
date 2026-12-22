@@ -79,8 +79,8 @@ export function compactToolbar(root: HTMLElement, signal: AbortSignal) {
       const projectFile =
         node.id === 'save' || node.id === 'export' || node.classList.contains('quality-open');
       if (node.classList.contains('quality-open')) {
-        node.classList.toggle('af-btn--icon', !media.matches);
-        node.classList.toggle('command-row', media.matches);
+        node.classList.remove('af-btn--icon');
+        node.classList.add('command-row');
       }
       if (media.matches && projectFile) projectFiles.push(node);
       else if (media.matches) mobile.append(node);

@@ -1,7 +1,9 @@
 import type { AFDocument, Widget, ResponsiveSize } from '@alabuga/framework/schema';
+import { adaptiveDevice } from './adaptive-layout';
 export type WidgetLayout = 'grid' | 'tablet' | 'stack' | 'auto';
 /** Use the rendered layout, including container queries and simulated devices. */
 export function widgetLayout(box: HTMLElement): WidgetLayout {
+  if (adaptiveDevice(box)) return 'grid';
   if (box.closest('.af-slide')) return 'grid';
   if (box.closest('.af-layout-grid.af-page')) {
     const width = box.closest<HTMLElement>('.af-document--page')!.clientWidth;

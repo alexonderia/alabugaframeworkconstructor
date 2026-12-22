@@ -23,7 +23,7 @@
     "predev": "tsx scripts/build-docs.ts",
     "dev": "vite --host 127.0.0.1",
     "build": "npm run typecheck && npm run check:boundaries && npm run check:ui && tsx scripts/build.ts",
-    "test": "tsx --test tests/editor.test.ts tests/layer-tree.test.ts tests/table-clipboard.test.ts tests/editor-save.test.ts tests/editor-session.test.ts tests/project-import.test.ts tests/project-format.test.ts tests/templates.test.ts tests/block-geometry.test.ts tests/snap-geometry.test.ts tests/grid-change.test.ts tests/document-grid.test.ts tests/document-core.test.ts tests/widget-clipboard.test.ts tests/import-boundaries.test.mjs tests/style-entries.test.mjs tests/registry-config.test.mjs",
+    "test": "tsx --test tests/editor.test.ts tests/layer-tree.test.ts tests/card-styles.test.ts tests/brand-fonts.test.ts tests/table-clipboard.test.ts tests/editor-save.test.ts tests/editor-session.test.ts tests/project-import.test.ts tests/project-format.test.ts tests/templates.test.ts tests/adaptive-layout.test.ts tests/block-geometry.test.ts tests/snap-geometry.test.ts tests/grid-change.test.ts tests/document-grid.test.ts tests/document-core.test.ts tests/widget-clipboard.test.ts tests/import-boundaries.test.mjs tests/style-entries.test.mjs tests/registry-config.test.mjs",
     "test:browser": "playwright test",
     "preview": "vite preview --outDir dist/site --host 127.0.0.1",
     "typecheck": "tsc --noEmit",

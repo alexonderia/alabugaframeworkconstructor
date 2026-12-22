@@ -180,14 +180,6 @@
     min-width: 0;
     padding: 0;
   }
-  #canvas .af-document--page .af-page:not(.af-flow) > .af-panel {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-auto-rows: auto !important;
-  }
-  #canvas .af-document--page .af-page:not(.af-flow) > .af-panel > .af-widget {
-    grid-column: 1 !important;
-    grid-row: auto !important;
-  }
 }
 @media (max-width: 374px) {
   #builder .mobile-editor-actions {

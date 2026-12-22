@@ -85,6 +85,11 @@ export function editorNavigation(
   const tutorial = row(menu.querySelector<HTMLElement>('.help-tutorial')!, 'chevron');
   const storage = row(menu.querySelector<HTMLElement>('.storage-open')!, 'settings');
   menu.replaceChildren(create, open, separator, documentSettings);
+  quality.querySelector('svg')?.remove();
+  menu.append(row(root.querySelector<HTMLElement>('#save')!, 'upload'), row(quality, 'checklist'));
+  const exportButton = root.querySelector<HTMLButtonElement>('#export')!;
+  exportButton.textContent = 'Экспорт HTML';
+  exportButton.title = 'Скачать проект в формате HTML';
 
   const help = el('details', 'editor-help');
   const helpTrigger = el('summary', 'af-btn af-btn--ghost af-btn--icon af-btn--round');
@@ -95,6 +100,8 @@ export function editorNavigation(
   helpTrigger.append(helpGlyph);
   const helpMenu = el('div', 'command-menu');
   helpMenu.append(shortcuts, tutorial);
+  const introduction = root.querySelector<HTMLElement>('.tutorial-launch');
+  if (introduction) helpMenu.append(row(introduction, 'info'));
   help.append(helpTrigger, helpMenu);
   root.append(help);
 
@@ -134,7 +141,7 @@ export function editorNavigation(
     ],
     [
       'Компоненты',
-      'container',
+      'components',
       [
         ['cards', 'Карточки'],
         ['button', 'Кнопка'],
@@ -159,7 +166,7 @@ export function editorNavigation(
     });
     trigger.setAttribute('aria-haspopup', 'true');
     trigger.setAttribute('aria-expanded', 'false');
-    trigger.append(actionIcon('chevron'));
+    trigger.classList.add('component-tool-menu');
     popup.addEventListener('toggle', () => {
       trigger.setAttribute('aria-expanded', String(popup.matches(':popover-open')));
     });
@@ -181,7 +188,7 @@ export function editorNavigation(
   dock.append(
     el('span', 'component-dock-divider'),
     tool('Шаблоны и композиции', 'section', () => actions.openLibrary('section')),
-    tool('Библиотека материалов', 'image', () => actions.openLibrary('materials')),
+    tool('Библиотека материалов', 'library', () => actions.openLibrary('materials')),
     tool('Все компоненты', 'add', () => actions.openLibrary('widget')),
   );
   root.append(dock);

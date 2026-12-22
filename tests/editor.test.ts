@@ -4,11 +4,12 @@ import {EditorModel,emptyDocument,createWidget,findSpace,checked,copySection} fr
 import {makeSection} from './editor-fixtures';
 import {documentContent} from '../apps/editor/src/document-content';
 
-test('visible document content excludes section names without changing the editable project',()=>{
+test('visible content excludes structural names of sections and every block type without changing the project',()=>{
  for(const kind of ['page','presentation'] as const){
-  const document=emptyDocument(kind);document.pages[0].title='4';document.pages[0].widgets.push(createWidget('text',document,0));
+  const document=emptyDocument(kind);document.pages[0].title='4';
+  for(const type of ['text','image','button','quote','metric','calendar','cards','gallery','table'] as const){const widget=createWidget(type,emptyDocument(kind),0);widget.title='Имя в слоях';document.pages[0].widgets.push(widget)}
   const before=structuredClone(document),content=documentContent(document);
-  assert.equal(content.pages[0].title,'');assert.equal(content.title,document.title);assert.equal(content.pages[0].id,document.pages[0].id);assert.deepEqual(content.pages[0].widgets,document.pages[0].widgets);assert.deepEqual(document,before);
+  assert.equal(content.pages[0].title,'');assert.equal(content.title,document.title);assert.equal(content.pages[0].id,document.pages[0].id);assert.deepEqual(content.pages[0].widgets,document.pages[0].widgets.map(w=>({...w,title:''})));assert.deepEqual(document,before);
  }
 });
 

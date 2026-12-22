@@ -19,7 +19,7 @@ export function createOutline(root: HTMLElement, add: () => void) {
   actions.append(
     settingsInfo(
       'О структуре документа',
-      'Слайды или секции и их элементы находятся в одном дереве. Нажмите на элемент для выбора на холсте. Стрелка раскрывает вложенность, меню раздела позволяет переименовать, дублировать, переместить или удалить его. Alt + стрелки вверх/вниз меняют порядок разделов.',
+      'Слайды или секции и их элементы находятся в одном дереве. Нажмите на элемент для выбора на холсте. F2, двойное нажатие или значок переименования меняют название в структуре. Стрелка раскрывает вложенность, меню раздела позволяет дублировать, переместить или удалить его. Alt + стрелки вверх/вниз меняют порядок разделов.',
     ),
     plus,
     iconButton(
@@ -114,7 +114,8 @@ export function createOutline(root: HTMLElement, add: () => void) {
   );
   const update = (doc: AFDocument, _active: number) => {
     kind = doc.kind;
-    heading.textContent = kind === 'presentation' ? 'Слайды и слои' : 'Секции и слои';
+    heading.textContent = 'Слои';
+    heading.title = kind === 'presentation' ? 'Слайды и слои' : 'Секции и слои';
     count.textContent = String(doc.pages.length);
     plus.setAttribute('aria-label', kind === 'presentation' ? 'Добавить слайд' : 'Добавить секцию');
     sync();

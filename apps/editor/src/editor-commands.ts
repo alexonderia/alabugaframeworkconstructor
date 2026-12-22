@@ -29,7 +29,7 @@ export function labelEditorCommands(root: HTMLElement, kind: 'page' | 'presentat
     node.classList.remove('af-btn--sm');
   for (const node of root.querySelectorAll('.editor-header .af-input,.canvas-toolbar .af-select')) {
     const variant = node.classList.contains('af-select') ? 'af-select--sm' : 'af-input--sm';
-    node.classList.toggle(variant, compact || !!node.closest('.canvas-toolbar'));
+    node.classList.add(variant);
   }
   if (compact)
     for (const node of root.querySelectorAll(

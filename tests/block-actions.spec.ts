@@ -16,7 +16,7 @@ async function travel(page:Page,box:Locator,button:Locator){
 for(const action of ['Настройки блока','Копия','Удалить'])test(`block action ${action} accepts a pointer arriving from the block`,async({page},info)=>{
  await fixture(page);const box=page.locator('#canvas [data-widget-id=audit-text-a]'),button=(await widgetTools(page,box)).getByRole('button',{name:action,exact:true}),count=await page.locator('#canvas .af-widget').count();
  const r=await travel(page,box,button);await expect(button).toHaveAttribute('title',action);await expect(button.locator('.af-btn__icon')).toHaveAttribute('aria-hidden','true');await page.screenshot({path:info.outputPath('pointer-on-action.png')});await page.mouse.click(r.x+r.width/2,r.y+r.height/2);
- if(action==='Настройки блока'){await expect(page.locator('#inspector')).toBeVisible();await expect(page.getByLabel('Название блока',{exact:true})).toHaveValue('Текст А');await page.locator('#close-inspector').click()}
+ if(action==='Настройки блока'){await expect(page.locator('#inspector')).toBeVisible();await expect(page.getByLabel('Название блока',{exact:true})).toHaveCount(0);await page.locator('#close-inspector').click()}
  else if(action==='Копия'){await expect(page.locator('#canvas .af-widget')).toHaveCount(count+1);await expect(page.locator('#canvas .af-widget.is-selected')).not.toHaveAttribute('data-widget-id','audit-text-a');await page.locator('#undo').click();await expect(page.locator('#canvas .af-widget')).toHaveCount(count)}
  else{await expect(box).toHaveCount(0);await expect(page.locator('#canvas .af-widget')).toHaveCount(count-1);await page.locator('#undo').click();await expect(box).toBeVisible();await expect(page.locator('#canvas .af-widget')).toHaveCount(count)}
 });

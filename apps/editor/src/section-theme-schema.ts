@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { fontIds } from './font-catalog';
 
 const color = z.string().regex(/^#[\da-fA-F]{6}$/);
 export const sectionStyleSchema = z.strictObject({
+  fontVariant: z.enum(fontIds).optional(),
   background: color.optional(),
   color: color.optional(),
   muted: color.optional(),

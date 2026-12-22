@@ -23,6 +23,9 @@ import type { AFDocument } from '@alabuga/framework/schema';
 import { gridFrame, positionBounds } from '@alabuga/document-core';
 import { positionFromRect } from './snap-geometry';
 type Callbacks = {
+  positionUnit?: 'px';
+  positionContext?: string;
+  resetLayout?: () => void;
   apply: (widget: Widget) => boolean;
   current?: () => Widget;
   layout?: () => WidgetLayout;
@@ -182,8 +185,20 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
     schedule();
   });
   form.addEventListener('change', schedule);
-  const small = (title: string, action: () => void, icon?: ActionIcon) =>
-    button(title, action, 'af-btn af-btn--ghost af-btn--sm', icon);
+  const small = (title: string, action: () => void, icon?: ActionIcon) => {
+    const glyph =
+      icon ??
+      (/^Добавить/.test(title)
+        ? 'add'
+        : /^Удалить/.test(title)
+          ? 'delete'
+          : /^(Убрать|Сбросить|Автоматический)/.test(title)
+            ? 'reset'
+            : undefined);
+    return glyph
+      ? iconButton(title, action, glyph, 'af-btn af-btn--clear af-btn--sm content-action')
+      : button(title, action, 'af-btn af-btn--ghost af-btn--sm');
+  };
   const draw = () => {
     if (JSON.stringify(draft) !== saved) schedule();
     for (const group of form.querySelectorAll<HTMLDetailsElement>('details[data-setting]'))
@@ -196,10 +211,11 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       iconButton('Дублировать блок', actions.duplicate, 'copy', 'af-btn af-btn--clear af-btn--sm'),
       iconButton('Удалить блок', actions.remove, 'delete', 'af-btn af-btn--clear af-btn--sm'),
     );
+    if (actions.positionContext)
+      context
+        .querySelector('h2')!
+        .append(el('span', 'adaptive-format-label', actions.positionContext));
     form.append(context);
-    const name = field(form, 'Название блока', draft.title, (v) => (draft.title = v));
-    name.maxLength = 200;
-    const nameField = name.closest('label')!;
     const mode = actions.layout?.() ?? 'grid',
       geometry = el('fieldset', 'geometry');
     geometry.append(
@@ -246,7 +262,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       responsive.append(reset);
       form.append(responsive);
     }
-    const precise = draft.position.free,
+    const precise = actions.positionUnit === 'px' || draft.position.free,
       sectionGrid = actions.document.pages.find((section) =>
         section.widgets.some((widget) => widget.id === draft.id),
       )!.grid,
@@ -782,7 +798,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       schedule,
       actions.error,
       draw,
-      actions.editDocument,
+      actions.editDocument ? (edit) => apply() && actions.editDocument!(edit) : undefined,
     );
     for (const disclosure of form.querySelectorAll<HTMLDetailsElement>('details[data-setting]'))
       disclosure.open = opened.get(disclosure.dataset.setting!) ?? disclosure.open;
@@ -809,8 +825,6 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         (node === geometry || node === placement ? 'geometry' : 'content');
       groups.get(key)!.body.append(node);
     }
-    // Text comes first; its optional block name follows the fragments.
-    if (draft.type === 'text') groups.get('content')!.body.append(nameField);
     const geometryBody = groups.get('geometry')!.body;
     const alignment = settingsGroup(
       'Выравнивание',
@@ -852,6 +866,14 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       devices.append(control);
     }
     adaptive.body.append(devices);
+    if (actions.resetLayout)
+      adaptive.body.append(
+        button(
+          'Вернуть автокомпоновку секции',
+          actions.resetLayout,
+          'af-btn af-btn--ghost af-btn--sm',
+        ),
+      );
     for (const child of [...geometryBody.children])
       if (child !== geometry && child !== alignment.group) adaptive.body.append(child);
     geometryBody.append(adaptive.group);
@@ -872,7 +894,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       legend.hidden = true;
       section.body.append(fieldset);
     }
-    const tabs = el('fieldset', 'af-multi-switch af-multi-switch--sm property-view-switch');
+    const tabs = el('fieldset', 'property-view-switch');
     tabs.setAttribute('role', 'radiogroup');
     tabs.setAttribute('aria-label', 'Настройки блока');
     tabs.append(el('legend', 'af-sr-only', 'Настройки блока'));
@@ -921,11 +943,11 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         tabButtons.get(keys[next])!.focus();
       });
       tabButtons.set(key, control);
-      option.append(control, el('span', 'af-option__label', title));
+      option.append(control, el('span', 'af-option__label property-tab-label', title));
       tabs.append(option);
     }
     form.prepend(tabs);
-    for (const key of ['geometry', 'content', 'style', 'behavior'] as const) {
+    for (const key of ['content', 'geometry', 'style', 'behavior'] as const) {
       const { group, body } = groups.get(key)!;
       group.id = 'property-panel-' + original.id + '-' + key;
       group.setAttribute('role', 'region');

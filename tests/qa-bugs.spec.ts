@@ -20,6 +20,7 @@ async function open(page: Page, document = structuredClone(source)) {
 }
 
 test('BUG-04: the first drag selects and moves a block in one gesture', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
   await open(page);
   const box = page.locator('#canvas [data-widget-id=audit-text-a]');
   await expect(box).not.toHaveClass(/is-selected/);
@@ -40,6 +41,7 @@ test('BUG-04: the first drag selects and moves a block in one gesture', async ({
 test('BUG-04: the first resize commits a pending property edit and changes the size', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
   await open(page);
   const box = page.locator('#canvas [data-widget-id=audit-text-a]');
   await box.press('Enter');
@@ -47,8 +49,8 @@ test('BUG-04: the first resize commits a pending property edit and changes the s
   const handle = box.locator('[data-resize-direction=se]');
   await handle.scrollIntoViewIfNeeded();
   const bounds = (await handle.boundingBox())!;
-  // Aim before editing: the pending rename may replace this handle when applied.
-  await page.getByLabel('Название блока', { exact: true }).fill('Изменено перед жестом');
+  // Aim before editing: the pending content edit may replace this handle when applied.
+  await page.getByLabel('Текст', { exact: true }).first().fill('Изменено перед жестом');
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
   await page.mouse.move(bounds.x + bounds.width / 2 + 80, bounds.y + bounds.height / 2 + 80, {
@@ -58,7 +60,9 @@ test('BUG-04: the first resize commits a pending property edit and changes the s
   await expect
     .poll(async () => (await savedDocument(page)).pages[0].widgets[0].position)
     .not.toEqual(before);
-  expect((await savedDocument(page)).pages[0].widgets[0].title).toBe('Изменено перед жестом');
+  expect((await savedDocument(page)).pages[0].widgets[0].content[0].text).toBe(
+    'Изменено перед жестом',
+  );
 });
 
 test('BUG-06: a block with fractional free geometry duplicates independently', async ({ page }) => {
@@ -115,11 +119,11 @@ test('BUG-02: centered heading and constrained paragraph share the same center',
   await open(page, doc);
   const box = page.locator('#canvas [data-widget-id=audit-text-a]');
   await box.press('Enter');
-  await page.locator('#properties details[data-setting=style] > summary').click();
-  await chooseOption(
-    page.getByRole('combobox', { name: 'Выравнивание текста', exact: true }),
-    'center',
-  );
+  await page.getByRole('radio', { name: 'Стиль', exact: true }).locator('..').click();
+  await page
+    .getByRole('group', { name: 'Выравнивание текста', exact: true })
+    .getByRole('button', { name: 'Центр', exact: true })
+    .click();
   const verify = async (target: typeof box) => {
     await expect(target.locator('.af-prose > p')).toHaveCSS('text-align', 'center');
     await expect

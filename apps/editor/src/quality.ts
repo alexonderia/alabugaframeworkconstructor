@@ -60,8 +60,17 @@ export function inspectQuality(doc: AFDocument, canvas: HTMLElement): QualityIss
           'Внешнее изображение требует сети: ' + src,
           'Загрузите файл для автономного экспорта.',
         );
-      for (const n of box?.querySelectorAll<HTMLElement>(dom.overflow) ?? [])
+      for (const n of box?.querySelectorAll<HTMLElement>(dom.overflow) ?? []) {
+        // A zoomed cover image deliberately extends beyond its clipping frame.
+        // Captions still need the ordinary content overflow check.
+        const clippedImage =
+          w.type === 'image' &&
+          !w.caption?.trim() &&
+          w.fit === 'cover' &&
+          (w.zoom ?? 1) > 1 &&
+          ['hidden', 'clip'].includes(getComputedStyle(n).overflow);
         if (
+          !clippedImage &&
           n.clientWidth &&
           n.clientHeight &&
           (n.scrollWidth > n.clientWidth + 2 || n.scrollHeight > n.clientHeight + 2)
@@ -74,6 +83,7 @@ export function inspectQuality(doc: AFDocument, canvas: HTMLElement): QualityIss
               ? 'В свойствах слайда нажмите «Подобрать оформление». Если текст не помещается, разделите слайд вручную.'
               : 'Увеличьте блок или выберите более просторную композицию.',
           );
+      }
       for (const img of box?.querySelectorAll('img') ?? [])
         if (img.complete && !img.naturalWidth)
           add(

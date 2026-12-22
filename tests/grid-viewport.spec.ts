@@ -32,8 +32,14 @@ test('header grid follows the selected screen through inspector, zoom, fit and w
   const id = await page.evaluate(async () => {
     const { createDocumentFromTemplate } = await import('/apps/editor/src/templates.ts' as string);
     const { saveProject } = await import('/apps/editor/src/storage.ts' as string);
+    const { applyDocumentGrid } = await import('/apps/editor/src/document-grid.ts' as string);
     const id = crypto.randomUUID();
-    await saveProject(id, createDocumentFromTemplate('page', 'document/page/corporate'));
+    const document = createDocumentFromTemplate('page', 'document/page/corporate');
+    const grid = structuredClone(document.pages[0].grid);
+    grid.columns = 20;
+    grid.responsive.tabletColumns = 5;
+    applyDocumentGrid(document, grid);
+    await saveProject(id, document);
     return id;
   });
   await page.evaluate((id) => (location.hash = '/edit/' + id), id);
@@ -43,9 +49,6 @@ test('header grid follows the selected screen through inspector, zoom, fit and w
   await page.getByRole('button', { name: 'Настроить сетку раздела', exact: true }).click();
   const settings = page.locator('.advanced-grid'),
     header = page.locator('#canvas header.af-page');
-  await settings.getByLabel('Колонки', { exact: true }).fill('20');
-  await settings.getByLabel('Колонки на планшете', { exact: true }).fill('5');
-  await settings.getByRole('button', { name: 'Применить сетку', exact: true }).click();
   await expect.poll(async () => (await savedDocument(page)).pages[0].grid.columns).toBe(20);
   const source = await savedDocument(page),
     position = source.pages[0].widgets[0].position;
@@ -66,14 +69,14 @@ test('header grid follows the selected screen through inspector, zoom, fit and w
       const m = await renderedGrid(header);
       return [m.columns, m.guideColumns, m.rootWidth, m.mode];
     })
-    .toEqual([5, 5, 820, 'tablet']);
+    .toEqual([5, 5, 768, 'grid']);
   await chooseOption(page.locator('#device'), 'mobile');
   await expect
     .poll(async () => {
       const m = await renderedGrid(header);
       return [m.columns, m.guideColumns, m.rootWidth, m.mode];
     })
-    .toEqual([4, 4, 390, 'stack']);
+    .toEqual([4, 4, 390, 'grid']);
   await chooseOption(page.locator('#device'), 'desktop');
   await expect.poll(() => renderedGrid(header)).toEqual(desktop);
   await page.getByRole('button', { name: 'Масштаб 100%', exact: true }).click();

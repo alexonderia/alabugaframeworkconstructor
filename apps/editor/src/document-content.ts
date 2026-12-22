@@ -13,6 +13,7 @@ export function documentContent(document: AFDocument): AFDocument {
       // have no sequence container, so animate the whole block instead.
       widgets: section.widgets
         .map((w) => themedWidget(w, templateInfo(document)?.sectionStyles?.[section.id]))
+        .map((widget) => ({ ...widget, title: '' }))
         .map((widget) =>
           widget.motion?.effect === 'sequence' &&
           (!['text', 'cards', 'gallery'].includes(widget.type) ||

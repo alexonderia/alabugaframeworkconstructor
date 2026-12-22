@@ -34,7 +34,12 @@ test('document title stays stable and modal content belongs to its trigger', asy
   await expect(panel.getByText('Модальные окна проекта', { exact: true })).toHaveCount(0);
   await panel.locator('#close-inspector').click();
   await page.locator('#canvas [data-widget-id=modal-trigger]').press('Enter');
-  await panel.locator('[data-setting=content] > summary').click();
+  if (
+    !(await panel
+      .locator('[data-setting=content]')
+      .evaluate((node) => (node as HTMLDetailsElement).open))
+  )
+    await panel.locator('[data-setting=content] > summary').click();
   await panel.getByLabel('Название окна', { exact: true }).fill('Изменённое окно');
   await panel.getByLabel('Название окна', { exact: true }).press('Tab');
   await expect
@@ -67,6 +72,7 @@ test('layer geometry opens fully, edits only its section and can inherit again',
   await expect(layer.locator('.guide-layer-open .af-btn__icon')).toHaveCount(1);
   await expect(layer.locator('.guide-layer-grip')).toHaveCount(0);
   const background = panel.locator('[data-setting=section-background]');
+  await panel.locator('#section-tab-style').click();
   await expect(background.locator('summary')).toHaveText('Фон');
   await background.locator('summary').click();
   for (const name of ['Декор', 'Кадрирование фона', 'Затемнение'])
@@ -86,6 +92,7 @@ test('layer geometry opens fully, edits only its section and can inherit again',
   });
   expect(typographyStyles[1]).toEqual(typographyStyles[0]);
   expect(typographyStyles[2]).toEqual(typographyStyles[0]);
+  await panel.locator('#section-tab-properties').click();
   await expect(panel.locator('#columns')).toBeHidden();
   const inherit = panel.getByRole('button', {
     name: 'Применить сетку как во всём документе',
