@@ -27,12 +27,17 @@
 }
 .property-segments.property-alignments {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
+  gap: 12px;
+  justify-items: center;
+  align-items: center;
 }
 .inspector-body .property-form .property-alignments > button {
-  min-width: 0;
-  min-height: 30px;
-  padding: 4px 2px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 8px;
+  justify-content: center;
   white-space: nowrap;
 }
 .inspector-body .property-form .property-alignments > button .af-btn__icon {
@@ -848,4 +853,168 @@
 }
 .inspector-body .property-view-switch > .af-option {
   flex: 1 1 0;
+}
+
+.typography-inherited {
+  position: relative;
+}
+.typography-inherited .af-select__value {
+  visibility: hidden;
+}
+.typography-resolved-value {
+  position: absolute;
+  inset: 0 32px 0 12px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--af-text-primary);
+  font: inherit;
+}
+.typography-resolved-value[hidden] {
+  display: none;
+}
+.settings-input-shell.typography-number {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.typography-number > input {
+  padding-inline-end: 44px;
+}
+#builder .editor-inspector .settings-input-shell.typography-number > .af-select-box {
+  position: absolute;
+  inset: -1px -1px -1px auto;
+  width: 40px;
+  max-width: 40px;
+}
+.typography-number .af-select__control {
+  height: 100%;
+  min-height: 0;
+  width: 40px;
+  padding: 0 12px;
+  justify-content: flex-end;
+}
+.typography-number .af-select__value {
+  display: none;
+}
+.typography-number .af-select__arrow {
+  margin: 0;
+}
+
+.table-grid-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  width: 112px;
+}
+.table-grid-preview__diagram {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 76px;
+  border: 1px solid var(--af-border-default);
+  border-radius: var(--af-radius-4);
+  background: var(--af-bg-surface);
+  overflow: hidden;
+}
+.table-grid-preview__cells {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  gap: 3px;
+}
+.table-grid-preview__cells > span {
+  border: 1px solid var(--af-border-default);
+  border-radius: 2px;
+  background: var(--af-state-selected-bg);
+}
+.table-grid-preview__dimensions {
+  position: relative;
+  padding: 2px 6px;
+  border-radius: var(--af-radius-4);
+  background: var(--af-bg-surface);
+  color: var(--af-text-primary);
+  font: 600 14px/1.4 var(--af-font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-grid-control {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 227px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.table-grid-control .settings-pair {
+  gap: 8px;
+}
+.table-grid-picker {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-auto-rows: 20px;
+  gap: 3px;
+}
+#builder .editor-inspector .table-grid-picker > .table-grid-picker__cell {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 20px;
+  max-height: 20px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--af-border-default);
+  border-radius: 3px;
+  background: var(--af-bg-surface);
+}
+#builder .editor-inspector .table-grid-picker > .table-grid-picker__cell.is-active {
+  background: var(--af-state-selected-bg);
+  border-color: var(--af-color-brand-blue);
+}
+
+#builder .editor-inspector:has(.table-cell-form) {
+  min-width: 0;
+  width: var(--constructor-settings-width, 280px);
+  max-width: 100vw;
+}
+.table-cell-form {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.table-cell-form > .af-help {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#builder .table-cell-form textarea {
+  min-height: 72px;
+  height: 72px;
+  max-height: 200px;
+  resize: vertical;
+}
+.table-cell-form .settings-pair > * {
+  min-width: 0;
+}
+
+#builder .table-cell-form .af-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#builder .table-cell-form .af-select__control {
+  height: 32px;
+}
+#builder .table-cell-form > .cell-selection-action {
+  width: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  align-self: flex-start;
 }

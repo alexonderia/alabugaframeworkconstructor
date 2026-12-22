@@ -91,6 +91,9 @@ export function controlHints(host: HTMLElement, signal: AbortSignal) {
       signal.aborted ||
       !target.isConnected ||
       !target.dataset.hint ||
+      !!target
+        .closest('.widget-quick-choice')
+        ?.querySelector('[role=combobox][aria-expanded=true]') ||
       !target.getClientRects().length
     )
       return;
@@ -192,13 +195,19 @@ export function controlHints(host: HTMLElement, signal: AbortSignal) {
   window.visualViewport?.addEventListener('resize', position, { signal });
   window.visualViewport?.addEventListener('scroll', position, { signal, passive: true });
   const visibility = new MutationObserver(() => {
-    if (owner && (!owner.isConnected || !owner.getClientRects().length)) hide();
+    if (
+      owner &&
+      (!owner.isConnected ||
+        !owner.getClientRects().length ||
+        owner.closest('.widget-quick-choice')?.querySelector('[role=combobox][aria-expanded=true]'))
+    )
+      hide();
   });
   visibility.observe(host, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['hidden'],
+    attributeFilter: ['hidden', 'aria-expanded'],
   });
   signal.addEventListener(
     'abort',

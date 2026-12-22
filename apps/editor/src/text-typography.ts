@@ -4,6 +4,7 @@ import { setWidgetFont } from './brand-fonts';
 import { templateInfo, editTemplateInfo } from './template-metadata';
 import { el, iconButton } from './ui';
 import { colorField, numberField, selectField } from './ui-fields';
+import { typographyValue, type TypographyValue } from './typography-values';
 
 type TextWidget = Extract<Widget, { type: 'text' }>;
 type TextStyle = NonNullable<TextWidget['textStyle']>;
@@ -28,6 +29,10 @@ export function textTypography(
       ),
     );
   host.append(group);
+  const resolved = (select: HTMLSelectElement, key: TypographyValue) => {
+    select.dataset.typographyValue = key;
+    select.dataset.typographyWidget = widget.id;
+  };
 
   const set = <Key extends keyof TextStyle>(key: Key, value: TextStyle[Key]) => {
     if (key === 'size' && widget.style) delete widget.style.size;
@@ -49,9 +54,49 @@ export function textTypography(
   ) => {
     const cell = el('div');
     row.append(cell);
-    numberField(cell, label, widget.textStyle?.[key], { min, max, step }, (value) =>
-      set(key, value),
+    const input = numberField(cell, label, widget.textStyle?.[key], { min, max, step }, (value) => {
+      const raw = value === undefined ? '' : String(value);
+      if (![...presets.options].some((option) => option.value === raw))
+        presets.add(new Option(raw, raw));
+      presets.value = raw;
+      set(key, value);
+    });
+    const shell = input.closest('.settings-input-shell')!;
+    if (widget.textStyle?.[key] === undefined) input.step = 'any';
+    input.addEventListener(
+      'input',
+      () => {
+        input.step = String(step);
+      },
+      { capture: true },
     );
+    shell.querySelector('.settings-input-reset')?.remove();
+    shell.classList.add('typography-number');
+    const values =
+      key === 'size'
+        ? [12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 64, 80, 96, 120, 160]
+        : key === 'lineHeight'
+          ? [0.8, 1, 1.1, 1.2, 1.4, 1.5, 1.6, 2, 2.5, 3]
+          : [-4, -2, -1, 0, 0.5, 1, 2, 4, 8, 12, 20];
+    const presets = el('select', 'af-select af-select--sm');
+    presets.setAttribute('aria-label', label + ' — выбор значения');
+    presets.add(new Option('Авто', ''));
+    for (const value of values) presets.add(new Option(String(value), String(value)));
+    const manual = widget.textStyle?.[key];
+    if (manual !== undefined && !values.includes(manual))
+      presets.add(new Option(String(manual), String(manual)));
+    presets.value = manual === undefined ? '' : String(manual);
+    resolved(presets, key);
+    presets.dataset.typographyInput = input.id;
+    presets.addEventListener('change', () => {
+      const value = presets.value === '' ? undefined : Number(presets.value);
+      if (value !== undefined) input.value = String(value);
+      set(key, value);
+    });
+    shell.append(presets);
+    const value = typographyValue(widget.id, key);
+    if (manual === undefined && value && value !== 'normal') input.value = value;
+    input.placeholder = value === 'normal' ? 'normal' : '';
   };
   const selectedFont = fontSelection(
     templateInfo(document)?.fontVariants?.[widget.id] ?? widget.textStyle?.family,
@@ -71,6 +116,7 @@ export function textTypography(
       } else set('family', (value || undefined) as TextStyle['family']);
     },
   );
+  resolved(font, 'font');
   const legacyFont = font.querySelector<HTMLOptionElement>('option[value="legacy"]');
   if (legacyFont) legacyFont.disabled = true;
 
@@ -90,6 +136,7 @@ export function textTypography(
     (value) => set('face', (value || undefined) as TextStyle['face']),
   );
   face.closest('label')?.classList.add('typography-face');
+  resolved(face, 'face');
 
   const spacing = el('div', 'settings-pair');
   number(spacing, 'lineHeight', 'Межстрочный интервал', 0.8, 3, 0.05);

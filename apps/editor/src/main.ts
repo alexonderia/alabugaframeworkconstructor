@@ -156,8 +156,6 @@ export async function mountEditor(
       selectWidget,
       openCatalog,
       openInspector,
-      duplicateWidget,
-      removeWidget,
       status: (text) => message(text),
       fit: () => fitCurrent(false),
       grid: () => inspectorView.openGrid(pageIndex),

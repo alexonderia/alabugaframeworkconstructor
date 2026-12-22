@@ -2,6 +2,56 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { chooseOption } from './choose-option';
+import { savedDocument } from './project-helper';
+
+test('inherited typography displays resolved values and returns to auto through Framework menus', async ({
+  page,
+}, info) => {
+  await page.goto('/builder/');
+  await page.locator('.product-header input[type=file]').setInputFiles({
+    name: 'inherited-typography.json',
+    mimeType: 'application/json',
+    buffer: await readFile(new URL('./fixtures/audit-links.json', import.meta.url)),
+  });
+  const block = page.locator('#canvas [data-widget-id=audit-text-a]');
+  await block.press('Enter');
+  const panel = page.locator('#properties');
+  await panel.getByRole('radio', { name: 'Стиль', exact: true }).locator('..').click();
+  const effective = await block.locator('.af-prose > p').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      size: String(parseFloat(style.fontSize)),
+      lineHeight: String(
+        Math.round((parseFloat(style.lineHeight) / parseFloat(style.fontSize)) * 100) / 100,
+      ),
+      font: style.fontFamily.split(',')[0].replaceAll('"', '').trim(),
+    };
+  });
+  const size = panel.getByRole('spinbutton', { name: 'Размер, px', exact: true });
+  await expect(size).toHaveValue(effective.size);
+  await expect(
+    panel.getByRole('spinbutton', { name: 'Межстрочный интервал', exact: true }),
+  ).toHaveValue(effective.lineHeight);
+  await expect(
+    panel.getByRole('spinbutton', { name: 'Межбуквенный интервал, px', exact: true }),
+  ).toHaveValue('0');
+  const font = panel.getByRole('combobox', { name: 'Шрифт', exact: true });
+  await expect(font).toHaveAttribute('aria-valuetext', effective.font);
+  await font.click();
+  await expect(page.getByRole('option', { name: 'Из композиции', exact: true })).toBeVisible();
+  await font.press('Escape');
+  await size.fill('26');
+  await expect(block.locator('.af-prose > p')).toHaveCSS('font-size', '26px');
+  await chooseOption(
+    panel.getByRole('combobox', { name: 'Размер, px — выбор значения', exact: true }),
+    '',
+  );
+  await expect(size).toHaveValue(effective.size);
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[0].widgets[0].textStyle?.size)
+    .toBeUndefined();
+  await page.screenshot({ path: info.outputPath('inherited-typography.png') });
+});
 
 test('basic section and text settings are visible and expanded controls survive an update', async ({
   page,

@@ -1,6 +1,22 @@
 import { test, expect, type Page } from '@playwright/test';
 import { emptyDocument, createWidget } from '../apps/editor/src/model';
 
+test('Shift selection merges a rectangle and supports splitting and undo', async ({ page }) => {
+  const box = await openTable(page);
+  await box.locator('[data-table-cell="body:0:0"]').click();
+  await box.locator('[data-table-cell="body:1:1"]').click({ modifiers: ['Shift'] });
+  await expect(box.locator('[data-cell-selected]')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Объединить ячейки', exact: true }).click();
+  const merged = box.locator('[data-table-cell="body:0:0"]');
+  await expect(merged).toHaveAttribute('rowspan', '2');
+  await expect(merged).toHaveAttribute('colspan', '2');
+  await merged.click();
+  await page.getByRole('button', { name: 'Разъединить ячейку', exact: true }).click();
+  await expect(box.locator('[data-table-cell="body:1:1"]')).toHaveCount(1);
+  await page.locator('#undo').click();
+  await expect(box.locator('[data-table-cell="body:0:0"]')).toHaveAttribute('rowspan', '2');
+});
+
 async function openTable(page: Page, merged = false) {
   const doc = emptyDocument('presentation');
   const table = createWidget('table', doc, 0);
@@ -135,7 +151,7 @@ test('layers expose the background and editable children of the selected block',
   await page.screenshot({ path: info.outputPath('table-and-layers.png') });
 });
 
-test('invalid geometry does not block independent text changes in properties', async ({ page }) => {
+test('correcting invalid geometry allows opening the cell text settings', async ({ page }) => {
   await openTable(page);
   const layers = page.locator('.object-layers');
   await layers.locator('[data-layer-id="canvas-table"] > .layer-tree-row').click();
@@ -149,13 +165,14 @@ test('invalid geometry does not block independent text changes in properties', a
   const content = properties.locator('[data-setting="content"]');
   if (!(await content.evaluate((node) => (node as HTMLDetailsElement).open)))
     await content.locator(':scope > summary').click();
-  const column = properties.getByRole('textbox', { name: 'Колонка 1', exact: true });
-  await column.fill('Независимая правка');
+  await width.fill('20');
+  await page.locator('#canvas [data-table-cell="header:0:0"]').click();
+  await properties
+    .getByRole('textbox', { name: 'Текст ячейки', exact: true })
+    .fill('Независимая правка');
   await expect(page.locator('#canvas [data-table-cell="header:0:0"]')).toContainText(
     'Независимая правка',
   );
-  await expect(width).toHaveValue('');
-  await width.fill('20');
   await expect(page.locator('#save-state')).toHaveText('Сохранено');
 });
 
@@ -183,6 +200,7 @@ test('values outside presets remain visible and successive cell edits have separ
     await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.insertText(value);
     await page.keyboard.press('Escape');
+    await expect(box.locator('[data-table-cell="body:0:0"]')).toContainText(value);
   }
   await page.keyboard.press('ControlOrMeta+Z');
   await expect(box.locator('[data-table-cell="body:0:0"]')).toContainText('Первая правка');

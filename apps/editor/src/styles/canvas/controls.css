@@ -1,10 +1,12 @@
 /* Affordances stay inside their block and retain screen size while zooming. */
 .widget-tools {
+  --constructor-control-size: 36px;
+  align-items: center;
   top: auto;
   bottom: calc(100% + var(--af-space-8) * var(--constructor-ui-scale, 1));
   flex-wrap: wrap;
-  gap: var(--af-space-4);
-  padding: var(--af-space-4);
+  gap: 2px;
+  padding: 3px;
   transform: scale(var(--constructor-ui-scale, 1));
   transform-origin: bottom left;
   white-space: normal;
@@ -46,7 +48,8 @@
 .widget-layout-hint {
   display: inline-flex;
   align-items: center;
-  align-self: stretch;
+  height: var(--constructor-control-size);
+  box-sizing: border-box;
   padding: 0 var(--af-space-8);
   border-radius: var(--af-radius-4);
   background: var(--af-state-selected-bg);
@@ -304,4 +307,131 @@ html[data-block-cursor] * {
     padding-inline: 20px;
     padding-top: min(var(--af-grid-top), 64px);
   }
+}
+
+.widget-tools .widget-quick {
+  height: var(--constructor-control-size);
+  min-height: var(--constructor-control-size);
+  box-sizing: border-box;
+  border: 1px solid var(--af-border-default);
+  border-radius: var(--af-radius-4);
+  background: var(--af-bg-surface);
+  color: var(--af-text-primary);
+  font: 400 14px/1.3 var(--af-font-body);
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.widget-tools .widget-quick:hover {
+  background: var(--af-state-selected-bg);
+}
+.widget-tools input[type='number'].widget-quick {
+  width: 54px;
+  height: var(--constructor-control-size);
+  cursor: text;
+}
+.widget-tools input[type='color'].widget-quick {
+  width: var(--constructor-control-size);
+  height: var(--constructor-control-size);
+  padding: 3px;
+}
+#canvas .af-feature:has(> .card-actions) {
+  position: relative;
+}
+.card-actions {
+  --constructor-control-size: 36px;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  display: flex;
+  background: var(--af-bg-surface);
+  border: 1px solid var(--af-border-default);
+  border-radius: var(--af-radius-4);
+  opacity: 0;
+  pointer-events: none;
+}
+.af-feature:is(:hover, :focus-within, .card-dragging) > .card-actions,
+.af-widget.is-selected .card-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.card-actions .card-grip {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.card-actions button {
+  width: var(--constructor-control-size);
+  height: var(--constructor-control-size);
+  min-width: var(--constructor-control-size);
+  min-height: var(--constructor-control-size);
+  box-sizing: border-box;
+  padding: 8px;
+}
+.card-dragging .card-grip {
+  cursor: grabbing;
+}
+#canvas .af-feature.card-drop {
+  box-shadow: inset 0 0 0 3px var(--af-color-brand-blue);
+  outline: 2px solid var(--af-color-brand-blue);
+}
+
+.widget-tools .context-button,
+.widget-tools button.widget-quick {
+  width: var(--constructor-control-size);
+  height: var(--constructor-control-size);
+  min-width: var(--constructor-control-size);
+  min-height: var(--constructor-control-size);
+  box-sizing: border-box;
+  padding: 8px;
+}
+.widget-quick-choice {
+  position: relative;
+  display: inline-flex;
+  width: var(--constructor-control-size);
+  height: var(--constructor-control-size);
+  flex: 0 0 var(--constructor-control-size);
+}
+.widget-quick-choice > .af-btn__icon {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 4px;
+  top: 9px;
+  pointer-events: none;
+}
+.widget-quick-choice .af-select-box {
+  width: 100%;
+}
+.widget-quick-choice .af-select__control {
+  width: var(--constructor-control-size);
+  height: var(--constructor-control-size);
+  min-width: 0;
+  min-height: var(--constructor-control-size);
+  box-sizing: border-box;
+  padding: 8px 3px 8px 24px;
+  gap: 0;
+}
+.widget-quick-choice .af-select__value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.widget-quick-choice .af-select__arrow {
+  margin: 0;
+  width: 7px;
+  height: 7px;
+}
+
+.quick-alignment-options [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+}
+.quick-alignment-options .af-btn__icon {
+  width: 18px;
+  height: 18px;
 }

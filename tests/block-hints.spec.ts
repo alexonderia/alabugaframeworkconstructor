@@ -11,9 +11,9 @@ test('block hints explain the current layout without clearing selection', async 
     '.canvas-widget-tools > .widget-tools:not([hidden]) .widget-layout-hint',
   );
   for (const [device, badge, explanation] of [
-    ['desktop', 'Двигать', 'Shift'],
-    ['tablet', 'Двигать', 'Планшет'],
-    ['mobile', 'Двигать', 'Телефон'],
+    ['desktop', '↔ ↕', 'Shift'],
+    ['tablet', '↔ ↕', 'Планшет'],
+    ['mobile', '↔ ↕', 'Телефон'],
   ]) {
     await chooseOption(page.getByLabel('Размер экрана', { exact: true }), device);
     await expect(hint).toContainText(badge);
@@ -44,5 +44,5 @@ test('resize hints show the live size and return to the movement hint', async ({
   );
   await expect(hint).toHaveText(/\d+ × \d+ px/);
   await page.mouse.up();
-  await expect(hint).toContainText('Двигать');
+  await expect(hint).toContainText('↔ ↕');
 });

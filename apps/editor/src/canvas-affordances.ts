@@ -178,13 +178,11 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
             : adaptive === 'mobile' || mode === 'stack'
               ? 'Телефон'
               : 'Компьютер';
+        const dimensions = `${Math.round(rect.width / canvasScale)} × ${Math.round(rect.height / canvasScale)} px`;
+        const modeLabel = mode === 'grid' ? '↔ ↕' : mode === 'auto' ? '⊞' : '↕';
         const label = box.hasAttribute('data-block-resizing')
-          ? `${Math.round(rect.width / canvasScale)} × ${Math.round(rect.height / canvasScale)} px`
-          : mode === 'grid'
-            ? '↔ ↕ Двигать'
-            : mode === 'auto'
-              ? 'Авто'
-              : '↕ Порядок';
+          ? dimensions
+          : modeLabel + ' · ' + dimensions;
         if (hint.textContent !== label) hint.textContent = label;
         hint.setAttribute('aria-label', `Управление блоком: ${device}`);
         hint.dataset.hint =

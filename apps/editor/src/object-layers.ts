@@ -110,6 +110,22 @@ export function objectLayers(
             ? actions.select(node.widget)
             : actions.section(node.section);
     if (!accepted) return;
+    if (node.widget && !node.selector)
+      canvas.dispatchEvent(
+        new CustomEvent('table-cell-settings', { detail: { id: node.widget, cell: '' } }),
+      );
+    if (node.widget && node.selector) {
+      const cell = canvas
+        .querySelector(dom.widgetById(node.widget))
+        ?.querySelector(node.selector)
+        ?.closest<HTMLElement>('[data-table-cell]');
+      if (cell)
+        canvas.dispatchEvent(
+          new CustomEvent('table-cell-settings', {
+            detail: { id: node.widget, cell: cell.dataset.tableCell },
+          }),
+        );
+    }
     selectedNode = node.id;
     syncSelection();
     canvas

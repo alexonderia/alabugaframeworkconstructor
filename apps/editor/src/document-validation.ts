@@ -15,6 +15,23 @@ const ref = z.strictObject({
   version: z.number().int().positive(),
 });
 const metadataSchema = z.strictObject({
+  tableTextStyles: z
+    .record(
+      z.string().regex(/^[a-zA-Z][\w-]{0,63}$/),
+      z.record(
+        z.string().regex(/^(body|header):\d+:\d+$/),
+        z.strictObject({
+          size: z.number().int().min(8).max(160).optional(),
+          color: z
+            .string()
+            .regex(/^#[\da-fA-F]{6}$/)
+            .optional(),
+          align: z.enum(['left', 'center', 'right', 'justify']).optional(),
+          face: z.enum(['regular', 'bold', 'italic']).optional(),
+        }),
+      ),
+    )
+    .optional(),
   fontVariants: z.record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), z.enum(fontIds)).optional(),
   cardStyles: z
     .record(z.string().regex(/^[a-zA-Z][\w-]{0,63}$/), z.enum(['default', 'numbered-blue']))
@@ -52,6 +69,7 @@ export function checked(input: unknown): EditorDocument {
   const document = checkedFramework(frameworkDocument(source));
   const { document: origin, sections, unplaced, documentGrid, gridOverrides } = parsed.data;
   const info: TemplateInfo = {};
+  if (parsed.data.tableTextStyles) info.tableTextStyles = parsed.data.tableTextStyles;
   if (parsed.data.fontVariants) {
     const ids = new Set(
       [...document.pages, ...((unplaced as typeof document.pages) ?? [])].flatMap((s) =>

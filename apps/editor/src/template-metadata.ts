@@ -10,6 +10,18 @@ export type AdaptiveFrame = {
 };
 export type AdaptiveLayouts = Record<string, Partial<Record<'tablet' | 'mobile', AdaptiveFrame>>>;
 export type TemplateInfo = {
+  tableTextStyles?: Record<
+    string,
+    Record<
+      string,
+      {
+        size?: number;
+        color?: string;
+        align?: 'left' | 'center' | 'right' | 'justify';
+        face?: 'regular' | 'bold' | 'italic';
+      }
+    >
+  >;
   fontVariants?: Record<string, import('./font-catalog').FontId>;
   cardStyles?: Record<string, 'default' | 'numbered-blue'>;
   layerNames?: Record<string, string>;

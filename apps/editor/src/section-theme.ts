@@ -26,11 +26,67 @@ export function sectionThemeCSS(document: AFDocument, host = ''): string {
     document.pages
       .map((section) => {
         const style = templateInfo(document)?.sectionStyles?.[section.id];
-        if (!style) return '';
-        const s = sectionStyleSchema.parse(style);
         if (!/^[a-zA-Z][\w-]{0,63}$/.test(section.id)) return '';
         const scope = `${host ? host + ' ' : ''}.af .af-composition[data-section-id="${section.id}"]`;
         const rules: string[] = [];
+        for (const widget of section.widgets) {
+          if (widget.type !== 'table' || !/^[a-zA-Z][\w-]{0,63}$/.test(widget.id)) continue;
+          for (const [cell, style] of Object.entries(
+            templateInfo(document)?.tableTextStyles?.[widget.id] ?? {},
+          )) {
+            const [kind, r, c] = cell.split(':');
+            const row = Number(r),
+              column = Number(c);
+            if (!/^(body|header):\d+:\d+$/.test(cell)) continue;
+            let physical = column;
+            if (kind === 'body') {
+              const covered = new Set<number>();
+              for (const merge of widget.merges ?? [])
+                for (let col = merge.column; col < merge.column + merge.colSpan; col++) {
+                  if (
+                    row >= merge.row &&
+                    row < merge.row + merge.rowSpan &&
+                    (row !== merge.row || col !== merge.column)
+                  )
+                    covered.add(col);
+                }
+              if (covered.has(column)) continue;
+              physical = Array.from({ length: column }, (_, i) => i).filter(
+                (i) => !covered.has(i),
+              ).length;
+            }
+            const selector = `${host} [data-section-id="${section.id}"] [data-widget-id="${widget.id}"] ${kind === 'body' ? 'tbody' : 'thead'} tr:nth-child(${row + 1}) > :nth-child(${physical + 1})`;
+            const declarations: string[] = [];
+            if (
+              style.size !== undefined &&
+              Number.isInteger(style.size) &&
+              style.size >= 8 &&
+              style.size <= 160
+            )
+              declarations.push(`font-size:${style.size}px!important`);
+            if (style.color && /^#[\da-fA-F]{6}$/.test(style.color))
+              declarations.push(`color:${style.color}!important`);
+            if (style.align && ['left', 'center', 'right', 'justify'].includes(style.align))
+              declarations.push(`text-align:${style.align}!important`);
+            if (style.face)
+              declarations.push(
+                `font-weight:${style.face === 'bold' ? 700 : 400}!important;font-style:${style.face === 'italic' ? 'italic' : 'normal'}!important`,
+              );
+            if (declarations.length)
+              rules.push(`${selector},${selector} > .inline-editable{${declarations.join(';')}}`);
+          }
+        }
+        for (const widget of section.widgets) {
+          if (widget.type !== 'table' || !widget.align || !/^[a-zA-Z][\w-]{0,63}$/.test(widget.id))
+            continue;
+          const align =
+            widget.align === 'center' ? 'center' : widget.align === 'right' ? 'right' : 'left';
+          rules.push(
+            `${host} [data-section-id="${section.id}"] [data-widget-id="${widget.id}"] :is(th,td,.af-table__sort){text-align:${align}!important}`,
+          );
+        }
+        if (!style) return rules.join('\n');
+        const s = sectionStyleSchema.parse(style);
         const palette = [
           ['background', '--af-section-bg'],
           ['color', '--af-section-ink'],

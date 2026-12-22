@@ -65,14 +65,53 @@ export function bindTableEditing(box: HTMLElement, table: Table, actions: Action
     });
   });
   let active: Cell | undefined, anchor: Cell | undefined;
+  let settingsTimer: ReturnType<typeof setTimeout> | undefined;
+  const bounds = () => {
+    if (!active || !anchor) return;
+    const range = {
+      row: Math.min(active.row, anchor.row),
+      column: Math.min(active.column, anchor.column),
+      bottom: Math.max(active.row, anchor.row),
+      right: Math.max(active.column, anchor.column),
+    };
+    if (!active.header) {
+      let expanded = true;
+      while (expanded) {
+        expanded = false;
+        for (const span of table.merges ?? []) {
+          const bottom = span.row + span.rowSpan - 1,
+            right = span.column + span.colSpan - 1;
+          if (
+            span.row > range.bottom ||
+            bottom < range.row ||
+            span.column > range.right ||
+            right < range.column
+          )
+            continue;
+          const next = {
+            row: Math.min(range.row, span.row),
+            column: Math.min(range.column, span.column),
+            bottom: Math.max(range.bottom, bottom),
+            right: Math.max(range.right, right),
+          };
+          if (JSON.stringify(next) !== JSON.stringify(range)) {
+            Object.assign(range, next);
+            expanded = true;
+          }
+        }
+      }
+    }
+    return range;
+  };
   const selected = () =>
     cells.filter((cell) => {
       if (!active || !anchor || cell.header !== active.header) return false;
+      const range = bounds()!;
       return (
-        cell.row >= Math.min(active.row, anchor.row) &&
-        cell.row <= Math.max(active.row, anchor.row) &&
-        cell.column >= Math.min(active.column, anchor.column) &&
-        cell.column <= Math.max(active.column, anchor.column)
+        cell.row >= range.row &&
+        cell.row <= range.bottom &&
+        cell.column >= range.column &&
+        cell.column <= range.right
       );
     });
   const finish = () => {
@@ -93,6 +132,20 @@ export function bindTableEditing(box: HTMLElement, table: Table, actions: Action
       entry.field.setAttribute('aria-selected', String(range.has(entry)));
     }
     cell.field.focus({ preventScroll: true });
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(() => {
+      if (!box.isConnected || active !== cell) return;
+      box.dispatchEvent(
+        new CustomEvent('table-cell-settings', {
+          bubbles: true,
+          detail: {
+            id: table.id,
+            cell: cell.element.dataset.tableCell,
+            range: selected().length > 1 ? bounds() : undefined,
+          },
+        }),
+      );
+    }, 300);
     cell.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
   const edit = (cell: Cell, replace?: string) => {

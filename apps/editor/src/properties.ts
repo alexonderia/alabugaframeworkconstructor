@@ -1,3 +1,4 @@
+import { tableGridControl } from './table-grid-control';
 import { mountControls, disposeControls } from './component-lifecycle';
 import { frameworkDom as dom } from './framework-adapter';
 import { el, button, iconButton, settingsGroup } from './ui';
@@ -657,127 +658,14 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       );
     }
     if (draft.type === 'table') {
+      form.append(tableGridControl(draft, draw));
       check(form, 'Переносить текст в ячейках', draft.wrap ?? false, (v) => (draft.wrap = v));
-      draft.headerRows?.forEach((row, ri) =>
-        row.forEach((cell, ci) => {
-          field(form, `Шапка ${ri + 1}, ячейка ${ci + 1}`, cell.label, (v) => (cell.label = v));
-        }),
-      );
-      draft.headerGroups?.forEach((group, i) => {
-        field(form, `Группа столбцов ${i + 1}`, group.label, (v) => (group.label = v));
-      });
-      const columns = el('fieldset', 'block-editor');
-      columns.append(el('legend', '', 'Колонки'));
-      draft.columns.forEach((col, i) => {
-        field(columns, `Колонка ${i + 1}`, col.label, (v) => (col.label = v));
-        if (draft.units)
-          field(columns, `Единицы ${i + 1}`, draft.units[i] ?? '', (v) => (draft.units![i] = v));
-        const remove = small(`Удалить колонку ${i + 1}`, () => {
-          draft.columns.splice(i, 1);
-          draft.units?.splice(i, 1);
-          delete draft.headerGroups;
-          delete draft.headerRows;
-          delete draft.merges;
-          draft.rows.forEach((r) => delete r[col.key]);
-          draw();
-        });
-        remove.disabled = draft.columns.length === 1;
-        columns.append(remove);
-      });
-      columns.append(
-        small('Добавить колонку', () => {
-          if (draft.columns.length >= 30) return actions.error('Максимум 30 колонок.');
-          const key = 'c' + crypto.randomUUID();
-          draft.columns.push({ key, label: 'Новая колонка' });
-          draft.units?.push('');
-          delete draft.headerGroups;
-          delete draft.headerRows;
-          delete draft.merges;
-          draw();
-        }),
-      );
-      form.append(columns);
-      tablePage = Math.max(0, Math.min(tablePage, Math.ceil(draft.rows.length / 10) - 1));
-      const rows = el('div', 'table-editor');
-      draft.rows.slice(tablePage * 10, tablePage * 10 + 10).forEach((row, j) => {
-        const i = tablePage * 10 + j,
-          group = el('fieldset', 'block-editor');
-        group.append(el('legend', '', `Строка ${i + 1}`));
-        draft.columns.forEach((col, ci) => {
-          const covering = draft.merges?.find(
-            (s) =>
-              i >= s.row &&
-              i < s.row + s.rowSpan &&
-              ci >= s.column &&
-              ci < s.column + s.colSpan &&
-              (i !== s.row || ci !== s.column),
-          );
-          if (covering) return;
-          const cell = field(
-            group,
-            col.label,
-            String(row[col.key] ?? ''),
-            (v) => (row[col.key] = v),
-          );
-          cell.dataset.settingHelp = `Содержимое ячейки в строке ${i + 1}, столбце «${col.label}». Название столбца редактируется выше, в группе «Колонки».`;
-          const current = draft.merges?.find((s) => s.row === i && s.column === ci);
-          const spanField = (label: string, key: 'rowSpan' | 'colSpan', maximum: number) => {
-            const input = field(group, label, String(current?.[key] ?? 1), (v) => {
-              draft.merges ??= [];
-              let span = draft.merges.find((s) => s.row === i && s.column === ci);
-              if (!span) {
-                span = { row: i, column: ci, rowSpan: 1, colSpan: 1 };
-                draft.merges.push(span);
-              }
-              span[key] = Number(v);
-              draft.merges = draft.merges.filter((s) => s.rowSpan > 1 || s.colSpan > 1);
-            });
-            input.type = 'number';
-            input.min = '1';
-            input.max = String(maximum);
-            input.step = '1';
-          };
-          spanField(`Объединить строк в колонке ${ci + 1}`, 'rowSpan', draft.rows.length - i);
-          spanField(`Объединить колонок начиная с ${ci + 1}`, 'colSpan', draft.columns.length - ci);
-        });
-        group.append(
-          small('Удалить строку', () => {
-            draft.rows.splice(i, 1);
-            delete draft.merges;
-            draw();
-          }),
-        );
-        rows.append(group);
-      });
-      form.append(rows);
-      const pager = el('div', 'af-row'),
-        prev = small('← Строки', () => {
-          tablePage--;
-          draw();
-        }),
-        next = small('Строки →', () => {
-          tablePage++;
-          draw();
-        });
-      prev.disabled = tablePage === 0;
-      next.disabled = (tablePage + 1) * 10 >= draft.rows.length;
-      pager.append(
-        prev,
-        el(
-          'span',
-          'af-caption',
-          `${tablePage + 1} / ${Math.max(1, Math.ceil(draft.rows.length / 10))}`,
-        ),
-        next,
-      );
       form.append(
-        pager,
-        small('Добавить строку', () => {
-          if (draft.rows.length >= 5000) return actions.error('Максимум 5000 строк.');
-          draft.rows.push(Object.fromEntries(draft.columns.map((c) => [c.key, ''])));
-          tablePage = Math.floor((draft.rows.length - 1) / 10);
-          draw();
-        }),
+        el(
+          'p',
+          'af-help',
+          'Выберите ячейку на холсте или в слоях, чтобы изменить её текст и оформление.',
+        ),
       );
       const size = field(
         form,

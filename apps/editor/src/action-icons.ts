@@ -30,6 +30,10 @@ export type ActionIcon =
   | 'eye-off'
   | 'columns'
   | 'rows'
+  | 'row-add'
+  | 'column-add'
+  | 'swap'
+  | 'calendar'
   | 'grip'
   | 'reset'
   | 'align-left'
@@ -71,6 +75,10 @@ export function actionIcon(name: ActionIcon) {
     eye: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7', 'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
     columns: ['M3 3h7v18H3z', 'M14 3h7v18h-7z', 'M3 12h7', 'M14 12h7'],
     rows: ['M3 5h18', 'M3 12h18', 'M3 19h18'],
+    'row-add': ['M3 3h18v10H3z', 'M3 8h18', 'M12 16v6', 'M9 19h6'],
+    'column-add': ['M3 3h10v18H3z', 'M8 3v18', 'M16 12h6', 'M19 9v6'],
+    swap: ['M3 7h17', 'M16 3l4 4-4 4', 'M21 17H4', 'M8 13l-4 4 4 4'],
+    calendar: ['M3 5h18v16H3z', 'M7 3v4', 'M17 3v4', 'M3 10h18', 'M7 14h2', 'M15 17h2'],
     grip: ['M8 4h.01M16 4h.01M8 12h.01M16 12h.01M8 20h.01M16 20h.01'],
     add: ['M12 5v14', 'M5 12h14'],
     reset: ['M3 10a9 9 0 1 1 2 8', 'M3 3v7h7'],

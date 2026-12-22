@@ -1,3 +1,4 @@
+import { tableCellProperties } from './table-cell-properties';
 import type { AFDocument } from '@alabuga/framework/schema';
 import { frameworkDom as dom } from './framework-adapter';
 import { properties } from './properties';
@@ -6,7 +7,7 @@ import { widgetLayout } from './widget-layout';
 import { headingFieldValue, selectField } from './ui-fields';
 import { inspectorLayout } from './inspector-layout';
 import { responsiveDrawer } from './responsive-drawer';
-import { disposeControls } from './component-lifecycle';
+import { disposeControls, mountControls } from './component-lifecycle';
 import { el, button, invocationTarget, settingsGroup } from './ui';
 import { saveCompositionDialog } from './composition-library';
 import { restoreUnplaced, placeUnplacedWidget } from './sections';
@@ -69,6 +70,13 @@ interface InspectorActions {
 }
 /** Owns inspector drafts, panel focus and controls without owning the document. */
 export class EditorInspector {
+  private cellSelection:
+    | {
+        id: string;
+        cell: string;
+        range?: { row: number; column: number; bottom: number; right: number };
+      }
+    | undefined;
   private readonly lifetime = new AbortController();
   private readonly access: ReturnType<typeof responsiveDrawer>;
   private flushDraft = () => true;
@@ -94,6 +102,21 @@ export class EditorInspector {
     private readonly actions: InspectorActions,
     signal: AbortSignal,
   ) {
+    this.canvas.addEventListener(
+      'table-cell-settings',
+      (event) => {
+        const detail = (event as CustomEvent<NonNullable<EditorInspector['cellSelection']>>).detail;
+        if (JSON.stringify(this.cellSelection) === JSON.stringify(detail)) return;
+        if (!this.flushPendingForms()) return;
+        this.cellSelection = detail.cell ? detail : undefined;
+        this.drawer.hidden = false;
+        this.render(
+          this.actions.document(),
+          this.actions.document().pages[this.actions.context().section],
+        );
+      },
+      { signal: this.lifetime.signal },
+    );
     const headerActions = el('div', 'settings-header-actions');
     const close = this.get('close-inspector');
     close.before(headerActions);
@@ -239,6 +262,7 @@ export class EditorInspector {
     if (trigger && !this.drawer.contains(trigger)) this.trigger = trigger;
   }
   open(id: string, index: number) {
+    this.cellSelection = undefined;
     this.releaseCloseFocus();
     if (!this.flushPendingForms() || !this.flushSectionSettings()) return;
     this.rememberTrigger();
@@ -443,6 +467,29 @@ export class EditorInspector {
         : w;
     (this.drawer.querySelector('.page-settings') as HTMLElement).hidden =
       !!w || preview || doc.kind === 'presentation';
+    if (w?.type === 'table' && this.cellSelection?.id === w.id && !preview) {
+      disposeControls(this.host);
+      this.host.replaceChildren();
+      const cell = this.cellSelection.cell;
+      if (
+        tableCellProperties(
+          this.host,
+          w,
+          cell,
+          doc,
+          (edit) => this.actions.change(edit, 'Текст ячейки изменён.', true),
+          () => {
+            this.cellSelection = undefined;
+            this.render(this.actions.document(), this.actions.document().pages[pageIndex]);
+          },
+          this.cellSelection.range,
+        )
+      ) {
+        this.flushDraft = () => true;
+        mountControls(this.host);
+        return;
+      }
+    }
     if (w && !preview)
       this.flushDraft = properties(this.host, inspectorWidget!, {
         document: inspectorDocument,

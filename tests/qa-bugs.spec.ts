@@ -4,7 +4,6 @@ import { pathToFileURL } from 'node:url';
 import { chooseOption } from './choose-option';
 import { openBlockCatalog } from './block-catalog-helper';
 import { savedDocument } from './project-helper';
-import { widgetTools } from './property-helper';
 
 const source = JSON.parse(
   await readFile(new URL('./fixtures/audit-links.json', import.meta.url), 'utf8'),
@@ -72,7 +71,7 @@ test('BUG-06: a block with fractional free geometry duplicates independently', a
   await open(page, doc);
   const box = page.locator('#canvas [data-widget-id=audit-text-a]');
   await box.click({ position: { x: 8, y: 8 } });
-  await (await widgetTools(page, box)).getByRole('button', { name: 'Копия', exact: true }).click();
+  await page.keyboard.press('Control+d');
   await expect.poll(async () => (await savedDocument(page)).pages[0].widgets.length).toBe(3);
   const saved = await savedDocument(page),
     copy = saved.pages[0].widgets.at(-1);
@@ -258,4 +257,113 @@ test('BUG-05: moving a project to trash revokes an already open preview in anoth
   await expect(page.getByRole('main')).toContainText('Проект в корзине');
   await expect(page.locator('.project-preview iframe')).toHaveCount(0);
   await other.close();
+});
+
+test('quick actions update text and preserve geometry', async ({ page }) => {
+  await open(page);
+  const box = page.locator('#canvas [data-widget-id=audit-text-a]');
+  await box.click({ position: { x: 8, y: 8 } });
+  const bar = page.locator('.widget-tools[data-controls-for=audit-text-a]');
+  await expect(bar.getByRole('button', { name: 'Настройки блока' })).toHaveCount(1);
+  const size = bar.getByRole('spinbutton');
+  await size.fill('32');
+  await size.press('Enter');
+  await chooseOption(bar.getByRole('combobox'), 'center');
+  await bar.locator('input[type=color]').fill('#123456');
+  const widget = (await savedDocument(page)).pages[0].widgets[0];
+  expect(widget.textStyle).toMatchObject({ size: 32, align: 'center', color: '#123456' });
+  expect(widget.position).toEqual(source.pages[0].widgets[0].position);
+});
+
+test('quick actions extend a table without losing its header or merges', async ({ page }) => {
+  const doc = structuredClone(source);
+  const { id, position } = doc.pages[0].widgets[0];
+  doc.pages[0].widgets[0] = {
+    id,
+    position,
+    type: 'table',
+    columns: [
+      { key: 'a', label: 'A' },
+      { key: 'b', label: 'B' },
+    ],
+    rows: [{ a: 'One', b: '' }],
+    headerRows: [[{ label: 'Group', colSpan: 2 }]],
+    merges: [{ row: 0, column: 0, rowSpan: 1, colSpan: 2 }],
+    pageSize: 10,
+  };
+  await open(page, doc);
+  await page.locator('#canvas [data-widget-id=audit-text-a]').focus();
+  const bar = page.locator('.widget-tools[data-controls-for=audit-text-a]');
+  await bar.getByRole('button', { name: 'Добавить строку' }).click();
+  await bar.getByRole('button', { name: 'Добавить столбец' }).click();
+  await chooseOption(bar.getByRole('combobox'), 'right');
+  await expect(page.locator('#canvas [data-widget-id=audit-text-a] td').first()).toHaveCSS(
+    'text-align',
+    'right',
+  );
+  const table = (await savedDocument(page)).pages[0].widgets[0];
+  expect(table.rows).toHaveLength(2);
+  expect(table.columns).toHaveLength(3);
+  expect(table.headerRows[0]).toHaveLength(2);
+  expect(table.merges).toEqual(doc.pages[0].widgets[0].merges);
+  expect(table.align).toBe('right');
+  await page.locator('#canvas [data-widget-id=audit-text-a] [data-table-cell="body:0:0"]').click();
+  const cellPanel = page.locator('#properties');
+  await expect(cellPanel.getByRole('textbox', { name: 'Текст ячейки', exact: true })).toBeVisible();
+  expect((await page.locator('.editor-inspector').boundingBox())!.width).toBeLessThanOrEqual(300);
+  await cellPanel.getByRole('textbox', { name: 'Текст ячейки', exact: true }).fill('Cell only');
+  await cellPanel
+    .getByRole('spinbutton', { name: 'Размер текста ячейки, px', exact: true })
+    .fill('28');
+  await expect(
+    page.locator('#canvas [data-widget-id=audit-text-a] [data-table-cell="body:0:0"]'),
+  ).toHaveCSS('font-size', '28px');
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[0].widgets[0].rows[0].a)
+    .toBe('Cell only');
+  await bar.getByRole('button', { name: 'Настройки блока' }).click();
+  const inspector = page.locator('#properties');
+  await inspector.getByRole('spinbutton', { name: 'Строки таблицы', exact: true }).fill('3');
+  await inspector.getByRole('spinbutton', { name: 'Строки таблицы', exact: true }).press('Tab');
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[0].widgets[0].rows.length)
+    .toBe(3);
+  await inspector
+    .getByRole('group', { name: 'Выбрать размер таблицы', exact: true })
+    .getByRole('button', { name: '3 × 2', exact: true })
+    .click();
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[0].widgets[0].rows.length)
+    .toBe(2);
+  await page.reload();
+  await expect(page.locator('#canvas [data-widget-id=audit-text-a] tbody td').first()).toHaveCSS(
+    'font-size',
+    '28px',
+  );
+  await expect(
+    page.locator('#canvas [data-widget-id=audit-text-a] tbody td').first(),
+  ).toContainText('Cell only');
+});
+
+test('card controls swap and remove individual cards', async ({ page }) => {
+  const doc = structuredClone(source);
+  const { id, position } = doc.pages[0].widgets[0];
+  const items = ['A', 'B', 'C'].map((title) => ({ title, text: 'Body ' + title }));
+  doc.pages[0].widgets[0] = { id, position, type: 'cards', items };
+  await open(page, doc);
+  const box = page.locator('#canvas [data-widget-id=audit-text-a]');
+  const cards = box.locator('.af-feature');
+  await cards.first().hover();
+  await box.locator('.card-grip').first().dragTo(cards.last());
+  await expect(cards.first()).toContainText('Body C');
+  await cards.nth(1).hover();
+  await box.getByRole('button', { name: 'Удалить карточку 2' }).click();
+  await expect(cards).toHaveCount(2);
+  const widget = (await savedDocument(page)).pages[0].widgets[0];
+  expect(widget.items).toEqual([items[2], items[0]]);
+  expect(widget.position).toEqual(position);
+  await cards.first().hover();
+  await box.getByRole('button', { name: 'Удалить карточку 1' }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(box.locator('.card-actions')).toHaveCount(0);
 });

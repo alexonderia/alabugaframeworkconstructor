@@ -1,3 +1,5 @@
+import { bindCardActions } from './card-actions';
+import { quickActions } from './quick-actions';
 import { mountGuideOverlay } from './guide-geometry';
 import { type AFDocument, type Widget, widgetRegistry } from '@alabuga/framework/schema';
 import { type DocumentController, renderDocument, frameworkDom as dom } from './framework-adapter';
@@ -38,8 +40,6 @@ interface CanvasActions {
   selectWidget: (id: string) => void;
   openCatalog: (mode: 'section' | 'widget', index: number) => void;
   openInspector: (id: string, index: number) => void;
-  duplicateWidget: (id: string, index: number) => void;
-  removeWidget: (id: string, index: number) => void;
   status: (message: string) => void;
   fit: () => void;
   grid: () => void;
@@ -272,23 +272,22 @@ export class EditorCanvas {
           const bar = el('div', 'widget-tools');
           bar.style.left = w.position.col > page.grid.columns / 2 ? 'auto' : '0';
           bar.style.right = w.position.col > page.grid.columns / 2 ? '0' : 'auto';
+          const commitAction: Parameters<typeof quickActions>[2] = (edit, label) => {
+            if (!this.actions.flush()) return;
+            this.actions.focusWidget(w.id, index);
+            this.actions.change((document) => {
+              const target = document.pages[index].widgets.find((item) => item.id === w.id);
+              if (target?.type === w.type) edit(target);
+            }, label);
+          };
+          quickActions(bar, w, commitAction);
+          if (w.type === 'cards')
+            bindCardActions(content.querySelectorAll<HTMLElement>(dom.card), commitAction);
           bar.append(
             iconButton(
               'Настройки блока',
               () => this.actions.openInspector(w.id, index),
               'settings',
-              'af-btn af-btn--ghost af-btn--sm context-button',
-            ),
-            iconButton(
-              'Копия',
-              () => this.actions.duplicateWidget(w.id, index),
-              'copy',
-              'af-btn af-btn--ghost af-btn--sm context-button',
-            ),
-            iconButton(
-              'Удалить',
-              () => this.actions.removeWidget(w.id, index),
-              'delete',
               'af-btn af-btn--ghost af-btn--sm context-button',
             ),
           );

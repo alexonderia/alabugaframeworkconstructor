@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { savedDocument } from './project-helper';
-import { openGeometry, widgetTools } from './property-helper';
+import { openGeometry } from './property-helper';
 
 async function fixture(page: Page) {
   await page.goto('/builder/');
@@ -74,7 +74,7 @@ test('repeated preview remounts keep one canvas tool layer and one copy/undo ope
   await box.focus();
   await box.press('Enter');
   await page.locator('#close-inspector').click();
-  await (await widgetTools(page, box)).getByRole('button', { name: 'Копия', exact: true }).click();
+  await page.keyboard.press('Control+d');
   await expect
     .poll(async () => (await savedDocument(page)).pages[0].widgets.length)
     .toBe(before.pages[0].widgets.length + 1);
