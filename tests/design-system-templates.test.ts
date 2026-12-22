@@ -35,6 +35,27 @@ test('explicit template survives outline selection and missing media produces an
  assert.equal(result.request.composition,'ds-photo-pair');
 });
 
+test('guided planning respects manual slide choice and skips unavailable photos in automatic mode', async () => {
+  for (const composition of ['ds-divider', undefined]) {
+    const draft = newDraft({
+      kind:'presentation', scope:'section', count:1, prompt:'Начало главы о заводе',
+      sources:'Глава о заводе', audience:'', useTemplateInstructions:true, composition,
+    }, 'project','anchor');
+    let plan = '';
+    const result = await generateDraft(draft, {
+      status: async()=>({model:'test',version:'',digest:'',context:4096}),
+      generate: async (_system,prompt) => {
+        plan = prompt;
+        return {title:'Завод', sections:[{composition:'ds-divider',title:'Завод',purpose:'Глава о заводе'}]};
+      },
+    },[],new AbortController().signal,async()=>{},async()=>[],undefined,{outlineOnly:true});
+    assert.equal(result.outline[0].composition,'ds-divider');
+    assert.match(plan,/ds-divider — Глава с надзаголовком/);
+    assert.equal(plan.includes('text — Объяснение одного вопроса'), !composition);
+    assert.ok(!plan.includes('ds-photo-pair'));
+  }
+});
+
 test('grouped tables reject incompatible column edits',()=>{
  const section=makeComposition('ds-data-table','presentation');
  const table=section.widgets.find(w=>w.type==='table')!;

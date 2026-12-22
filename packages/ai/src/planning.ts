@@ -18,8 +18,12 @@ export function sourceEvidence(source:string){
  }
  return [...facts,...clauses];
 }
+export function namedDesignTemplate(prompt:string){
+ const exact=designSystemTemplates.find(([id,title])=>prompt.toLocaleLowerCase().includes(id)||prompt.toLocaleLowerCase().includes(title.toLocaleLowerCase()));
+ return exact?.[0];
+}
 export function requestedComposition(prompt:string){
- const exact=designSystemTemplates.find(([id,title])=>prompt.toLocaleLowerCase().includes(id)||prompt.toLocaleLowerCase().includes(title.toLocaleLowerCase()));if(exact)return exact[0];
+ const exact=namedDesignTemplate(prompt);if(exact)return exact;
  const form=prompt.split(/[:«]/,1)[0];
  if(/три возможности|преимуществ|аргумент/i.test(form))return 'features';
  if(/таблиц/i.test(form))return 'table';

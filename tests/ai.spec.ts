@@ -8,6 +8,29 @@ import {mockAI} from './ai-helper';
 import {savedDocument} from './project-helper';
 async function open(page:Page){await openEditor(page);await openTools(page);await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();await expect(page.locator('.ai-dialog')).toBeVisible()}
 
+test('template instructions reach the plan and content, persist and can be disabled on retry', async ({page}) => {
+  await mockAI(page);
+  const calls: {prompt:string,system:string}[] = [];
+  page.on('request', request => {
+    if (request.url().endsWith('/api/ai/generate')) calls.push(request.postDataJSON());
+  });
+  await open(page);
+  const toggle = page.getByRole('checkbox', {name:'Использовать инструкции шаблонов'});
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await generate(page,'page',2);
+  expect(calls[0].prompt).toContain('steps — Три действия строго по порядку');
+  expect(calls[1].system).toContain('Инструкция шаблона text');
+  expect(calls[2].system).toContain('Если три пункта нужно выполнить по порядку');
+  await page.reload();
+  await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await page.locator('[data-repeat]').click();
+  await expect.poll(()=>calls.length).toBeGreaterThan(3);
+  expect(calls.at(-1)!.system).not.toContain('Инструкция шаблона');
+});
+
 test('selected model reaches outline, continuation and repeat, and survives reload',async({page})=>{
  await mockAI(page,200);const models:string[]=[];
  page.on('request',request=>{if(request.url().endsWith('/api/ai/generate'))models.push(request.postDataJSON().model)});

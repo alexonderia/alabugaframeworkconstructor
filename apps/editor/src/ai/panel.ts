@@ -50,6 +50,8 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
  <label class="af-field" data-template-picker><span class="af-label">Шаблон слайда</span><select class="af-select" name="composition"><option value="">Автоматически</option>${designSystemTemplates.map(([id, title]) => `<option value="${id}">${title}</option>`).join('')}</select></label>
  <label class="af-field"><span class="af-label">Аудитория</span><input class="af-input" name="audience" maxlength="200" placeholder="Для кого создаём документ"></label>
  <label class="af-field"><span class="af-label">Запрос</span><textarea class="af-textarea" name="prompt" rows="4" required minlength="3" maxlength="1800" placeholder="Создай секцию о визуальном конструкторе"></textarea></label>
+ <label class="af-check"><input class="af-checkbox" type="checkbox" name="useTemplateInstructions" aria-describedby="ai-template-help"> Использовать инструкции шаблонов</label>
+ <p id="ai-template-help" class="af-help">ИИ учитывает назначение шаблонов при создании плана и подсказки при заполнении. Для смены шаблонов создайте новый черновик.</p>
  <label class="af-field"><span class="af-label">Исходные сведения</span><textarea class="af-textarea" name="sources" rows="6" maxlength="6000" placeholder="Факты, описание, показатели и ссылки"></textarea></label>
  <details><summary class="af-btn af-btn--clear af-btn--sm">Материалы для ИИ</summary><p class="af-help">До шести материалов. ИИ видит описания изображений.</p><div class="ai-assets"></div><label class="af-field"><span class="af-label">Загрузить изображение</span><input class="af-input" name="upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></details>
  <div class="ai-form-actions"><button class="af-btn" type="submit">Создать черновик</button><button class="af-btn af-btn--ghost" type="button" data-cancel>Остановить</button></div>
@@ -442,6 +444,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
             : {}),
           kind: target === 'slide' || target === 'presentation' ? 'presentation' : 'page',
           scope: target === 'slide' || target === 'section' ? 'section' : 'document',
+          useTemplateInstructions: field('useTemplateInstructions').checked,
           count: Number(field('count').value),
           prompt: field('prompt').value,
           audience: field('audience').value,
@@ -455,6 +458,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       d.request.audience = field('audience').value;
     }
     if (!d) return;
+    d.request.useTemplateInstructions = field('useTemplateInstructions').checked;
     d.model = provider.model;
     flush = () => true;
     disposeControls($('.ai-properties'));
@@ -840,6 +844,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
             ? 'section'
             : 'slide';
       field('count').value = String(d.request.count);
+      field('useTemplateInstructions').checked = d.request.useTemplateInstructions ?? false;
       field('composition').value = d.request.composition ?? '';
       field('prompt').value = d.request.prompt;
       field('audience').value = d.request.audience;

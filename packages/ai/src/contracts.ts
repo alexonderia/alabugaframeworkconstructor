@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import type {AFDocument,Section} from '@alabuga/framework/schema';
 export const MODEL='qwen3.5:2b';
-export const requestSchema=z.object({composition:z.string().max(40).optional(),kind:z.enum(['page','presentation']),scope:z.enum(['section','document']),count:z.number().int().min(1).max(6),prompt:z.string().trim().min(3).max(1800),audience:z.string().max(200),sources:z.string().max(6000)}).strict().superRefine((r,c)=>{if(r.scope==='section'&&r.count!==1||r.kind==='page'&&r.count>5)c.addIssue({code:'custom',message:'Выберите одну секцию, до пяти секций сайта или до шести слайдов.'});});
+export const requestSchema=z.object({useTemplateInstructions:z.boolean().optional(),composition:z.string().max(40).optional(),kind:z.enum(['page','presentation']),scope:z.enum(['section','document']),count:z.number().int().min(1).max(6),prompt:z.string().trim().min(3).max(1800),audience:z.string().max(200),sources:z.string().max(6000)}).strict().superRefine((r,c)=>{if(r.scope==='section'&&r.count!==1||r.kind==='page'&&r.count>5)c.addIssue({code:'custom',message:'Выберите одну секцию, до пяти секций сайта или до шести слайдов.'});});
 export type GenerationRequest=z.infer<typeof requestSchema>;
 export type Material={id:string;name:string;description:string;src:string;category:string};
 export type GenerationProgress={stage:'connection'|'outline'|'section'|'check'|'ready'|'error'|'cancelled';current:number;total:number;message:string};

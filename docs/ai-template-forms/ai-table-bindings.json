@@ -1,0 +1,925 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "id": "ai/page/table/rows-1",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 1,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "ai/page/table/rows-2",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-2.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-2.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 2,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "ai/page/table/rows-3",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-2.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-2.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-3.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-3.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 3,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "ai/page/table/rows-4",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-2.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-2.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-3.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-3.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-4.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            3,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-4.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            3,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 4,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "ai/presentation/table/rows-1",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 1,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "ai/presentation/table/rows-2",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-2.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-2.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 2,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "ai/presentation/table/rows-3",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-2.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-2.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-3.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-3.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 3,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    {
+      "id": "ai/presentation/table/rows-4",
+      "version": 1,
+      "formVersion": 1,
+      "sections": [
+        {
+          "role": "self",
+          "sourceIndex": 0,
+          "composition": "text",
+          "widgets": [
+            {
+              "role": "text-0",
+              "sourceIndex": 0,
+              "type": "text"
+            },
+            {
+              "role": "table-0",
+              "sourceIndex": 1,
+              "type": "table"
+            }
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "key": "text-0.title",
+          "sectionRole": "self",
+          "widgetRole": "text-0",
+          "path": [
+            "content",
+            0,
+            "text"
+          ]
+        },
+        {
+          "key": "table-0.column-1.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            0,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.column-2.label",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "columns",
+            1,
+            "label"
+          ]
+        },
+        {
+          "key": "table-0.row-1.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-1.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            0,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-2.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-2.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            1,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-3.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-3.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            2,
+            "b"
+          ]
+        },
+        {
+          "key": "table-0.row-4.a",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            3,
+            "a"
+          ]
+        },
+        {
+          "key": "table-0.row-4.b",
+          "sectionRole": "self",
+          "widgetRole": "table-0",
+          "path": [
+            "rows",
+            3,
+            "b"
+          ]
+        }
+      ],
+      "initialize": {
+        "type": "table-rows",
+        "widgetRole": "table-0",
+        "rowCount": 4,
+        "columnKeys": [
+          "a",
+          "b"
+        ]
+      }
+    }
+  ]
+}
