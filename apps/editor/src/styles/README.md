@@ -43,6 +43,10 @@ Framework внутри iframe, без стилей оболочки.
 циклы, повторное подключение в одном входе, поздние `@import` и недостижимые файлы.
 Для регрессий запустите `editor-styles`, `gallery`, `ui-framework`, layout/followup/responsive,
 controls-layout, settings-spacing, диалоги и `demo-diagnostics` в Chromium, Firefox и WebKit.
+
+`shell/gallery-reference.css` воспроизводит приложенный пользователем HTML-макет каталога.
+Его шрифты и локальные варианты контролов ограничены `.product-shell` и
+`.project-dialog-frame`; стили холста, инспектора и живых миниатюр остаются во Framework.
 `editor-styles` также входит в приёмку Docker.
 
 ## Размер презентации

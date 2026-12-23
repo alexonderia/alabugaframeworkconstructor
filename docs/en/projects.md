@@ -2,7 +2,9 @@
 
 ## Gallery, routes and storage
 
-The gallery separates websites and presentations. The + card creates an empty project, sample copy or AI draft; cancellation leaves no empty project. Import always creates a separate project. Previewing a thumbnail does not change its modified date. Cards support editing, renaming, portable download and trash. Search matches names and sorting uses modification date or alphabet; both sections stay visible during search.
+The gallery shows all projects in one grid, with tabs for all projects, websites and presentations and counts for each type. «Создать проект» (Create project) opens one dialog with document type, creation method and title. Choose a blank document, sample copy or AI draft; cancellation leaves no empty project. Tabs, search and sorting remain available in an empty library. Import opens a JSON file selection and validation dialog and always creates a separate project. Previewing a thumbnail does not change its modified date. Cards support editing, renaming, making an independent copy, portable download and trash. Search matches names within the selected tab. Sorting uses modification date or alphabet in either direction. The selected tab, search and sorting survive card actions and navigation within the current session.
+
+The header opens samples, storage, trash and quick help dialogs. Samples create editable copies; trash supports restoration and confirmed permanent deletion. The dialogs also link to the complete sample gallery, dedicated trash page and documentation.
 
 Routes are #/projects, #/edit/ID, #/view/ID and #/trash. Reload and browser back/forward work. Leaving the editor waits for pending writes; errors keep it open with retry and project download.
 
@@ -30,7 +32,9 @@ Eight composition families cover title, asymmetry, thesis/divider, text/image, e
 
 Each write atomically checks an internal version. A stale tab can save its changes as a separate copy or open the saved version. Cross-tab notifications inform the user; the transaction provides the final protection. Local edits remain in the editor until the conflict is resolved.
 
-«Хранилище и материалы» shows storage estimates and image usage. Selected unused assets can be permanently removed; references from projects, trash, revisions and AI drafts are checked again inside the deletion transaction. Individual asset sizes estimate string memory, while the browser supplies origin usage/quota estimates.
+«Хранилище и материалы» shows estimated storage usage, unused image space and project counts. Search by material or project name, filter by usage and sort by size or name. Open a thumbnail to preview and download the image or rename it for library searches.
+
+«Выбрать все» selects only unused materials in the current results. Selection survives search and filter changes; the footer includes its count, size and number hidden by filters. Deletion requires confirmation. References from projects, trash, revisions and AI drafts are checked again inside the deletion transaction. «Обновить» reloads data, including changes from another tab. Individual asset sizes estimate string memory, while the browser supplies origin usage/quota estimates.
 
 Ordinary properties apply automatically after a short delay; errors appear next to the field and Undo remains available. Precise grid settings are collapsed. Calendar properties use Framework 1.1.0 DatePicker; changing option lists explicitly remain native selects. On phones, the bottom toolbar contains «Структура», «+ Блок», «Свойства» and «Просмотр». Screen size and zoom are under «Вид холста», and export is in «Проект». The full-screen structure and properties drawers contain focus and return it to their invoking control. Optional introductory guidance can be dismissed and reopened from the project menu.
 

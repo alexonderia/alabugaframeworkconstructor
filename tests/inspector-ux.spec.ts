@@ -1,3 +1,4 @@
+import { openProjectCreation } from './create-project';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -102,8 +103,8 @@ test('the slide inspector distinguishes fitting this slide from fitting the whol
   page,
 }, info) => {
   await page.goto('/builder/');
-  await page.getByRole('button', { name: 'Создать презентацию', exact: true }).click();
-  const create = page.getByRole('dialog', { name: 'Создать презентацию' });
+  await openProjectCreation(page,'Создать презентацию');
+  const create = page.getByRole('dialog',{name:'Создать проект',exact:true});
   await create.getByRole('radio', { name: /Из образца/ }).check();
   await create.getByRole('button', { name: 'Продолжить', exact: true }).click();
   await expect(page.locator('#project-name')).toBeVisible();

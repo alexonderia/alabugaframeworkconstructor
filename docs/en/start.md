@@ -36,7 +36,7 @@ The first command starts the application without a model. The second also prepar
 
 ## Your first result
 
-On the demo page choose «Открыть редактор» (Open editor), then create a site or presentation. Choose to start from scratch, from a sample, or with AI. To browse finished work first, follow «Посмотреть образцы» (View samples). The edit action on a sample opens your own copy. Replace a heading, open the preview and download the portable project and HTML. See the [Author guide](author.md).
+On the demo page choose «Открыть редактор» (Open editor), then «Создать проект» (Create project). In the dialog choose a website or presentation and start from scratch, from a sample, or with AI. To browse finished work first, open «Образцы» (Examples) in the header. «Использовать» (Use) creates your own copy and opens the editor. Replace a heading, open the preview and download the portable project and HTML. See the [Author guide](author.md).
 
 Authors must verify AI-generated claims. A technically valid draft is not a guarantee of factual accuracy.
 

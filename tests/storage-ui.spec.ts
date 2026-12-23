@@ -3,9 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { savedDocument } from './project-helper';
 
 async function openStorage(page: Page) {
-  if (!(await page.locator('.editor-outline').isVisible()))
-    await page.locator('.outline-toggle').click();
-  await page.getByRole('tab', { name: 'Библиотека', exact: true }).click();
+  await page.getByRole('button', { name: 'Библиотека материалов', exact: true }).click();
   await page.getByRole('button', { name: 'Хранилище и материалы', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Хранилище и материалы', exact: true });
   await expect(dialog.getByRole('status')).toContainText(/Занято|Материалов:/);
@@ -43,7 +41,7 @@ test('failed material upload leaves storage empty and retry saves one complete l
     };
   await page.getByRole('button', { name: 'Создать с ИИ', exact: true }).click();
   const ai = page.locator('.ai-dialog');
-  await ai.locator('summary').click();
+  await ai.locator('.ai-library-materials>summary').click();
   await expect(ai.locator('input[type=file]')).toBeEnabled();
   await page.evaluate(() => {
     const original = IDBObjectStore.prototype.put;
@@ -68,9 +66,10 @@ test('failed material upload leaves storage empty and retry saves one complete l
   let storage = await openStorage(page);
   await expect(storage.getByRole('checkbox')).toHaveCount(0);
   await storage.getByRole('button', { name: 'Закрыть', exact: true }).click();
+  await page.keyboard.press('Escape');
   if (await page.locator('.project-menu').evaluate(n => (n as HTMLDetailsElement).open)) await page.locator('.project-menu > summary').click();
   await page.getByRole('button', { name: 'Создать с ИИ', exact: true }).click();
-  await ai.locator('summary').click();
+  await ai.locator('.ai-library-materials>summary').click();
   await ai.locator('input[type=file]').setInputFiles(payload);
   await expect(ai.locator('.ai-material [data-material^="asset:"]')).toHaveCount(1);
   await ai.getByRole('button', { name: 'Закрыть', exact: true }).click();
@@ -79,7 +78,7 @@ test('failed material upload leaves storage empty and retry saves one complete l
   await expect(storage.getByRole('checkbox')).toHaveCount(1);
   await expect(check).toBeEnabled();
   await check.check();
-  await storage.getByRole('button', { name: 'Удалить выбранные', exact: true }).click();
+  await storage.getByRole('button', { name: 'Удалить выбранные', exact: true }).click(); await page.getByRole('dialog',{name:'Удалить выбранные материалы?',exact:true}).getByRole('button',{name:'Удалить материалы',exact:true}).click();
   await expect(storage.getByRole('checkbox')).toHaveCount(0);
   await storage.getByRole('button', { name: 'Закрыть', exact: true }).click();
   expect(await savedDocument(page)).toEqual(before);

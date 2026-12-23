@@ -1,12 +1,14 @@
 # Local AI assistant
 
+The assistant always opens at Context. A saved draft never changes the stage automatically: «Продолжить работу» opens its outline or result explicitly. Source facts and selected materials are restored. «Подключение» opens a separate connection dialog.
+
 ## Current content evaluation — November 30, 2026
 
 The unchanged 20-task acceptance set produced **15/20 technical passes and 14/20 usable drafts**. The separately frozen Mayak control set produced **6/6 technical and 4/6 editorial passes**; its responses were not used for subsequent tuning. The **18/20 content target remains unmet**. Evidence: `artifacts/completion-20261130/ai-verified/report.html` and `ai-control/report.html`. These are separate complete runs, reviewed from unedited responses; they are not author research. The model, digest and context remain pinned. Later sections preserve historical measurements.
 
-Before generation, the interface shows checking, preparation, ready or unavailable state. Generation requires confirmed readiness; failed checks can be retried. Result commands appear when a draft exists. On phones, «К результату и замечаниям» jumps to progress and issues. Current errors are brought into view; installation commands belong to administrator help.
+Before generation, the interface shows checking, preparation, ready or unavailable state. Generation requires confirmed readiness; failed checks can be retried. The assistant has Context, Structure and Result stages, with navigation and primary actions available on phones. Current errors are brought into view; installation commands belong to administrator help.
 
-«Продолжить» appears while the outline awaits confirmation or generation is incomplete. Once the first section or slide is available, the review panel stays visible while you scroll through the draft. Use «Проверить черновик» to refresh the list of issues, then confirm that you reviewed the content and apply the draft. If applying is unavailable, the panel explains what is still needed.
+In Structure, «Создать черновик» starts filling the outline. «Продолжить» appears when interrupted generation has unfinished parts. Once the first section or slide is available, the review panel stays visible while you scroll through the draft. Use «Проверить черновик» to refresh the list of issues, then confirm that you reviewed the content and apply the draft. If applying is unavailable, the panel explains what is still needed.
 
 Detailed material moved from the former reference chapter. Measurements dated October 2, 2026 below are historical. On October 26 a separate technical rehearsal exercised Docker → pinned Ollama 0.35.0 / Qwen3.5-2B Q8_0 → Vulkan on RTX 5060 Laptop 8 GB. The model stayed entirely on GPU at context 4096. Generation, isolated editing, application, reopening and offline HTML passed for a section and slide; warmed generation took 3.401 and 3.919 s. The cold section probe including model loading took 25.238 s; its subsequent slide probe took 3.710 s. Peak total GPU use was 4938 of 8151 MiB across 166 samples. Evidence: `artifacts/ai/diagnostics/real-model/report.json` and the adjacent `gpu-summary.json`. This checks two tasks on a different device; acceptance on the target RTX 3050 Ti 4 GB remains open; the subsequent 20-task content evaluation is reported below.
 
@@ -45,14 +47,12 @@ Open the [editor](/builder/). Prepared weights run offline. For development star
 
 ## Create a document
 
-Choose an installed Ollama model in «Модель ИИ». The default is `qwen3.5:2b`. The browser remembers the selection for the next generation, continuation or section retry; existing draft sections remain intact. «Проверить подключение» refreshes the list and checks the selected model. A missing model is never replaced automatically.
-
-1. Select «Создать с ИИ» and choose a section, slide, page of up to five sections, or deck of up to six slides.
-2. Describe the topic and audience. Supply verified facts, contacts and links.
-3. Optionally select up to six images. Add descriptions: the model receives text, not pixel analysis.
-4. Generate a draft and inspect content and issues. Edit text on its canvas and properties below it.
-5. Retry a section if needed. «Продолжить» retains completed sections and the previous brief; «Создать черновик» starts over using current fields.
-6. Verify the content, confirm that review and apply. A fragment is one undoable insertion; a complete document becomes a new project.
+1. Open «Создать с ИИ». In Context, choose a website or presentation and a complete document or single section/slide, up to five website sections or six slides.
+2. Enter the brief and audience, then verified facts, contacts and links. «Заполнить пример» fills product facts; «Посмотреть пример результата» opens a corporate sample in Result. Returning to Context preserves your brief and draft; the sample cannot be applied to the project.
+3. Select up to six images or upload several files. The model receives descriptions, not pixel analysis. Generation settings contain the Ollama model, template instructions and single-slide template. The browser remembers the model; «Подключение» checks availability and never silently substitutes a missing model.
+4. Select «Сформировать структуру». Edit titles and purposes and reorder sections with the arrows. The summary shows the original context. Changing context requires a new outline. Return to Structure after generation to edit it and regenerate the content.
+5. Select «Создать черновик». Result provides section navigation, complete or section-by-section website previews and slide grid or individual views. Edit text on the canvas; «Свойства» opens a separate element dialog. Retry and fitting affect the selected part. «Замечания» opens the review panel.
+6. Select «Проверить черновик», fix errors and acknowledge the content review. Applying requires a separate confirmation. A fragment is one undoable insertion; a complete document becomes a new project. Every content edit requires another review. Unfinished and restored drafts remain separate from the project.
 
 Example brief: create six slides for content authors covering the visual constructor, consistent corporate style, ready compositions, editing, preview and export. Supply these facts: Constructor runs locally in the browser, uses IndexedDB projects, provides editable text/images and HTML export, and presents slides in 16:9.
 

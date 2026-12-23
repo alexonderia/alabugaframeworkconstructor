@@ -20,6 +20,7 @@
 @import './product.css';
 @import './shell/workspace.css';
 @import './dialogs/storage.css';
+@import './dialogs/storage-manager.css';
 @import './canvas/device.css';
 @import './responsive/workspace.css';
 @import './inspector/layout.css';

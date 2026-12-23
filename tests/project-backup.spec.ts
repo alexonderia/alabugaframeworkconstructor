@@ -89,7 +89,7 @@ test('backup commands travel with HTML and a downloaded project opens in a clean
   const restored = await browser.newPage();
   try {
     await restored.goto(new URL('/builder/', page.url()).href);
-    await expect(restored.getByRole('group', { name: 'Создать первый проект' })).toBeVisible();
+    await expect(restored.locator('.project-empty')).toBeVisible();
     await restored.locator('.product-header input[type=file]').setInputFiles({
       name: backup.suggestedFilename(),
       mimeType: 'application/json',

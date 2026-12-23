@@ -18,7 +18,14 @@ export {
   restoreProject,
   deleteProject,
 } from './storage/projects';
-export { listAssets, describeAsset, addAsset, hydrate, materialCacheUsage } from './storage/assets';
+export {
+  listAssets,
+  getAsset,
+  describeAsset,
+  addAsset,
+  hydrate,
+  materialCacheUsage,
+} from './storage/assets';
 export { mapImages } from './storage/images';
 export { readSetting, writeSetting } from './storage/settings';
 export { saveDraftSetting, loadDraftSetting } from './storage/drafts';

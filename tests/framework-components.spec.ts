@@ -1,3 +1,4 @@
+import { openProjectCreation } from './create-project';
 import {test,expect,type Page} from '@playwright/test';
 import {readFile,mkdir} from 'node:fs/promises';
 import {chooseOption} from './choose-option';
@@ -26,15 +27,15 @@ async function capture(page:Page,name:string,engine:string){
 test('project cards, menus, badges and creation choices use public components',async({page},info)=>{
  await openProject(page);await page.getByRole('button',{name:'← Проекты',exact:true}).click();
  const card=page.locator('.project-card');await expect(card).toHaveClass(/af-card af-card--inner/);
- await expect(page.locator('.section-count').first()).toHaveClass(/af-badge/);
- await page.evaluate(()=>document.documentElement.style.setProperty('--af-space-16','18px'));
- await expect(card).toHaveCSS('padding-top','18px');
+ await expect(page.locator('.project-filters .project-tab-count').first()).toHaveText('1');
+ await page.evaluate(()=>document.documentElement.style.setProperty('--af-space-12','14px'));
+ await expect(card).toHaveCSS('padding-top','14px');
  await chooseOption(page.getByRole('combobox',{name:'Сортировка проектов'}),'title');
  await page.locator('.card-menu>summary').click();await expect(page.locator('.card-menu>div')).toHaveClass(/af-card/);await expectFrameworkControls(page);
  await page.locator('.card-menu>summary').click();await capture(page,'gallery',info.project.name);
- await page.getByRole('button',{name:'Создать сайт',exact:false}).click();
- const choices=page.locator('.creation-methods');await expect(choices.locator('.af-check>.af-radio')).toHaveCount(5);
- await choices.getByRole('radio').first().focus();await page.keyboard.press('ArrowDown');await expect(choices.locator('[value=corporate]')).toBeChecked();
+ await openProjectCreation(page,'Создать сайт');
+ const choices=page.locator('.creation-methods');await expect(choices.locator('.project-choice>.af-radio')).toHaveCount(3);
+ await choices.getByRole('radio').first().focus();await page.keyboard.press('ArrowDown');await expect(choices.locator('[value=example]')).toBeChecked();
  await expectFrameworkControls(page);await page.getByRole('dialog').getByRole('button',{name:'Закрыть',exact:true}).click();
  await expect(card).toHaveCount(1);
 });
@@ -55,19 +56,19 @@ test('editor disclosures, dynamic select options and tutorial keep Framework sty
 test('AI upload, material selection and storage cleanup share Framework fields and checks',async({page},info)=>{
  await page.route('**/api/ai/readiness',route=>route.fulfill({json:{ready:false,stage:'unavailable',message:'Нет модели'}}));
  await openProject(page);await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();
- const dialog=page.locator('.ai-dialog');await dialog.locator('summary').click();await expect(dialog.locator('input[type=file]')).toHaveClass(/af-input/);
+ const dialog=page.locator('.ai-dialog');await dialog.locator('.ai-library-materials>summary').click();await expect(dialog.locator('input[type=file]')).toHaveClass(/af-input/);
  const png=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;canvas.getContext('2d')!.fillRect(0,0,2,2);return canvas.toDataURL('image/png').split(',')[1]});
  const upload=dialog.locator('input[type=file]');await expect(upload).toBeEnabled();await upload.setInputFiles({name:'framework-check.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  const material=dialog.locator('.ai-material [data-material^="asset:"]');await expect(material).toBeVisible();await material.check();await expect(material).toBeChecked();await material.uncheck();await expect(material).toHaveCSS('appearance','none');
  await expectFrameworkControls(page);await capture(page,'ai-materials',info.project.name);await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
- await page.getByRole('tab',{name:'Библиотека',exact:true}).click();
+ await page.getByRole('button',{name:'Библиотека материалов',exact:true}).click();
  await page.locator('.storage-open').click();const storage=page.getByRole('dialog',{name:'Хранилище и материалы',exact:true}),check=storage.getByRole('checkbox');
  await expect(check).toHaveCount(1);await expect(check).toHaveClass(/af-checkbox/);await expect(check.locator('..')).toHaveClass(/af-check/);
- await expectFrameworkControls(page);await check.check();await storage.getByRole('button',{name:'Удалить выбранные',exact:true}).click();await expect(check).toHaveCount(0);
+ await expectFrameworkControls(page);await check.check();await storage.getByRole('button',{name:'Удалить выбранные',exact:true}).click(); await page.getByRole('dialog',{name:'Удалить выбранные материалы?',exact:true}).getByRole('button',{name:'Удалить материалы',exact:true}).click();await expect(check).toHaveCount(0);
 });
 
 test('presentation fitting options use Framework checkboxes and disclosures',async({page},info)=>{
- await page.goto('/builder/');await page.getByRole('button',{name:'Создать презентацию',exact:false}).click();
+ await page.goto('/builder/');await openProjectCreation(page,'Создать презентацию');
  await page.getByRole('radio',{name:'Из образца',exact:false}).check();await page.getByRole('dialog').getByRole('button',{name:'Продолжить',exact:true}).click();await expect(page.locator('#project-name')).toBeVisible();
  await page.locator('#page-settings-open').click();await page.getByRole('tab',{name:'Оформление',exact:true}).click();await page.getByRole('button',{name:'Подобрать фон и размещение',exact:true}).click();
  const dialog=page.locator('.fit-dialog');await expect(dialog.locator('.af-check>.af-checkbox')).toHaveCount(3);await expectFrameworkControls(page);

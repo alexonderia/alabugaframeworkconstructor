@@ -30,7 +30,9 @@ function assetUsage(data: WorkspaceData) {
       }
     };
   for (const p of data.projects) add(p.document, p.title + (p.deletedAt ? ' (корзина)' : ''));
-  for (const r of data.revisions) add(r.document, 'История версий');
+  const titles = new Map(data.projects.map((project) => [project.id, project.title]));
+  for (const r of data.revisions)
+    add(r.document, 'История версий: ' + (titles.get(r.project) || r.document.title || 'Проект'));
   const draft = data.settings.find((s) => s.id === 'ai-draft')?.value;
   if (draft?.sections) add({ pages: draft.sections.filter(Boolean) } as AFDocument, 'Черновик ИИ');
   return used;
@@ -53,10 +55,15 @@ export async function inspectStorage() {
   return {
     usage: estimate?.usage,
     quota: estimate?.quota,
+    projectCount: data.projects.filter((project) => !project.deletedAt).length,
+    trashCount: data.projects.filter((project) => project.deletedAt).length,
     assets: data.assets.map((a) => ({
       id: a.id,
       description: descriptions.get(a.id) || a.description || 'Без описания',
       bytes: a.data.length * 2,
+      mediaType:
+        /^data:image\/([^;,]+)/i.exec(a.data)?.[1].replace('svg+xml', 'svg').toUpperCase() ||
+        'Изображение',
       usedBy: [...(used.get(a.id) ?? [])],
       library: descriptions.has(a.id),
     })),

@@ -27,6 +27,9 @@ export const listAssets = async () => {
   }));
 };
 
+/** Read one image for an on-demand preview without loading the complete library. */
+export const getAsset = (id: string) => read<Asset | undefined>('assets', id);
+
 export async function describeAsset(id: string, description: string) {
   const asset = await read<Asset | undefined>('assets', id);
   if (!asset) throw new Error('Материал не найден');

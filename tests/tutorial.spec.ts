@@ -1,3 +1,4 @@
+import { openProjectCreation } from './create-project';
 import {chooseNewProject} from './new-project-helper';
 import { test, expect, type Page } from '@playwright/test';
 import { chooseOption } from './choose-option';
@@ -153,7 +154,7 @@ test('only the targeted heading counts; undo, reload, pause and resume preserve 
 
 test('missing blocks can be added, and insertion alone does not complete a task', async ({ page }) => {
   await page.goto('/builder/');
-  await page.getByRole('button', { name: 'Создать сайт', exact: false }).click();
+  await openProjectCreation(page,'Создать сайт');
   await page.getByRole('dialog').getByRole('button', { name: 'Продолжить', exact: true }).click();
   await expect(page.locator('#project-name')).toBeVisible();
   await start(page);

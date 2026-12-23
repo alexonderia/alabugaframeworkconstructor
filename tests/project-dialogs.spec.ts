@@ -1,3 +1,4 @@
+import { openProjectCreation } from './create-project';
 import {test,expect,type Page,type Locator} from '@playwright/test';
 import {readFile,mkdir} from 'node:fs/promises';
 import {makeComposition} from '@alabuga/framework/compositions';
@@ -50,9 +51,9 @@ async function layout(page:Page,dialog:Locator,name:string,engine:string){
 test('creation keeps its actions visible and submits both project formats with Enter',async({page},info)=>{
  await page.goto('/builder/');await expect(page.locator('.library-tools')).toBeVisible();
  for(const [kind,label]of [['page','Создать сайт'],['presentation','Создать презентацию']]){
-  const opener=page.getByRole('button',{name:label,exact:false});await opener.click();const dialog=page.getByRole('dialog',{name:label,exact:true});
+  const opener=await openProjectCreation(page,label);const dialog=page.getByRole('dialog',{name:'Создать проект',exact:true});
   await layout(page,dialog,'create-'+kind,info.project.name);await page.keyboard.press('Escape');await expect(opener).toBeFocused();
-  await opener.press('Enter');const name=page.getByRole('dialog').getByRole('textbox',{name:'Название проекта',exact:true});await name.fill('Создано с клавиатуры '+kind);await name.press('Enter');
+  await openProjectCreation(page,label);const name=page.getByRole('dialog').getByRole('textbox',{name:'Название проекта',exact:true});await name.fill('Создано с клавиатуры '+kind);await name.press('Enter');
   await expect(page.locator('#project-name')).toHaveValue('Создано с клавиатуры '+kind);expect((await savedDocument(page)).kind).toBe(kind);
   await page.getByRole('button',{name:'← Проекты',exact:true}).click();
  }
@@ -64,20 +65,21 @@ test('rename returns focus after cancellation validation errors and successful r
  let dialog=page.getByRole('dialog',{name:'Переименовать проект',exact:true});await layout(page,dialog,'rename',info.project.name);
  await page.keyboard.press('Escape');await expect(menu).toBeFocused();await menu.press('Enter');await page.getByRole('button',{name:'Переименовать',exact:true}).click();
  dialog=page.getByRole('dialog',{name:'Переименовать проект',exact:true});const name=dialog.getByRole('textbox',{name:'Название проекта',exact:true});
- await name.fill('   ');await name.press('Enter');await expect(dialog.getByRole('alert')).toContainText('Название должно содержать');await expect(page.locator('.project-card h3')).toHaveText(title);
- await name.fill('Новое название');await name.press('Enter');await expect(dialog).toHaveCount(0);await expect(page.locator('.project-card h3')).toHaveText('Новое название');
- menu=page.locator('.card-menu>summary');await expect(menu).toBeFocused();await page.reload();await expect(page.locator('.project-card h3')).toHaveText('Новое название');
+ await name.fill('   ');await name.press('Enter');await expect(dialog.getByRole('alert')).toContainText('Название должно содержать');await expect(page.locator('.project-card-title')).toHaveText(title);
+ await name.fill('Новое название');await name.press('Enter');await expect(dialog).toHaveCount(0);await expect(page.locator('.project-card-title')).toHaveText('Новое название');
+ menu=page.locator('.card-menu>summary');await expect(menu).toBeFocused();await page.reload();await expect(page.locator('.project-card-title')).toHaveText('Новое название');
 });
 
 test('workspace help opens directly from compact navigation with the keyboard',async({page})=>{
  await page.setViewportSize({width:320,height:640});await page.goto('/builder/');
  const opener=page.getByRole('link',{name:'Помощь',exact:true});await opener.focus();await expect(opener).toBeFocused();
- const guide=page.context().waitForEvent('page');await opener.press('Enter');
+ await opener.press('Enter');
+ const guide=page.context().waitForEvent('page');await page.getByRole('dialog',{name:'Помощь',exact:true}).getByRole('link',{name:'Открыть документацию ↗'}).click();
  await expect((await guide).getByRole('heading',{name:'Проекты, материалы и рабочее пространство',exact:true})).toBeVisible();
 });
 
 test('deletion keeps both choices visible and cancel preserves the project',async({page},info)=>{
- await gallery(page);await page.locator('.card-menu>summary').click();await page.getByRole('button',{name:'В корзину',exact:true}).click();await page.getByRole('button',{name:'Корзина',exact:true}).click();
+ await gallery(page);await page.locator('.card-menu>summary').click();await page.getByRole('button',{name:'В корзину',exact:true}).click();await page.getByRole('button',{name:'Корзина',exact:true}).click();await page.getByRole('dialog',{name:'Корзина',exact:true}).getByRole('link',{name:'Открыть корзину',exact:true}).click();
  const opener=page.getByRole('button',{name:'Удалить навсегда',exact:true});await opener.click();const dialog=page.getByRole('dialog',{name:'Удалить проект?',exact:true});
  await layout(page,dialog,'delete',info.project.name);await expect(dialog).toContainText(title);await dialog.getByRole('button',{name:'Отмена',exact:true}).click();await expect(page.locator('.project-card')).toHaveCount(1);await expect(opener).toBeFocused();
  await opener.click();await page.getByRole('dialog').getByRole('button',{name:'Удалить навсегда',exact:true}).click();await expect(page.locator('.project-card')).toHaveCount(0);
@@ -88,7 +90,7 @@ test('startup errors remain visible while gallery undo notices never carry into 
  await page.evaluate(()=>localStorage.setItem('alabuga.builder.document.v1','{'));await page.reload();await expect(page.locator('.library-tools')).toBeVisible();
  await expect(page.locator('.product-toast')).toContainText('Не удалось загрузить сохранённые проекты');await page.evaluate(()=>localStorage.removeItem('alabuga.builder.document.v1'));
  await page.setViewportSize({width:844,height:390});await gallery(page);await page.locator('.card-menu>summary').click();await page.getByRole('button',{name:'В корзину',exact:true}).click();await expect(page.locator('.product-toast')).toContainText('перемещён в корзину');
- await page.getByRole('button',{name:'Корзина',exact:true}).click();await expect(page.locator('.project-card')).toHaveCount(1);await expect(page.locator('.product-toast')).toHaveCount(0);
+ await page.getByRole('button',{name:'Корзина',exact:true}).click();await page.getByRole('dialog',{name:'Корзина',exact:true}).getByRole('link',{name:'Открыть корзину',exact:true}).click();await expect(page.locator('.project-card')).toHaveCount(1);await expect(page.locator('.product-toast')).toHaveCount(0);
  await page.getByRole('button',{name:'Восстановить',exact:true}).click();await page.getByRole('button',{name:'← Все проекты',exact:true}).click();await page.getByRole('button',{name:'Редактировать',exact:true}).click();
  await expect(page.locator('#project-name')).toHaveValue(title);await expect(page.locator('.product-toast')).toHaveCount(0);await hit(page.locator('#page-settings-open'));await page.locator('#page-settings-open').click();await expect(page.locator('#inspector')).toBeVisible();
 });

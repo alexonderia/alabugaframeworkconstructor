@@ -1,14 +1,13 @@
-import { designSystemTemplates } from '@alabuga/framework/compositions';
-import { showDialog, el, button, alert } from '../ui';
+import { assistantView } from './view';
+import { actionIcon, type ActionIcon } from '../action-icons';
+import { showDialog, libraryDialog, el, button, alert } from '../ui';
 import { disposeControls } from '../component-lifecycle';
 import { renderDocument } from '../framework-adapter';
 import { type DocumentController } from '@alabuga/framework/runtime';
-import { validateDocument, widgetRegistry, type AFDocument } from '@alabuga/framework/schema';
+import { validateDocument, type AFDocument } from '@alabuga/framework/schema';
 import { loadBrandManifest } from '../brand-manifest';
-import { brandAssets } from '@alabuga/framework/brand';
 import { bindInline } from '../inline';
-import { properties } from '../properties';
-import { findSpace } from '../model';
+import { EditorModel } from '../model';
 import { readImage } from '../export';
 import {
   listAssets,
@@ -39,32 +38,10 @@ type Context = {
 };
 export async function openAI(context: Context, apply: (draft: DraftResult) => Promise<void>) {
   if (document.querySelector('.ai-dialog')) return;
-  const dialog = el('dialog', 'ai-dialog');
+  const dialog = el('dialog', 'ai-dialog ai-flow');
   dialog.setAttribute('aria-label', 'Создать с ИИ');
-  dialog.innerHTML = `<header class="ai-header"><div><strong>Создать с ИИ</strong><small data-model-caption></small></div><button type="button" class="af-btn af-btn--ghost" data-close>Закрыть</button></header>
- <div class="ai-workspace"><form class="ai-form">
- <label class="af-field"><span class="af-label">Модель ИИ</span><select class="af-select" name="model" aria-label="Модель ИИ" aria-describedby="ai-model-help"></select></label>
- <p id="ai-model-help" class="af-help">Установленные модели Ollama. Выбор применяется к следующей генерации, продолжению или повтору секции.</p>
- <label class="af-field"><span class="af-label">Результат</span><select class="af-select" name="target" aria-label="Результат"><option value="section">Секция сайта</option><option value="slide">Слайд</option><option value="page">Сайт</option><option value="presentation">Презентация</option></select></label>
- <label class="af-field"><span class="af-label">Количество</span><input class="af-input" name="count" type="number" min="1" max="6" value="1"></label>
- <label class="af-field" data-template-picker><span class="af-label">Шаблон слайда</span><select class="af-select" name="composition"><option value="">Автоматически</option>${designSystemTemplates.map(([id, title]) => `<option value="${id}">${title}</option>`).join('')}</select></label>
- <label class="af-field"><span class="af-label">Аудитория</span><input class="af-input" name="audience" maxlength="200" placeholder="Для кого создаём документ"></label>
- <label class="af-field"><span class="af-label">Запрос</span><textarea class="af-textarea" name="prompt" rows="4" required minlength="3" maxlength="1800" placeholder="Создай секцию о визуальном конструкторе"></textarea></label>
- <label class="af-check"><input class="af-checkbox" type="checkbox" name="useTemplateInstructions" aria-describedby="ai-template-help"> Использовать инструкции шаблонов</label>
- <p id="ai-template-help" class="af-help">ИИ учитывает назначение шаблонов при создании плана и подсказки при заполнении. Для смены шаблонов создайте новый черновик.</p>
- <label class="af-field"><span class="af-label">Исходные сведения</span><textarea class="af-textarea" name="sources" rows="6" maxlength="6000" placeholder="Факты, описание, показатели и ссылки"></textarea></label>
- <details><summary class="af-btn af-btn--clear af-btn--sm">Материалы для ИИ</summary><p class="af-help">До шести материалов. ИИ видит описания изображений.</p><div class="ai-assets"></div><label class="af-field"><span class="af-label">Загрузить изображение</span><input class="af-input" name="upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></details>
- <div class="ai-form-actions"><button class="af-btn" type="submit">Создать черновик</button><button class="af-btn af-btn--ghost" type="button" data-cancel>Остановить</button></div>
- <button type="button" class="af-btn af-btn--ghost" data-diagnostics>Проверить подключение</button><p class="ai-diagnostics af-help"></p></form>
- <section class="ai-result"><p class="ai-progress" role="status" aria-live="polite">Введите запрос. Текущий проект не изменится до применения.</p><p class="ai-save af-help"></p>
- <button class="af-btn af-btn--secondary" type="button" data-resume hidden>Продолжить</button>
- <div class="ai-toolbar"><select class="af-select" aria-label="Секция черновика" data-section></select><select class="af-select" aria-label="Экран черновика" data-device><option value="1440">Компьютер</option><option value="768">Планшет</option><option value="390">Телефон</option></select><button type="button" class="af-btn af-btn--secondary" data-repeat>Повторить секцию</button><button type="button" class="af-btn af-btn--secondary" data-fit>Подобрать оформление</button></div>
- <p class="af-help">Текст редактируется прямо в черновике. Для остальных свойств выберите элемент ниже.</p>
- <div class="ai-preview-scroll"><div class="ai-preview"></div></div><div class="ai-elements"></div><div class="ai-issues" role="region" aria-label="Замечания к черновику" tabindex="-1"></div><button type="button" class="af-btn af-btn--ghost" data-anchor hidden>Вставлять после текущей секции</button><div class="ai-properties af-card af-card--inner"></div></section></div>
- <footer class="ai-review" aria-label="Проверка и применение черновика" hidden>
- <label class="af-check"><input class="af-checkbox" type="checkbox" data-ack> Содержание и замечания проверены</label>
- <div class="ai-review-actions"><button type="button" class="af-btn af-btn--secondary" data-check>Проверить черновик</button><button type="button" class="af-btn" data-apply aria-describedby="ai-apply-reason">Применить черновик</button></div>
- <p id="ai-apply-reason" class="af-help" role="status"></p></footer>`;
+  document.documentElement.classList.add('ai-open');
+  dialog.innerHTML = assistantView();
   const $ = <T extends HTMLElement>(selector: string) => dialog.querySelector<T>(selector)!;
   const form = $<HTMLFormElement>('form'),
     field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
@@ -76,8 +53,65 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     acknowledge = $<HTMLInputElement>('[data-ack]'),
     applyButton = $<HTMLButtonElement>('[data-apply]'),
     applyReason = $<HTMLElement>('#ai-apply-reason'),
-    submit = $<HTMLButtonElement>('.ai-form [type=submit]');
+    submit = $<HTMLButtonElement>('[data-create-outline]');
   const modelPicker = $<HTMLSelectElement>('[name=model]');
+  function text(node: Element, value: string) {
+    const label = node.querySelector(':scope > .ai-button-label') ?? node;
+    if (label.textContent !== value) label.textContent = value;
+  }
+  for (const node of dialog.querySelectorAll<HTMLElement>('[data-icon]'))
+    node.append(actionIcon(node.dataset.icon as ActionIcon));
+  $('[data-close]').append(actionIcon('close'));
+  $('[data-issues-close]').append(actionIcon('close'));
+  $('[data-diagnostics]').prepend(actionIcon('reset'));
+  $('[data-connection-close]').append(actionIcon('close'));
+  $('[data-prev-slide]').append(actionIcon('left'));
+  $('[data-next-slide]').append(actionIcon('right'));
+  for (const [selector, icon] of Object.entries({
+    '[data-add-material]': 'upload',
+    '[data-redo]': 'reset',
+    '[data-back]': 'left',
+    '[data-context]': 'rename',
+    '[data-plan]': 'section',
+    '[data-issues-toggle]': 'warning',
+    '[data-edit-undo]': 'left',
+    '[data-edit-redo]': 'right',
+    '[data-check]': 'check',
+    '[data-repeat]': 'reset',
+    '[data-fit]': 'fit',
+  } as const))
+    $(selector).prepend(actionIcon(icon));
+  for (const selector of ['[data-create-outline]', '[data-resume]'])
+    $(selector).append(actionIcon('right'));
+  for (const button of dialog.querySelectorAll<HTMLButtonElement>('button:not(.ai-step)')) {
+    button.classList.add('ai-control');
+    if (button.classList.contains('af-btn--icon')) button.classList.add('ai-icon-control');
+    if (
+      button.matches(
+        '[data-create-outline],[data-resume],[data-apply],[data-connection-done]',
+      )
+    )
+      button.classList.add('ai-primary-control');
+    if (button.matches('.ai-example,[data-redo],[data-check],[data-add-material]'))
+      button.classList.add('ai-outline-control');
+    if (button.matches('[data-diagnostics],[data-example-result]'))
+      button.classList.add('ai-ghost-control');
+    const label = el('span', 'ai-button-label');
+    const nodes = [...button.childNodes].filter(
+      (node) =>
+        !(
+          node instanceof Element &&
+          (node.matches('svg,.af-btn__icon') || node.hasAttribute('data-issue-count'))
+        ),
+    );
+    if (nodes.length) {
+      label.append(...nodes);
+      const arrow = button.querySelector('svg');
+      if (button.matches('[data-create-outline],[data-resume]') && arrow) arrow.before(label);
+      else button.append(label);
+    }
+  }
+  $('.ai-advanced-toggle').append(actionIcon('chevron'));
   const modelSettingKey = 'alabuga.ai.model';
   let preferredModel: string | null = null;
   try {
@@ -98,6 +132,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     );
     modelPicker.value = model;
     $('[data-model-caption]').textContent = model + ' · Ollama';
+    $('[data-connection-model]').textContent = model + ' · Ollama';
   }
   selectModel(provider.model);
   let d: DraftResult | undefined,
@@ -107,10 +142,98 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     initializing = true,
     selectedIndex = 0,
     queue = Promise.resolve(),
-    flush = () => true,
     pendingWrites = 0,
     persistFailed = false,
-    applying = false;
+    applying = false,
+    step = 0,
+    resultView: 'all' | 'single' = 'all',
+    reviewed = false,
+    contextDirty = false,
+    restored = false;
+  const gridControllers: DocumentController[] = [];
+  let exampleBackup:
+    {
+      draft: DraftResult | undefined;
+      selected: number;
+      view: 'all' | 'single';
+      history?: EditorModel;
+    }
+    | undefined;
+  let editHistory: EditorModel | undefined;
+  const navControllers: DocumentController[] = [];
+  const connectionDialog = $<HTMLDialogElement>('.ai-connection-dialog');
+  function showStep(next: number, focus = true) {
+    if (exampleBackup && next < 2) {
+      d = exampleBackup.draft;
+      selectedIndex = exampleBackup.selected;
+      resultView = exampleBackup.view;
+      editHistory = exampleBackup.history;
+      exampleBackup = undefined;
+      step = 0;
+      if (d) draw();
+      else controls();
+      if (focus) $<HTMLElement>('.ai-pagehead h1').focus({ preventScroll: true });
+      return;
+    }
+    if (busy || applying || (next > 0 && contextDirty)) return;
+    if ((next === 1 && !d?.outline.length) || (next === 2 && !d?.sections.some(Boolean))) return;
+    step = next;
+    if (next > 0) restored = false;
+    controls();
+    $('.ai-workspace').scrollTop = 0;
+    if (next === 2) draw();
+    if (focus)
+      dialog
+        .querySelector<HTMLElement>(`[data-pane="${next}"] h1,[data-pane="${next}"] h2`)
+        ?.focus({ preventScroll: true });
+  }
+  function issuePanel(open: boolean) {
+    $('[data-issues-toggle]').setAttribute('aria-expanded', String(open));
+    $('#ai-issue-panel').hidden = !open;
+    $('.ai-result-body').classList.toggle('ai-result-body--issues', open);
+  }
+  function contextChanged() {
+    if (initializing) return;
+    const current = request();
+    contextDirty =
+      !!d &&
+      (Object.entries(current).some(
+        ([key, value]) =>
+          value !== (d!.request as Record<string, unknown>)[key] &&
+          !(key === 'useTemplateInstructions' && !value && !d!.request.useTemplateInstructions),
+      ) ||
+        [...chosen].sort().join('|') !== [...(d.materialIds ?? [])].sort().join('|'));
+    if (contextDirty) {
+      reviewed = false;
+      acknowledge.checked = false;
+    }
+    updateContext();
+    controls();
+  }
+  function request(): GenerationRequest {
+    const target = field('target').value;
+    return {
+      ...(target === 'slide' && field('composition').value
+        ? { composition: field('composition').value }
+        : {}),
+      kind: target === 'slide' || target === 'presentation' ? 'presentation' : 'page',
+      scope: target === 'slide' || target === 'section' ? 'section' : 'document',
+      useTemplateInstructions: field('useTemplateInstructions').checked,
+      count: Number(field('count').value),
+      prompt: field('prompt').value.trim(),
+      audience: field('audience').value,
+      sources: field('sources').value,
+    };
+  }
+  function updateContext() {
+    $('[data-prompt-count]').textContent = field('prompt').value.length + '/1800';
+    $('[data-source-count]').textContent = field('sources').value.length + '/6000';
+    $('[data-material-count]').textContent = chosen.size + ' из 6';
+  }
+  function extent(count: number, kind: AFDocument['kind']) {
+    const forms = kind === 'page' ? ['секция', 'секции', 'секций'] : ['слайд', 'слайда', 'слайдов'];
+    return count + ' ' + forms[count === 1 ? 0 : count < 5 ? 1 : 2];
+  }
   const materials: Material[] = [],
     chosen = new Set<string>();
   const friendly = (e: unknown) =>
@@ -126,6 +249,8 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       )
       .replace(/npm\s+run\s+[\w:-]+/gi, 'подготовка сервиса');
   const showError = (e: unknown) => {
+    dialog.setAttribute('data-ai-error', '');
+    $('.ai-statusbar').hidden = false;
     progress.textContent = friendly(e);
     if (dialog.isConnected) {
       progress.scrollIntoView({ block: 'center' });
@@ -138,6 +263,10 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     void Promise.resolve().then(fn).catch(showError);
   };
   const persist = async (value: DraftResult) => {
+    if (exampleBackup) {
+      saveState.textContent = 'Изменения примера временные. Ваш черновик сохранён.';
+      return;
+    }
     value.materialIds = [...chosen];
     const snapshot = structuredClone(value);
     saveState.textContent = 'Сохраняем черновик…';
@@ -167,6 +296,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     if (!d) return '';
     if (applying) return 'Применяем черновик…';
     if (busy) return 'Дождитесь завершения текущей операции.';
+    if (contextDirty) return 'Контекст изменён. Сформируйте структуру заново.';
     if (unfinished()) return 'Черновик не завершён. Нажмите «Продолжить».';
     if (d.sections.length !== d.request.count) return 'Создайте черновик заново.';
     if (Object.keys(d.errors).length) return 'Исправьте замечания и проверьте черновик снова.';
@@ -177,6 +307,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     if (pendingWrites) return 'Сохраняем черновик…';
     if (persistFailed)
       return 'Черновик не сохранён. Нажмите «Проверить черновик», чтобы повторить.';
+    if (!reviewed) return 'Нажмите «Проверить черновик» перед применением.';
     return '';
   }
   function controls() {
@@ -186,12 +317,44 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     if (example) example.disabled = initializing || working;
     const hasResult = !!d?.sections.some(Boolean);
     dialog.toggleAttribute('data-result', hasResult);
-    for (const hint of dialog.querySelectorAll<HTMLElement>('.ai-result>.af-help'))
-      hint.hidden = !hasResult;
-    $<HTMLElement>('.ai-toolbar').hidden = !hasResult;
-    $<HTMLElement>('.ai-preview-scroll').hidden = !hasResult;
-    $<HTMLElement>('.ai-review').hidden = !hasResult;
-    $<HTMLElement>('[data-resume]').hidden = !unfinished() || working;
+    for (const pane of dialog.querySelectorAll<HTMLElement>('[data-pane]'))
+      pane.hidden = Number(pane.dataset.pane) !== step;
+    for (const tab of dialog.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+      const index = Number(tab.dataset.step);
+      tab.disabled =
+        working ||
+        initializing ||
+        (index > 0 && contextDirty) ||
+        (index === 1 && (!d?.outline.length || !!exampleBackup)) ||
+        (index === 2 && (!hasResult || !!d?.awaitingOutline));
+      if (step === index) tab.setAttribute('aria-current', 'step');
+      else tab.removeAttribute('aria-current');
+      tab.classList.toggle('ai-step--done', index < step);
+      text(tab.querySelector('.ai-step-number')!, index < step ? '✓' : String(index + 1));
+      tab.setAttribute(
+        'aria-label',
+        index < step
+          ? `${['Контекст', 'Структура', 'Результат'][index]} · завершено`
+          : `${index + 1}. ${['Контекст', 'Структура', 'Результат'][index]}`,
+      );
+    }
+    dialog.dataset.step = String(step);
+    $('.ai-restored').hidden = !restored || step !== 0;
+    $<HTMLButtonElement>('[data-open-draft]').disabled = initializing || working || contextDirty;
+    $<HTMLButtonElement>('[data-add-material]').disabled = initializing || working;
+    $('.ai-statusbar').hidden = !dialog.hasAttribute('data-ai-error') && !persistFailed;
+    $('.ai-loading-line').hidden = !working;
+    $<HTMLElement>('.ai-review').hidden = step !== 2 || !hasResult || working || !!exampleBackup;
+    $('[data-close-example]').hidden = !exampleBackup;
+    $<HTMLElement>('[data-back]').hidden = step !== 1 || working;
+    $<HTMLElement>('[data-resume]').hidden =
+      working ||
+      (step !== 1 && !unfinished()) ||
+      (step === 0 && (restored || !!d?.awaitingOutline));
+    text(
+      $('[data-resume]'),
+      d?.awaitingOutline || (step === 1 && !unfinished()) ? 'Создать черновик' : 'Продолжить',
+    );
     $<HTMLElement>('[data-cancel]').hidden = !busy || !abort;
     $<HTMLElement>('[data-anchor]').hidden =
       !isInsertion() ||
@@ -202,28 +365,68 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     const blocker = reviewBlocker();
     acknowledge.disabled = !hasResult || working;
     applyButton.disabled = !hasResult || !!blocker || !acknowledge.checked;
-    const explanation = hasResult
-      ? blocker || (acknowledge.checked ? '' : 'Подтвердите, что проверили содержание и замечания.')
-      : '';
+    const explanation =
+      hasResult && step === 2 && !exampleBackup
+        ? blocker ||
+          (acknowledge.checked ? '' : 'Подтвердите, что проверили содержание и замечания.')
+        : '';
     if (applyReason.textContent !== explanation) applyReason.textContent = explanation;
     $<HTMLButtonElement>('[data-repeat]').disabled =
-      working || readiness !== 'ready' || !d?.outline[selectedIndex];
+      working ||
+      contextDirty ||
+      !d?.outline[selectedIndex];
+    $('[data-repeat]').title =
+      readiness === 'ready' ? '' : 'Откройте «Подключение», чтобы повторить секцию с ИИ.';
+    text(
+      $('[data-repeat]'),
+      d?.request.kind === 'presentation' ? 'Повторить слайд' : 'Повторить секцию',
+    );
     $<HTMLButtonElement>('[data-check]').disabled = working || !hasResult;
+    $<HTMLButtonElement>('[data-edit-undo]').disabled = working || !editHistory?.canUndo;
+    $<HTMLButtonElement>('[data-edit-redo]').disabled = working || !editHistory?.canRedo;
     $<HTMLButtonElement>('[data-fit]').hidden = d?.request.kind !== 'presentation';
     $<HTMLButtonElement>('[data-fit]').disabled = working || !d?.sections[selectedIndex];
+    if (exampleBackup) $<HTMLButtonElement>('[data-fit]').disabled = true;
     $<HTMLButtonElement>('[data-resume]').disabled =
-      working || readiness !== 'ready' || !unfinished();
+      working || contextDirty || readiness !== 'ready' || (step !== 1 && !unfinished());
     $<HTMLButtonElement>('[data-cancel]').disabled = !busy;
-    const replacing = hasResult || !!d?.awaitingOutline;
-    submit.textContent = replacing ? 'Создать новый черновик' : 'Создать черновик';
-    submit.classList.toggle('af-btn--secondary', replacing);
+    submit.hidden = step !== 0 || working;
+    $('[data-example-result]').hidden = step !== 0 || working;
+    text(submit, d ? 'Сформировать новую структуру' : 'Сформировать структуру');
     submit.disabled = initializing || working || readiness !== 'ready';
     if (dialog.querySelector<HTMLElement>('.ai-outline'))
       dialog.querySelector<HTMLElement>('.ai-outline')!.inert = busy;
+    for (const input of dialog.querySelectorAll<HTMLInputElement>(
+      '.ai-outline input,.ai-outline textarea',
+    ))
+      input.disabled = working;
     picker.disabled = working;
-    $<HTMLElement>('.ai-properties').inert = working;
+    $<HTMLButtonElement>('[data-redo]').disabled = working || readiness !== 'ready';
+    $('.ai-connection').dataset.state = readiness;
+    $('.ai-connection').title =
+      readiness === 'ready'
+        ? 'ИИ готов'
+        : readiness === 'unavailable'
+          ? 'ИИ недоступен'
+          : 'Проверка подключения';
+    $('[data-footer-caption]').textContent = exampleBackup
+      ? 'Пример оформления. Ваш запрос и черновик сохранены.'
+      : working
+        ? (d?.status.message ?? 'Подключение к ИИ…')
+        : contextDirty
+          ? 'Контекст изменён. Сформируйте структуру заново.'
+          : step === 0
+            ? readiness === 'unavailable'
+              ? 'ИИ недоступен. Откройте «Подключение».'
+              : `${field('format').value === 'presentation' ? 'Презентация' : 'Сайт'} · ${extent(Number(field('count').value), field('format').value === 'presentation' ? 'presentation' : 'page')}`
+            : step === 1
+              ? 'Проверьте смысл и последовательность перед наполнением.'
+              : Object.keys(d?.errors ?? {}).length
+                ? 'Есть замечания — требуется исправление'
+                : reviewed
+                  ? 'Проверка пройдена'
+                  : 'Необходимо проверить черновик';
     preview.inert = working;
-    $<HTMLElement>('.ai-elements').inert = working;
     for (const n of form.querySelectorAll<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
     >('input,select,textarea'))
@@ -231,21 +434,43 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
         initializing ||
         working ||
         (n.name === 'count' && ['section', 'slide'].includes(field('target').value));
+    for (const n of dialog.querySelectorAll<HTMLButtonElement>(
+      '[data-scope],[data-view],[data-context],[data-plan]',
+    ))
+      n.disabled = working;
   }
   function messages() {
     issues.replaceChildren();
     if (!d) return;
     for (const [index, error] of Object.entries(d.errors)) {
-      const row = alert(error, 'danger');
-      row.prepend(
-        button('Секция ' + (+index + 1), () => {
-          selectedIndex = +index;
-          draw();
-        }),
+      const row = el('div', 'ai-issue-row'),
+        heading = el('strong');
+      heading.append(
+        actionIcon('warning'),
+        el('span', '', `${d.request.kind === 'page' ? 'Секция' : 'Слайд'} ${+index + 1}`),
+      );
+      row.append(
+        heading,
+        el('p', '', error),
+        button(
+          'Исправить',
+          () => {
+            resultView = 'single';
+            selectSection(+index);
+            const editable = preview.querySelector<HTMLElement>('[contenteditable]');
+            (editable ?? $('[data-repeat]')).focus();
+          },
+          'af-btn af-btn--clear af-btn--sm ai-fix-issue',
+          'right',
+        ),
       );
       issues.append(row);
     }
-    for (const warning of d.warnings) issues.append(alert(warning, 'warning'));
+    for (const warning of d.warnings) {
+      const row = el('div', 'ai-issue-row ai-issue-row--note');
+      row.append(el('strong', '', 'Обратите внимание'), el('p', '', warning));
+      issues.append(row);
+    }
     if (isInsertion() && d.projectId !== context.projectId)
       issues.append(
         alert(
@@ -253,9 +478,25 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
           'danger',
         ),
       );
+    if (!issues.childElementCount)
+      issues.append(
+        el(
+          'p',
+          'ai-no-issues',
+          exampleBackup
+            ? 'Это пример фирменного оформления. Вернитесь к контексту, чтобы создать документ по своему запросу.'
+            : reviewed
+              ? 'Проверка пройдена. Проверьте факты перед применением.'
+              : 'Нажмите «Проверить черновик», чтобы выполнить проверку содержания и оформления.',
+        ),
+      );
+    const count = Object.keys(d.errors).length + d.warnings.length;
+    $('[data-issue-count]').textContent = String(count);
+    $('[data-issue-count]').hidden = !count;
   }
   function revealIssues() {
     if (dialog.isConnected && d && Object.keys(d.errors).length) {
+      issuePanel(true);
       issues.scrollIntoView({ block: 'center' });
       issues.focus({ preventScroll: true });
     }
@@ -270,14 +511,24 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     let n = 0;
     d.sections = d.sections.map((p) => (p ? checked.data.pages[n++] : null));
     d.updated = Date.now();
+    reviewed = false;
     acknowledge.checked = false;
     void persist(d).catch(showError);
     controls();
     return true;
   }
+  function moveEditHistory(direction: 'undo' | 'redo') {
+    if (!d || busy || !editHistory) return;
+    const moved = direction === 'undo' ? editHistory.undo() : editHistory.redo();
+    if (!moved || !updateDraft(editHistory.document)) return;
+    paintPreview();
+    controls();
+    preview.querySelector<HTMLElement>('.inline-editable')?.focus({ preventScroll: true });
+  }
   function bind() {
     if (!d) return;
     const doc = draftDocument(d);
+    editHistory ??= new EditorModel(doc);
     for (const [pi, p] of doc.pages.entries())
       for (const w of p.widgets) {
         const box = preview.querySelector<HTMLElement>(`[data-widget-id="${w.id}"]`);
@@ -286,83 +537,75 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
           box,
           w,
           pi,
-          (edit) => {
+          (edit, group) => {
             const next = draftDocument(d!);
             edit(next);
             if (!updateDraft(next)) return false;
+            editHistory?.replace(next, group);
             controller?.synchronize(next);
+            controls();
             return true;
           },
           () => {},
         );
       }
   }
-  function editWidget(id: string) {
-    if (!d || busy || !flush()) return;
-    const doc = draftDocument(d),
-      pi = doc.pages.findIndex((p) => p.widgets.some((w) => w.id === id)),
-      original = doc.pages[pi].widgets.find((w) => w.id === id)!;
-    const host = $<HTMLElement>('.ai-properties');
-    flush = properties(host, original, {
-      document: doc,
-      current: () => draftDocument(d!).pages[pi].widgets.find((w) => w.id === id)!,
-      columns: doc.pages[pi].grid.columns,
-      error: showError,
-      pending: () => {},
-      settled: () => {},
-      apply: (w) => {
-        const next = draftDocument(d!);
-        next.pages[pi].widgets[next.pages[pi].widgets.findIndex((w) => w.id === id)] = w;
-        if (!updateDraft(next)) return false;
-        paintPreview();
-        return true;
-      },
-      remove: () => {
-        const next = draftDocument(d!);
-        next.pages[pi].widgets = next.pages[pi].widgets.filter((w) => w.id !== id);
-        if (updateDraft(next)) {
-          flush = () => true;
-          disposeControls(host);
-          host.replaceChildren();
-          paintPreview();
-        }
-      },
-      duplicate: () => {
-        try {
-          const next = draftDocument(d!),
-            copy = structuredClone(next.pages[pi].widgets.find((w) => w.id === id)!);
-          copy.id = 'block-' + crypto.randomUUID();
-          copy.position = findSpace(next, pi, copy.position.width, copy.position.height);
-          next.pages[pi].widgets.push(copy);
-          if (updateDraft(next)) paintPreview();
-        } catch (e) {
-          showError(e);
-        }
-      },
-    });
-  }
   function paintPreview() {
+    for (const item of gridControllers) item.destroy();
+    gridControllers.length = 0;
+    $('.ai-slide-grid').replaceChildren();
     controller?.destroy();
     controller = undefined;
     preview.replaceChildren();
-    $('.ai-elements').replaceChildren();
     if (!d?.sections.some(Boolean)) return;
     const doc = draftDocument(d);
-    controller = renderDocument(preview, doc, { editing: true });
+    const grid = doc.kind === 'presentation' && resultView === 'all';
+    preview.hidden = grid;
+    $('.ai-slide-grid').hidden = !grid;
+    $('.ai-slide-controls').hidden = doc.kind !== 'presentation' || grid;
+    $('[data-slide-position]').textContent = `${selectedIndex + 1} / ${d.outline.length}`;
+    $<HTMLButtonElement>('[data-prev-slide]').disabled = selectedIndex === 0 || busy;
+    $<HTMLButtonElement>('[data-next-slide]').disabled =
+      selectedIndex >= d.outline.length - 1 || busy;
+    const currentSection = d.sections[selectedIndex];
+    const visibleDoc =
+      resultView === 'single' && currentSection ? { ...doc, pages: [currentSection] } : doc;
+    if (grid) {
+      for (const [index, section] of d.sections.entries()) {
+        if (!section) continue;
+        const title = d.outline[index]?.title || section.title || `Слайд ${index + 1}`;
+        const card = button(
+          '',
+          () => {
+            resultView = 'single';
+            selectSection(index);
+          },
+          'af-btn af-btn--clear ai-slide-card',
+        );
+        card.setAttribute('aria-label', `Открыть слайд ${index + 1}: ${title}`);
+        const image = el('div', 'ai-slide-thumbnail');
+        image.inert = true;
+        image.setAttribute('aria-hidden', 'true');
+        card.append(image, el('span', '', `${index + 1}. ${title}`));
+        $('.ai-slide-grid').append(card);
+        gridControllers.push(
+          renderDocument(image, { ...doc, pages: [section] }, { editing: true }),
+        );
+      }
+    } else controller = renderDocument(preview, visibleDoc, { editing: true });
     if (doc.kind === 'presentation') {
       const index = d.sections.slice(0, selectedIndex).filter(Boolean).length;
-      controller.goToSlide(Math.min(index, doc.pages.length - 1));
+      controller?.goToSlide(resultView === 'single' ? 0 : Math.min(index, doc.pages.length - 1));
     }
     sizePreview();
     bind();
-    for (const w of d.sections[selectedIndex]?.widgets ?? [])
-      $('.ai-elements').append(
-        button(
-          'Свойства: ' + (w.title || widgetRegistry[w.type].title),
-          () => editWidget(w.id),
-          'af-btn af-btn--ghost af-btn--sm',
-        ),
-      );
+    for (const button of dialog.querySelectorAll<HTMLElement>('[data-view]')) {
+      const all = button.dataset.view === 'all';
+      button.textContent =
+        doc.kind === 'page' ? (all ? 'Весь сайт' : 'По секциям') : all ? 'Все слайды' : 'По одному';
+      button.setAttribute('aria-pressed', String(button.dataset.view === resultView));
+    }
+    $('[data-device]').closest<HTMLElement>('.af-select-box')!.hidden = doc.kind === 'presentation';
   }
   function draw() {
     drawOutline();
@@ -381,38 +624,140 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       picker.append(option);
     });
     picker.value = String(selectedIndex);
+    $('[data-result-title]').textContent = state.title;
+    $('[data-result-subtitle]').textContent =
+      `${state.request.kind === 'page' ? 'Сайт' : 'Презентация'} · ${extent(state.request.count, state.request.kind)} · ${exampleBackup ? 'Пример оформления' : 'Черновик'}`;
+    $('[data-nav-heading]').textContent =
+      state.request.kind === 'page' ? 'Секции сайта' : 'Слайды презентации';
+    $('[data-nav-count]').textContent = String(state.outline.length);
+    $('.ai-navigation').replaceChildren();
+    for (const controller of navControllers) controller.destroy();
+    navControllers.length = 0;
+    $('.ai-navigation').classList.toggle(
+      'ai-slide-navigation',
+      state.request.kind === 'presentation',
+    );
+    state.outline.forEach((item, index) => {
+      const control = button('', () => selectSection(index), 'af-btn af-btn--clear ai-nav-item');
+      const caption = el('span', 'ai-nav-caption');
+      caption.append(
+        ...(state.request.kind === 'page' ? [actionIcon('section')] : []),
+        el('span', 'ai-nav-number', String(index + 1).padStart(2, '0')),
+        el('span', 'ai-nav-title', item.title),
+        actionIcon(state.errors[index] ? 'warning' : 'circle-check'),
+      );
+      if (state.request.kind === 'presentation' && state.sections[index] && step === 2) {
+        const thumbnail = el('div', 'ai-nav-thumbnail');
+        thumbnail.inert = true;
+        thumbnail.setAttribute('aria-hidden', 'true');
+        control.append(thumbnail);
+        $('.ai-navigation').append(control);
+        navControllers.push(
+          renderDocument(
+            thumbnail,
+            { ...draftDocument(state), pages: [state.sections[index]!] },
+            { editing: true },
+          ),
+        );
+      }
+      control.append(caption);
+      control.classList.toggle('ai-nav-item--warning', !!state.errors[index]);
+      control.setAttribute(
+        'aria-label',
+        `${state.request.kind === 'page' ? 'Секция' : 'Слайд'} ${index + 1}: ${item.title}`,
+      );
+      control.setAttribute('aria-current', String(selectedIndex === index));
+      $('.ai-navigation').append(control);
+    });
     messages();
-    paintPreview();
+    if (step === 2) paintPreview();
     controls();
   }
   function drawOutline() {
-    dialog.querySelector('.ai-outline')?.remove();
-    if (!d?.awaitingOutline) return;
-    const panel = el('section', 'ai-outline');
-    panel.append(el('h3', '', 'Проверьте структуру перед наполнением'));
+    const panel = $('.ai-outline-list');
+    panel.replaceChildren();
+    if (!d) return;
+    $('[data-plan-heading]').textContent =
+      d.request.kind === 'page' ? 'Структура сайта' : 'Структура презентации';
+    $('[data-plan-count]').textContent = extent(d.outline.length, d.request.kind);
+    for (const [key, value] of Object.entries({
+      format: d.request.kind === 'page' ? 'Сайт' : 'Презентация',
+      count: extent(d.request.count, d.request.kind),
+      audience: d.request.audience || 'Не указана',
+      prompt: d.request.prompt,
+      sources: d.request.sources || 'Не добавлены',
+      materials: `${d.materialIds?.length ?? chosen.size} выбрано`,
+    }))
+      $(`[data-summary-${key}]`).textContent = value;
     d.outline.forEach((o, i) => {
-      const group = el('fieldset', 'block-editor');
+      const group = el('div', 'ai-outline-row'),
+        fields = el('div', 'ai-outline-fields');
+      group.append(el('span', 'ai-plan-number', String(i + 1).padStart(2, '0')), fields);
       for (const key of ['title', 'purpose'] as const) {
         const label = el('label', 'af-field'),
-          input = key === 'title' ? el('input', 'af-input') : el('textarea', 'af-textarea');
+          input =
+            key === 'title' ? el('input', 'af-input af-input--sm') : el('textarea', 'af-textarea');
         input.value = o[key];
         input.maxLength = key === 'title' ? 40 : 6000;
         input.required = true;
-        input.setAttribute('aria-label', key + ' ' + (i + 1));
+        input.setAttribute(
+          'aria-label',
+          (key === 'title' ? 'Заголовок' : 'Содержание') + ' ' + (i + 1),
+        );
+        input.disabled = busy;
         input.addEventListener('change', () => {
           if (!input.value.trim()) return;
           o[key] = input.value.trim();
+          d!.awaitingOutline = true;
+          reviewed = false;
+          acknowledge.checked = false;
           void persist(d!).catch(showError);
         });
         label.append(el('span', '', key === 'title' ? 'Заголовок' : 'Содержание'), input);
-        group.append(label);
+        fields.append(label);
       }
+      const reorder = el('div', 'ai-reorder');
+      for (const offset of [-1, 1]) {
+        const move = button(
+          '',
+          () => {
+            if (!d || busy) return;
+            const next = i + offset;
+            [d.outline[i], d.outline[next]] = [d.outline[next], d.outline[i]];
+            d.awaitingOutline = true;
+            reviewed = false;
+            acknowledge.checked = false;
+            void persist(d)
+              .then(() => {
+                drawOutline();
+                panel
+                  .querySelector<HTMLElement>(`.ai-outline-row:nth-child(${next + 1}) input`)
+                  ?.focus();
+              })
+              .catch(showError);
+          },
+          'af-btn af-btn--secondary af-btn--icon af-btn--sm',
+          offset < 0 ? 'up' : 'down',
+        );
+        move.setAttribute('aria-label', `${offset < 0 ? 'Поднять' : 'Опустить'} раздел ${i + 1}`);
+        move.disabled = busy || i + offset < 0 || i + offset >= d!.outline.length;
+        reorder.append(move);
+      }
+      group.append(reorder);
       panel.append(group);
     });
-    $('[data-resume]').before(panel);
   }
   async function saveProgress(next: DraftResult) {
+    editHistory = undefined;
+    if (next.awaitingOutline)
+      next.status.message = next.status.message.replace('«Продолжить»', '«Создать черновик»');
     d = next;
+    if (next.awaitingOutline) step = 1;
+    else if (
+      next.sections.some(Boolean) &&
+      ['ready', 'error', 'cancelled'].includes(next.status.stage)
+    )
+      step = 2;
     await persist(next);
     if (dialog.isConnected) draw();
   }
@@ -423,10 +768,11 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       applying ||
       readiness !== 'ready' ||
       (mode === 'resume' && !unfinished()) ||
-      !flush()
+      (mode !== 'new' && contextDirty)
     )
       return;
     if (
+      mode === 'resume' &&
       d?.awaitingOutline &&
       Array.from(
         dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
@@ -437,20 +783,10 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       return;
     if (mode !== 'resume' && !form.reportValidity()) return;
     if (mode === 'new') {
-      const target = field('target').value,
-        request: GenerationRequest = {
-          ...(target === 'slide' && field('composition').value
-            ? { composition: field('composition').value }
-            : {}),
-          kind: target === 'slide' || target === 'presentation' ? 'presentation' : 'page',
-          scope: target === 'slide' || target === 'section' ? 'section' : 'document',
-          useTemplateInstructions: field('useTemplateInstructions').checked,
-          count: Number(field('count').value),
-          prompt: field('prompt').value,
-          audience: field('audience').value,
-          sources: field('sources').value,
-        };
-      d = newDraft(request, context.projectId, context.anchorId, provider.model);
+      d = newDraft(request(), context.projectId, context.anchorId, provider.model);
+      editHistory = undefined;
+      restored = false;
+      contextDirty = false;
       selectedIndex = 0;
     } else if (mode === 'repeat' && d) {
       d.request.prompt = field('prompt').value;
@@ -458,12 +794,18 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       d.request.audience = field('audience').value;
     }
     if (!d) return;
+    if (mode === 'resume' && d.awaitingOutline && d.sections.some(Boolean)) {
+      d.sections = Array(d.request.count).fill(null);
+      d.errors = {};
+      d.warnings = [];
+      selectedIndex = 0;
+    }
+    dialog.removeAttribute('data-ai-error');
     d.request.useTemplateInstructions = field('useTemplateInstructions').checked;
     d.model = provider.model;
-    flush = () => true;
-    disposeControls($('.ai-properties'));
-    $<HTMLElement>('.ai-properties').replaceChildren();
+    editHistory = undefined;
     acknowledge.checked = false;
+    reviewed = false;
     abort = new AbortController();
     busy = true;
     progress.textContent = 'Подключение к ' + provider.model + '…';
@@ -477,13 +819,14 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
         saveProgress,
         (p) => checkSection(p, d!.request.kind),
         mode === 'repeat' ? selectedIndex : undefined,
-        { outlineOnly: mode === 'new' && d.request.scope === 'document' },
+        { outlineOnly: mode === 'new' || (mode === 'resume' && !d.outline.length) },
       );
     } finally {
       abort = undefined;
       busy = false;
       controls();
       if (d && dialog.isConnected) {
+        drawOutline();
         progress.textContent = d.status.message;
         if (mode !== 'repeat' && (d.awaitingOutline || d.sections.some(Boolean))) focusResult();
       }
@@ -491,7 +834,8 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     }
   }
   async function verify() {
-    if (!d || !flush()) return;
+    if (!d) return;
+    dialog.removeAttribute('data-ai-error');
     busy = true;
     controls();
     try {
@@ -517,6 +861,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
         ? 'Исправьте замечания перед применением.'
         : 'Проверка пройдена. Проверьте факты и подтвердите применение.';
       if (Object.keys(d.errors).length) acknowledge.checked = false;
+      reviewed = !Object.keys(d.errors).length && !unfinished();
       await persist(d);
       draw();
     } finally {
@@ -527,13 +872,13 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     }
   }
   async function fitPreview() {
-    if (!d || busy || d.request.kind !== 'presentation' || !d.sections[selectedIndex] || !flush())
-      return;
+    if (!d || busy || d.request.kind !== 'presentation' || !d.sections[selectedIndex]) return;
     busy = true;
     abort = new AbortController();
     controls();
     progress.textContent = 'Подбираем оформление слайда…';
     acknowledge.checked = false;
+    reviewed = false;
     try {
       const { fitSlide } = await import('../framework-adapter'),
         i = selectedIndex,
@@ -579,42 +924,197 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     field('count').value = single
       ? '1'
       : String(Math.min(Number(field('count').value) || 1, Number(field('count').max)));
+    const presentation = target === 'slide' || target === 'presentation';
+    for (const radio of form.querySelectorAll<HTMLInputElement>('[name=format]'))
+      radio.checked = radio.value === (presentation ? 'presentation' : 'page');
+    for (const button of dialog.querySelectorAll<HTMLElement>('[data-scope]')) {
+      const document = button.dataset.scope === 'document';
+      button.setAttribute('aria-pressed', String(document !== single));
+      button.textContent = presentation
+        ? document
+          ? 'Вся презентация'
+          : 'Один слайд'
+        : document
+          ? 'Весь сайт'
+          : 'Одна секция';
+    }
+    $('[data-count-label]').textContent = presentation ? 'Слайдов' : 'Секций';
+    updateContext();
+    controls();
   }
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     protect(() => start('new'))();
   });
+  // The footer is outside the form; explicitly start after native field validation.
+  // Keep validation in start() for both pointer and keyboard submission.
+  submit.addEventListener(
+    'click',
+    protect(() => start('new')),
+  );
   field('target').addEventListener('change', targets);
+  for (const radio of form.querySelectorAll<HTMLInputElement>('[name=format]'))
+    radio.addEventListener('change', () => {
+      const single = ['section', 'slide'].includes(field('target').value);
+      field('target').value =
+        radio.value === 'page' ? (single ? 'section' : 'page') : single ? 'slide' : 'presentation';
+      targets();
+      contextChanged();
+    });
+  for (const control of dialog.querySelectorAll<HTMLButtonElement>('[data-scope]'))
+    control.addEventListener('click', () => {
+      const presentation = field('format').value === 'presentation';
+      const single = control.dataset.scope === 'section';
+      field('target').value = presentation
+        ? single
+          ? 'slide'
+          : 'presentation'
+        : single
+          ? 'section'
+          : 'page';
+      if (!single && Number(field('count').value) === 1)
+        field('count').value = presentation ? '6' : '5';
+      targets();
+      contextChanged();
+    });
+  form.addEventListener('input', contextChanged);
+  form.addEventListener('change', contextChanged);
+  for (const tab of dialog.querySelectorAll<HTMLElement>('[data-step]'))
+    tab.addEventListener('click', () => showStep(Number(tab.dataset.step)));
+  for (const control of dialog.querySelectorAll<HTMLElement>('[data-context],[data-back]'))
+    control.addEventListener('click', () => showStep(0));
+  $('[data-plan]').addEventListener('click', () => {
+    drawOutline();
+    showStep(1);
+  });
+  $('[data-redo]').addEventListener(
+    'click',
+    protect(() => start('new')),
+  );
+  $('[data-issues-toggle]').addEventListener('click', () =>
+    issuePanel($('#ai-issue-panel').hidden),
+  );
+  $('[data-issues-close]').addEventListener('click', () => {
+    issuePanel(false);
+    $('[data-issues-toggle]').focus();
+  });
+  $('[data-edit-undo]').addEventListener('click', () => moveEditHistory('undo'));
+  $('[data-edit-redo]').addEventListener('click', () => moveEditHistory('redo'));
+  preview.addEventListener(
+    'keydown',
+    (event) => {
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        !target.classList.contains('inline-editable') ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey
+      )
+        return;
+      const key = event.key.toLowerCase();
+      const direction =
+        key === 'z' ? (event.shiftKey ? 'redo' : 'undo') : key === 'y' ? 'redo' : undefined;
+      if (!direction) return;
+      event.preventDefault();
+      event.stopPropagation();
+      moveEditHistory(direction);
+    },
+    { capture: true },
+  );
+  for (const control of dialog.querySelectorAll<HTMLElement>('[data-view]'))
+    control.addEventListener('click', () => {
+      resultView = control.dataset.view as 'all' | 'single';
+      paintPreview();
+    });
   $('[data-resume]').addEventListener(
     'click',
-    protect(() => start('resume')),
+    protect(() => {
+      if (step === 1 && d && !unfinished()) d.awaitingOutline = true;
+      return start('resume');
+    }),
   );
+  $('[data-open-draft]').addEventListener('click', () => {
+    if (!d || contextDirty) return;
+    showStep(d.awaitingOutline || !d.sections.some(Boolean) ? (d.outline.length ? 1 : 0) : 2);
+    restored = false;
+    controls();
+  });
   $('[data-repeat]').addEventListener(
     'click',
-    protect(() => start('repeat')),
+    protect(() => {
+      if (readiness !== 'ready') {
+        showDialog(connectionDialog, () => $('[data-repeat]'));
+        return;
+      }
+      return start('repeat');
+    }),
   );
   $('[data-cancel]').addEventListener('click', () => abort?.abort());
   $('[data-check]').addEventListener('click', protect(verify));
   $('[data-ack]').addEventListener('change', controls);
   $('[data-fit]').addEventListener('click', protect(fitPreview));
-  $('[data-apply]').addEventListener(
-    'click',
-    protect(async () => {
-      if (!d || busy || applying || !flush() || !acknowledge.checked || reviewBlocker()) return;
-      applying = true;
+  async function applyDraft() {
+    if (!d || busy || applying || !acknowledge.checked || reviewBlocker()) return;
+    applying = true;
+    controls();
+    try {
+      await verify();
+      if (Object.keys(d.errors).length || unfinished()) return;
+      await queue;
+      await apply(d);
+      dialog.close();
+    } finally {
+      applying = false;
       controls();
-      try {
-        await verify();
-        if (Object.keys(d.errors).length || unfinished()) return;
-        await queue;
-        await apply(d);
-        dialog.close();
-      } finally {
-        applying = false;
-        controls();
-      }
-    }),
-  );
+    }
+  }
+  $('[data-apply]').addEventListener('click', () => {
+    if (!d || applyButton.disabled) return;
+    const { dialog: confirmation, body } = libraryDialog(
+      'Применить черновик?',
+      'product-dialog project-dialog-frame',
+    );
+    body.append(
+      el(
+        'p',
+        '',
+        isInsertion()
+          ? 'Черновик будет вставлен после выбранной секции. Текущее содержание сохранится.'
+          : 'Черновик будет открыт как отдельный проект.',
+      ),
+    );
+    const message = el('p', 'ai-confirm-error');
+    message.setAttribute('role', 'alert');
+    body.append(message);
+    const footer = el('div', 'af-dialog__actions');
+    const confirm = button(
+      'Применить черновик',
+      protect(async () => {
+        confirm.disabled = true;
+        try {
+          await applyDraft();
+          if (!dialog.isConnected) confirmation.close();
+          else if (d && Object.keys(d.errors).length) {
+            confirmation.close();
+            revealIssues();
+          } else message.textContent = reviewBlocker();
+        } catch (error) {
+          message.textContent = friendly(error);
+        } finally {
+          confirm.disabled = false;
+        }
+      }),
+      'af-btn',
+    );
+    footer.append(
+      button('Отмена', () => confirmation.close(), 'af-btn af-btn--secondary'),
+      confirm,
+    );
+    confirmation.append(footer);
+    confirmation.addEventListener('close', () => confirmation.remove(), { once: true });
+    dialog.append(confirmation);
+    showDialog(confirmation, () => applyButton);
+  });
   $('[data-anchor]').addEventListener(
     'click',
     protect(async () => {
@@ -625,39 +1125,80 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       messages();
     }),
   );
-  picker.addEventListener('change', () => {
-    if (!flush()) return;
-    flush = () => true;
-    disposeControls($('.ai-properties'));
-    $('.ai-properties').replaceChildren();
-    selectedIndex = Number(picker.value);
+  function selectSection(index: number) {
+    selectedIndex = index;
+    if (d?.request.kind === 'presentation') resultView = 'single';
+    picker.value = String(index);
+    for (const [i, item] of Array.from(
+      dialog.querySelectorAll<HTMLElement>('.ai-nav-item'),
+    ).entries())
+      item.setAttribute('aria-current', String(i === index));
     paintPreview();
-    if (d?.request.kind === 'page')
+    if (d?.request.kind === 'page' && resultView === 'all')
       preview
         .querySelector(`[data-section-id="${d.sections[selectedIndex]?.id}"]`)
         ?.scrollIntoView({ block: 'start' });
+    controls();
+  }
+  picker.addEventListener('change', () => selectSection(Number(picker.value)));
+  $('[data-prev-slide]').addEventListener('click', () => selectSection(selectedIndex - 1));
+  $('[data-next-slide]').addEventListener('click', () => selectSection(selectedIndex + 1));
+  dialog.addEventListener('keydown', (event) => {
+    if (
+      step !== 2 ||
+      busy ||
+      d?.request.kind !== 'presentation' ||
+      resultView !== 'single' ||
+      (event.target as Element).closest(
+        'input,textarea,select,[contenteditable],dialog[open] dialog[open]',
+      )
+    )
+      return;
+    if (event.key === 'ArrowLeft' && selectedIndex > 0) {
+      event.preventDefault();
+      selectSection(selectedIndex - 1);
+    }
+    if (event.key === 'ArrowRight' && selectedIndex < d.sections.length - 1) {
+      event.preventDefault();
+      selectSection(selectedIndex + 1);
+    }
   });
   function sizePreview() {
     const width = $<HTMLSelectElement>('[data-device]').value + 'px';
     preview.dataset.kind = d?.request.kind;
-    preview.style.width = d?.request.kind === 'presentation' ? '100%' : width;
+    preview.style.width = d?.request.kind === 'presentation' ? '100%' : `min(100%, ${width})`;
     preview.style.maxWidth = d?.request.kind === 'presentation' ? '100%' : width;
   }
   $('[data-device]').addEventListener('change', sizePreview);
-  $('[data-diagnostics]').addEventListener('click', () => void preparation());
-  $('[data-close]').addEventListener('click', () => {
-    if (flush()) dialog.close();
+  $('[data-diagnostics]').addEventListener('click', () => {
+    $('[data-diagnostics]').setAttribute('aria-expanded', 'true');
+    showDialog(connectionDialog, () => $('[data-diagnostics]'));
+    void preparation();
   });
-  dialog.addEventListener('cancel', (e) => {
-    if (!flush()) e.preventDefault();
+  for (const control of dialog.querySelectorAll<HTMLElement>(
+    '[data-connection-close],[data-connection-done]',
+  ))
+    control.addEventListener('click', () => connectionDialog.close());
+  connectionDialog.addEventListener('cancel', (event) => event.stopPropagation());
+  connectionDialog.addEventListener('close', () =>
+    $('[data-diagnostics]').setAttribute('aria-expanded', 'false'),
+  );
+  $('[data-add-material]').addEventListener('click', () => field('upload').click());
+  $('[data-close]').addEventListener('click', () => {
+    dialog.close();
   });
   dialog.addEventListener('close', () => {
+    document.documentElement.classList.remove('ai-open');
+    for (const child of dialog.querySelectorAll<HTMLDialogElement>('dialog[open]')) child.close();
     abort?.abort();
     disposeControls(dialog);
     controller?.destroy();
+    for (const item of gridControllers) item.destroy();
+    for (const item of navControllers) item.destroy();
     dialog.remove();
   });
   function materialRow(m: Material, local = false) {
+    if (materials.some((material) => material.id === m.id)) return;
     materials.push(m);
     const row = el('div', 'ai-material'),
       label = el('label', 'af-check'),
@@ -674,10 +1215,12 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       }
       if (checkbox.checked) chosen.add(m.id);
       else chosen.delete(m.id);
+      contextChanged();
+      selectedMaterials();
     });
     img.src = m.src;
     img.alt = '';
-    label.append(checkbox, img, document.createTextNode(m.name));
+    label.append(checkbox, img, el('span', 'ai-material-name', m.name));
     row.append(label);
     if (local) {
       const description = el('input', 'af-input');
@@ -685,28 +1228,148 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       description.placeholder = 'Что изображено и для чего использовать';
       description.setAttribute('aria-label', 'Описание ' + m.name);
       description.maxLength = 200;
+      description.dataset.descriptionId = m.id;
       description.addEventListener(
         'change',
         protect(async () => {
           m.description = description.value;
           await describeAsset(m.id.replace('asset:', ''), description.value);
+          const selected = dialog.querySelector<HTMLInputElement>(
+            `[data-selected-description-id="${CSS.escape(m.id)}"]`,
+          );
+          if (selected) selected.value = description.value;
         }),
       );
       row.append(description);
     }
     $('.ai-assets').append(row);
   }
-  form.prepend(
-    button(
-      'Заполнить пример о продукте',
-      () => {
-        field('sources').value = productFacts;
-        field('audience').value = 'Авторы контента';
-        field('prompt').value = demoPrompts[context.kind];
-      },
-      'af-btn af-btn--secondary ai-example',
-    ),
+  function selectedMaterials() {
+    const host = $('.ai-selected-materials');
+    host.replaceChildren();
+    for (const material of materials.filter(
+      (material) => chosen.has(material.id) && material.category === 'local',
+    )) {
+      const row = el('div', 'ai-selected-asset'),
+        image = el('img'),
+        data = el('div', 'ai-selected-data');
+      image.src = material.src;
+      image.alt = '';
+      const description = el('input', 'af-input af-input--sm');
+      description.value = material.description;
+      description.maxLength = 200;
+      description.dataset.selectedDescriptionId = material.id;
+      description.placeholder = 'Что изображено и для чего использовать';
+      description.setAttribute('aria-label', 'Описание выбранного материала ' + material.name);
+      description.addEventListener(
+        'change',
+        protect(async () => {
+          material.description = description.value;
+          await describeAsset(material.id.replace('asset:', ''), description.value);
+          const source = dialog.querySelector<HTMLInputElement>(
+            `[data-description-id="${CSS.escape(material.id)}"]`,
+          );
+          if (source) source.value = description.value;
+        }),
+      );
+      const unselect = () => {
+        chosen.delete(material.id);
+        const source = dialog.querySelector<HTMLInputElement>(
+          `[data-material="${CSS.escape(material.id)}"]`,
+        );
+        if (source) source.checked = false;
+        contextChanged();
+        selectedMaterials();
+      };
+      const label = el('label', 'af-check ai-selected-check'),
+        check = el('input', 'af-checkbox');
+      check.type = 'checkbox';
+      check.checked = true;
+      check.addEventListener('change', unselect);
+      label.append(check, el('span', '', 'Использовать'));
+      const remove = button(
+        '',
+        unselect,
+        'af-btn af-btn--clear af-btn--icon ai-control ai-icon-control',
+        'close',
+      );
+      remove.setAttribute('aria-label', 'Убрать материал ' + material.name);
+      data.append(el('strong', '', material.name), description, label);
+      row.append(image, data, remove);
+      host.append(row);
+    }
+  }
+  $('.ai-example').addEventListener('click', () => {
+    field('sources').value = productFacts;
+    field('audience').value = 'Авторы контента';
+    field('prompt').value = demoPrompts[context.kind];
+    contextChanged();
+  });
+  $('[data-example-result]').addEventListener(
+    'click',
+    protect(async () => {
+      const { createDocumentFromTemplate } = await import('../templates');
+      const kind = field('format').value === 'presentation' ? 'presentation' : 'page';
+      const sample = createDocumentFromTemplate(kind, `document/${kind}/example`);
+      const content = sample.pages.filter(
+        (page) => page.role !== 'header' && page.role !== 'footer',
+      );
+      const pages = (content.length ? content : sample.pages).slice(0, kind === 'page' ? 5 : 6);
+      // Isolated examples cannot navigate to pages outside this preview.
+      for (const page of pages) {
+        for (const widget of page.widgets)
+          if (
+            widget.type === 'button' &&
+            widget.action.type !== 'link' &&
+            'target' in widget.action
+          )
+            widget.action = { type: 'link', href: '#' };
+        if (!page.title)
+          for (const widget of page.widgets)
+            if (widget.type === 'text') {
+              const heading = widget.content.find((block) => block.type === 'heading');
+              if (heading && 'text' in heading) {
+                page.title = heading.text;
+                break;
+              }
+            }
+      }
+      if (!dialog.isConnected) return;
+      exampleBackup = { draft: d, selected: selectedIndex, view: resultView, history: editHistory };
+      d = newDraft(
+        {
+          kind,
+          scope: 'document',
+          count: pages.length,
+          prompt: 'Пример фирменного оформления',
+          audience: '',
+          sources: '',
+        },
+        context.projectId,
+        context.anchorId,
+        provider.model,
+      );
+      d.title = sample.title;
+      editHistory = undefined;
+      d.sections = pages;
+      d.outline = pages.map((section, index) => ({
+        composition: 'text',
+        title: section.title || 'Раздел ' + (index + 1),
+        purpose: 'Пример оформления',
+      }));
+      d.status = {
+        stage: 'ready',
+        current: pages.length,
+        total: pages.length,
+        message: 'Пример оформления',
+      };
+      selectedIndex = 0;
+      resultView = 'all';
+      step = 2;
+      draw();
+    }),
   );
+  $('[data-close-example]').addEventListener('click', () => showStep(0));
   document.body.append(dialog);
   showDialog(dialog);
   const readinessAbort = new AbortController();
@@ -715,7 +1378,7 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
   const connection = el('p', 'ai-readiness');
   connection.setAttribute('role', 'status');
   connection.setAttribute('aria-live', 'polite');
-  dialog.querySelector('.ai-header')!.after(connection);
+  $('.ai-connection-info').append(connection);
   const retry = button(
     'Повторить проверку',
     () => void preparation(),
@@ -724,11 +1387,11 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
   retry.hidden = true;
   connection.after(retry);
   function focusResult() {
-    progress.scrollIntoView({ block: 'start' });
-    progress.focus({ preventScroll: true });
+    const heading = dialog.querySelector<HTMLElement>(
+      `[data-pane="${step}"] h1,[data-pane="${step}"] h2`,
+    );
+    (heading ?? progress).focus({ preventScroll: true });
   }
-  const jump = button('К результату и замечаниям', focusResult, 'af-btn af-btn--ghost ai-jump');
-  form.prepend(jump);
   async function preparation() {
     const request = ++readinessRequest;
     clearTimeout(readinessTimer);
@@ -783,7 +1446,9 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       connection.textContent = 'ИИ недоступен. ' + friendly(e);
       retry.hidden = false;
     } finally {
-      if (!readinessAbort.signal.aborted && request === readinessRequest) controls();
+      if (!readinessAbort.signal.aborted && request === readinessRequest) {
+        controls();
+      }
     }
   }
   void preparation();
@@ -812,18 +1477,16 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
       return undefined;
     });
     if (!dialog.isConnected) return;
-    const defaults: string[] = Object.values(brandAssets);
     for (const a of manifest?.assets.filter((a) => 'url' in a) ?? []) {
       if (!a.url) continue;
       const m = { id: a.id, name: a.name, description: a.usage, src: a.url, category: a.category };
-      if (defaults.includes(a.url) && chosen.size < 4) chosen.add(m.id);
       materialRow(m);
     }
     for (const a of await listAssets())
       materialRow(
         {
           id: 'asset:' + a.id,
-          name: 'Свой материал ' + a.id.slice(0, 6),
+          name: a.description || 'Свой материал ' + a.id.slice(0, 6),
           description: a.description ?? '',
           src: a.data,
           category: 'local',
@@ -833,6 +1496,9 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
     d = await loadDraftSetting();
     if (context.newDocument && d?.projectId !== context.projectId) d = undefined;
     if (d) {
+      restored = true;
+      $('[data-restored-summary]').textContent =
+        `${d.title} · ${extent(d.request.count, d.request.kind)}. Откройте его, чтобы продолжить проверку или генерацию.`;
       if (!preferredModel && d.model && d.model !== provider.model) {
         selectModel(d.model);
         void preparation();
@@ -870,11 +1536,11 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
           ? 'section'
           : 'slide';
     if (context.newDocument) {
-      for (const o of Array.from((field('target') as unknown as HTMLSelectElement).options))
-        if (o.value !== context.kind) o.remove();
       if (!d) field('count').value = context.kind === 'page' ? '5' : '6';
     }
     targets();
+    updateContext();
+    selectedMaterials();
     if (context.demo && !d) {
       field('sources').value = productFacts;
       field('audience').value = 'Авторы контента';
@@ -890,20 +1556,25 @@ export async function openAI(context: Context, apply: (draft: DraftResult) => Pr
   field('upload').addEventListener(
     'change',
     protect(async () => {
-      const file = field('upload').files?.[0];
-      if (!file) return;
-      const data = await readImage(file),
-        id = await addAsset(data, file.name);
-      materialRow(
-        {
-          id: 'asset:' + id,
-          name: file.name,
-          description: file.name,
-          src: data,
-          category: 'local',
-        },
-        true,
-      );
+      const files = Array.from(field('upload').files ?? []);
+      for (const file of files) {
+        const data = await readImage(file),
+          id = await addAsset(data, file.name);
+        if (chosen.size < 6) chosen.add('asset:' + id);
+        materialRow(
+          {
+            id: 'asset:' + id,
+            name: file.name,
+            description: file.name,
+            src: data,
+            category: 'local',
+          },
+          true,
+        );
+      }
+      contextChanged();
+      selectedMaterials();
+      field('upload').value = '';
     }),
   );
 }

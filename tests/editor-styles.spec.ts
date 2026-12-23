@@ -1,9 +1,10 @@
+import { openProjectCreation } from './create-project';
 import {test,expect} from '@playwright/test';
 
 test('presentation sizing stays stable through inspector and viewport changes',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/builder/');await expect(page.locator('.library-tools')).toBeVisible();
- await page.getByRole('button',{name:'Создать презентацию',exact:false}).click();
+ await openProjectCreation(page,'Создать презентацию');
  await page.locator('.product-dialog [value=example]').check();
  await page.locator('.product-dialog').getByRole('button',{name:'Продолжить'}).click();
  const deck=page.locator('#canvas .af-deck');

@@ -14,23 +14,22 @@ test('the first visit separates examples from creation and shows both project fo
   await expect(page.getByRole('button', { name: 'Редактировать образец сайта' })).toBeVisible();
   await editor.click();
 
-  const actions = page.getByRole('group', { name: 'Создать первый проект' });
-  const site = actions.getByRole('button', { name: 'Создать сайт', exact: true });
-  const presentation = actions.getByRole('button', { name: 'Создать презентацию', exact: true });
-  await expect(site).toBeInViewport();
-  await expect(presentation).toBeInViewport();
-  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  const create = page.locator('.project-create-trigger');
+  await expect(create).toBeInViewport();
+  await expect(page.getByRole('tab')).toHaveCount(3);
+  await expect(page.getByRole('searchbox')).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Пока нет проектов'})).toBeVisible();
   await expect(page.locator('.project-section, .project-card')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: info.outputPath('first-project-mobile.png') });
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await expect(site).toBeInViewport();
-  await expect(presentation).toBeInViewport();
+  await expect(create).toBeInViewport();
   await page.screenshot({ path: info.outputPath('first-project-desktop.png') });
-  await presentation.click();
-  const dialog = page.getByRole('dialog', { name: 'Создать презентацию' });
-  await expect(dialog.getByRole('radio')).toHaveCount(3);
+  await create.click();
+  const dialog = page.getByRole('dialog', { name: 'Создать проект' });
+  await expect(dialog.getByRole('radio')).toHaveCount(5);
+  await dialog.getByRole('radio', {name: /Презентация/}).check();
   await expect(dialog.getByRole('radio', { name: /С нуля/ })).toBeChecked();
   await expect(dialog.getByRole('radio', { name: /Из образца/ })).toBeVisible();
   await expect(dialog.getByRole('radio', { name: /С помощью ИИ/ })).toBeVisible();
@@ -40,6 +39,7 @@ test('the first visit separates examples from creation and shows both project fo
   await expect(page.getByRole('searchbox', { name: 'Поиск проектов' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Новая презентация', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Посмотреть образцы', exact: true }).click();
+  await page.getByRole('dialog', {name: 'Образцы проектов',exact:true}).getByRole('link', {name:'Посмотреть все образцы ↗'}).click();
   await expect(page).toHaveURL(/\/demo\/(?:index\.html)?#examples$/);
   await expect(page.getByRole('heading', { name: 'Готовые образцы' })).toBeInViewport();
 });

@@ -1,3 +1,4 @@
+import { fillAIDraft, reviewAndApplyAI } from './ai-flow-helper';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { mockAI } from './ai-helper';
@@ -8,25 +9,24 @@ test('a prepared draft persists through the session, undoes once and stays undon
 }) => {
   await mockAI(page);
   await page.goto('/builder/');
-  const document = JSON.parse(await readFile(new URL('./fixtures/audit-links.json', import.meta.url), 'utf8'));
+  const document = JSON.parse(
+    await readFile(new URL('./fixtures/audit-links.json', import.meta.url), 'utf8'),
+  );
   document.templateInfo = { documentGrid: document.pages[0].grid };
-  await page
-    .locator('.product-header input[type=file]')
-    .setInputFiles({
-      name: 'session.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(document)),
-    });
+  await page.locator('.product-header input[type=file]').setInputFiles({
+    name: 'session.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(document)),
+  });
   await expect(page.locator('#project-name')).toBeVisible();
   const before = await savedDocument(page);
   await page.getByRole('button', { name: 'Создать с ИИ', exact: true }).click();
   await page
     .getByLabel('Запрос', { exact: true })
     .fill('Расскажи о визуальном конструкторе сайтов и презентаций');
-  await page.getByRole('button', { name: 'Создать черновик', exact: true }).click();
+  await fillAIDraft(page);
   await expect(page.locator('.ai-progress')).toContainText('Черновик готов', { timeout: 30000 });
-  await page.getByLabel('Содержание и замечания проверены').check();
-  await page.getByRole('button', { name: 'Применить черновик', exact: true }).click();
+  await reviewAndApplyAI(page);
   await expect(page.locator('.ai-dialog')).toHaveCount(0);
   await expect
     .poll(async () => (await savedDocument(page)).pages.length)

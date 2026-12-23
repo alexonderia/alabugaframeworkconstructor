@@ -16,9 +16,7 @@ async function openProject(page:Page){
 
 async function menuAction(page:Page,name:string){
  if(name==='Хранилище и материалы'){
-  const materials=page.getByRole('tab',{name:'Библиотека',exact:true});
-  if(!await materials.isVisible())await page.locator('.outline-toggle').click();
-  await materials.click();
+  if(!await page.locator('.storage-open').isVisible())await page.getByRole('button',{name:'Библиотека материалов',exact:true}).click();
   await page.locator('.storage-open').click();
   return;
  }
@@ -76,9 +74,9 @@ test('storage keeps close and deletion visible with long names and many material
  const dialog=page.getByRole('dialog',{name:'Хранилище и материалы',exact:true});await expect(dialog.locator('.storage-asset')).toHaveCount(total);
  const remove=dialog.getByRole('button',{name:'Удалить выбранные',exact:true});await expect(remove).toBeDisabled();
  await checkLayout(page,dialog,'storage',info.project.name);
- const selected=dialog.locator(`input[value="${ids[0]}"]`);await selected.check();await expect(remove).toBeEnabled();await remove.click();
+ const selected=dialog.locator(`input[value="${ids[0]}"]`);await selected.check();await expect(remove).toBeEnabled();await remove.click(); await page.getByRole('dialog',{name:'Удалить выбранные материалы?',exact:true}).getByRole('button',{name:'Удалить материалы',exact:true}).click();
  await expect(selected).toHaveCount(0);await expect(dialog.getByRole('status')).toContainText('Удалено материалов: 1');await expect(remove).toBeDisabled();
- await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();await expect(page.locator('.outline-toggle')).toBeFocused();
+ await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();await expect(page.locator('.storage-open')).toBeFocused();
  await menuAction(page,'Хранилище и материалы');await expect(page.locator('.storage-asset')).toHaveCount(total-1);
 });
 

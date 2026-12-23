@@ -1,3 +1,4 @@
+import {chooseAITarget} from './ai-flow-helper';
 import { openBlockCatalog } from './block-catalog-helper';
 import {chooseNewProject} from './new-project-helper';
 import {chooseOption} from './choose-option';
@@ -39,7 +40,7 @@ test('first tutorial can be declined and the mobile toolbar retains usable space
 });
 
 test('AI readiness errors are visible before generating and can recover',async({page})=>{
- await openEditor(page);let ready=false;await page.route('**/api/ai/readiness',r=>r.fulfill({json:ready?{ready:true}:{ready:false,error:'Модель недоступна. Выполните npm run ai:setup.'}}));await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();await expect(page.locator('.ai-readiness')).toContainText('ИИ недоступен');await expect(page.getByRole('button',{name:'Создать черновик',exact:true})).toBeDisabled();await expect(page.locator('.ai-toolbar')).toBeHidden();await expect(page.locator('.ai-readiness')).not.toContainText('npm run');ready=true;await page.getByRole('button',{name:'Повторить проверку',exact:true}).click();await expect(page.locator('.ai-readiness')).toContainText('ИИ готов');await expect(page.getByRole('button',{name:'Создать черновик',exact:true})).toBeEnabled();
+ await openEditor(page);let ready=false;await page.route('**/api/ai/readiness',r=>r.fulfill({json:ready?{ready:true}:{ready:false,error:'Модель недоступна. Выполните npm run ai:setup.'}}));await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();await expect(page.locator('.ai-readiness')).toContainText('ИИ недоступен');await expect(page.locator('[data-create-outline]')).toBeDisabled();await expect(page.locator('.ai-toolbar')).toBeHidden();await expect(page.locator('.ai-readiness')).not.toContainText('npm run');ready=true;await page.locator('[data-diagnostics]').click();await page.getByRole('button',{name:'Повторить проверку',exact:true}).click();await page.locator('[data-connection-done]').click();await expect(page.locator('.ai-readiness')).toContainText('ИИ готов');await expect(page.locator('[data-create-outline]')).toBeEnabled();
 });
 
 for (const failure of ['ollama', 'legacy', 'network'] as const) {
@@ -54,15 +55,15 @@ for (const failure of ['ollama', 'legacy', 'network'] as const) {
   const status=page.locator('.ai-readiness');
   await expect(status).toContainText(failure==='ollama'?'запустить Ollama':'Проверьте подключение');
   await expect(status).not.toContainText(/TypeError|fetch failed|Failed to fetch|NetworkError|Load failed/);
-  await expect(page.getByRole('button',{name:'Создать черновик',exact:true})).toBeDisabled();
-  ready=true;await page.getByRole('button',{name:'Повторить проверку',exact:true}).click();
+  await expect(page.locator('[data-create-outline]')).toBeDisabled();
+  ready=true;await page.locator('[data-diagnostics]').click();await page.getByRole('button',{name:'Повторить проверку',exact:true}).click();await page.locator('[data-connection-done]').click();
   await expect(status).toContainText('ИИ готов');
-  await expect(page.getByRole('button',{name:'Создать черновик',exact:true})).toBeEnabled();
+  await expect(page.locator('[data-create-outline]')).toBeEnabled();
  });
 }
 
 test('AI fields wait for materials and draft initialization before accepting changes',async({page})=>{
- await openEditor(page);let release!:()=>void;const gate=new Promise<void>(r=>release=r);await page.route('**/api/ai/readiness',r=>r.fulfill({json:{ready:true}}));await page.route('**/assets/brand/manifest.json',async r=>{await gate;await r.continue()});await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();await expect(page.locator('.ai-readiness')).toContainText('ИИ готов');await expect(page.getByRole('combobox',{name:'Результат',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Создать черновик',exact:true})).toBeDisabled();release();await expect(page.getByRole('combobox',{name:'Результат',exact:true})).toBeEnabled();await chooseOption(page.getByLabel('Результат',{exact:true}),'presentation');await page.getByLabel('Количество',{exact:true}).fill('6');await expect(page.locator('.ai-dialog select[name=target]')).toHaveValue('presentation');await expect(page.getByLabel('Количество',{exact:true})).toHaveValue('6');
+ await openEditor(page);let release!:()=>void;const gate=new Promise<void>(r=>release=r);await page.route('**/api/ai/readiness',r=>r.fulfill({json:{ready:true}}));await page.route('**/assets/brand/manifest.json',async r=>{await gate;await r.continue()});await page.getByRole('button',{name:'Создать с ИИ',exact:true}).click();await expect(page.locator('.ai-readiness')).toContainText('ИИ готов');await expect(page.locator('select[name=target]')).toBeDisabled();await expect(page.locator('[data-create-outline]')).toBeDisabled();release();await expect(page.locator('select[name=target]')).toBeEnabled();await chooseAITarget(page,'presentation');await page.getByLabel('Количество',{exact:true}).fill('6');await expect(page.locator('.ai-dialog select[name=target]')).toHaveValue('presentation');await expect(page.getByLabel('Количество',{exact:true})).toHaveValue('6');
 });
 
 test('leaving waits for writes with editing suspended and preserves the final title',async({page})=>{

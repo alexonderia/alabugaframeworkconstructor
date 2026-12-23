@@ -1,3 +1,4 @@
+import { openProjectCreation } from './create-project';
 import { openBlockCatalog } from './block-catalog-helper';
 import {test,expect,type Locator,type Page} from '@playwright/test';
 import {openEditor} from './open-editor';
@@ -69,20 +70,20 @@ test('inspector fields use unmodified Framework type, size and invalid state',as
  await expect(page.locator('#properties .af-textarea:visible').first()).toHaveAccessibleName('Текст');
 });
 
-test('creation dialog and radios inherit Framework visuals; cancellation preserves the project',async({page})=>{
- await page.goto('/builder/');await page.getByRole('button',{name:'Создать сайт',exact:false}).click();
- const dialog=page.getByRole('dialog',{name:'Создать сайт',exact:true});
- for(const control of [dialog,dialog.locator('.af-dialog__title'),dialog.locator('.af-radio').first()]){
-  const reference=await frameworkReference(page,control);await expectSameVisuals(control,reference);
+test('creation choices use public radios and cancellation preserves the project',async({page})=>{
+ await page.goto('/builder/');await openProjectCreation(page,'Создать сайт');
+ const dialog=page.getByRole('dialog',{name:'Создать проект',exact:true});
+ for(const control of [dialog.locator('.af-radio').first()]){
+  const reference=await frameworkReference(page,control);await expectSameVisuals(control,reference,['border-radius','border-width','border-color','background-color','color','box-shadow','opacity']);
  }
  await page.locator('#framework-reference').evaluate(n=>n.remove());await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
  await expect(page.locator('.project-card')).toHaveCount(0);
 });
 
-test('creation dialogs use Framework visuals and an accessible title',async({page})=>{
- await page.goto('/builder/');await page.getByRole('button',{name:'Создать сайт',exact:false}).click();
- const dialog=page.getByRole('dialog',{name:'Создать сайт',exact:true});await expect(dialog).toHaveClass(/af-dialog/);await expect(dialog).toHaveAttribute('aria-labelledby',/dialog-title-/);
- await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();await expect(page.getByRole('button',{name:'Создать сайт',exact:false})).toBeFocused();
+test('creation dialog has an accessible title and restores focus',async({page})=>{
+ await page.goto('/builder/');await openProjectCreation(page,'Создать сайт');
+ const dialog=page.getByRole('dialog',{name:'Создать проект',exact:true});await expect(dialog).toHaveClass(/af-dialog/);await expect(dialog).toHaveAttribute('aria-labelledby',/dialog-title-/);
+ await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();await expect(page.locator('.project-create-trigger')).toBeFocused();
 });
 
 test('project commands and view controls have separate owners',async({page})=>{
@@ -122,12 +123,41 @@ test('mobile toolbar preserves canvas space and structure contains focus',async(
  await page.locator('.outline-menu:not([hidden])>summary').click();await page.locator('.outline-menu[open] [data-action=copy]').focus();await page.keyboard.press('Escape');await expect(page.locator('.editor-outline')).toBeVisible();await expect(page.locator('.outline-menu[open]')).toHaveCount(0);await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:'Структура',exact:true})).toBeFocused();await expect(page.locator('.editor-outline')).toBeHidden();
 });
 
-test('documentation uses Framework fonts and token changes on both locales',async({page})=>{
+test('documentation uses Framework documentation shell and versioned assets on both locales',async({page})=>{
  for(const language of ['ru','en']){
-  await page.goto(`/docs/${language}/start.html`);await expect(page.locator('link[href="../assets/alabuga.css"]')).toHaveCount(1);
+  await page.goto(`/docs/${language}/start.html`);
+  await expect(page.locator('link[href^="../assets/alabuga-"]')).toHaveAttribute('href',/alabuga-[a-f0-9]{12}\.css$/);
+  await expect(page.locator('link[href^="../assets/constructor-docs-"]')).toHaveAttribute('href',/constructor-docs-[a-f0-9]{12}\.css$/);
+  await expect(page.locator('script[defer]')).toHaveAttribute('src',/constructor-docs-[a-f0-9]{12}\.js$/);
   await expect(page.locator('body')).toHaveCSS('font-family',/Alabuga Sans/);
-  await page.evaluate(()=>document.documentElement.style.setProperty('--af-color-brand-deep','rgb(81, 37, 163)'));
-  await expect(page.locator('header')).toHaveCSS('background-color','rgb(81, 37, 163)');
+  await expect(page.locator('.docs-brand-sub')).toHaveText('constructor');
+  await expect(page.locator('.docs-toc')).toBeVisible();
+  for(const control of [page.locator('.docs-actions .af-btn--secondary'),page.locator('.docs-topic[aria-current]'),page.locator('h1')]){
+   const reference=await frameworkReference(page,control);await expectSameVisuals(control,reference);
+  }
+  await page.evaluate(()=>document.documentElement.style.setProperty('--af-bg-surface','rgb(81, 37, 163)'));
+  await expect(page.locator('.docs-header')).toHaveCSS('background-color','rgb(81, 37, 163)');
+ }
+});
+
+test('documentation search, headings and mobile topic navigation work with keyboard',async({page})=>{
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:1000});await page.goto('/docs/en/projects.html');
+  const search=page.getByRole('searchbox',{name:'Search documentation topics'});
+  await page.keyboard.press('/');await expect(search).toBeFocused();
+  await search.fill('no-such-topic');await expect(page.locator('.docs-search-empty')).toBeVisible();
+  await expect(page.locator('.docs-topic:visible')).toHaveCount(0);
+  await search.press('Escape');await expect(search).toHaveValue('');await expect(page.locator('.docs-topic:visible')).toHaveCount(12);
+  await search.fill('API');await expect(page.locator('.docs-topic:visible')).toHaveCount(1);
+  await page.locator('.docs-topic:visible').click();await expect(page).toHaveURL(/\/docs\/en\/reference.html$/);
+  await expect(page.locator('#live-example .af-widget')).toHaveCount(2);
+  if(width===1440){
+   const link=page.locator('.docs-toc nav a').first(),href=await link.getAttribute('href');
+   await link.click();await expect(page.locator(`[id="${href!.slice(1)}"]`)).toBeInViewport();
+  }else{
+   await expect(page.locator('.docs-topic[aria-current]')).toBeInViewport();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
  }
 });
 
