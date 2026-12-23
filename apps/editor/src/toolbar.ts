@@ -1,4 +1,5 @@
 import { el } from '@alabuga/framework/dom';
+import { actionIcon } from './action-icons';
 import { compactEditorQuery, labelEditorCommands } from './editor-commands';
 /** Move canonical controls, keeping handlers and state across breakpoints. */
 export function compactToolbar(root: HTMLElement, signal: AbortSignal) {
@@ -9,6 +10,48 @@ export function compactToolbar(root: HTMLElement, signal: AbortSignal) {
     menu = root.querySelector<HTMLElement>('.project-menu>div')!;
   const media = matchMedia(compactEditorQuery),
     mobile = el('nav', 'mobile-editor-actions');
+  const device = root.querySelector<HTMLSelectElement>('#device')!,
+    deviceGroup = el('div', 'editor-device-control');
+  deviceGroup.setAttribute('role', 'group');
+  deviceGroup.setAttribute('aria-label', 'Размер экрана');
+  device.classList.remove('af-select');
+  device.hidden = true;
+  const deviceField = device.closest<HTMLElement>('.af-field')!;
+  deviceField.hidden = true;
+  deviceField.after(deviceGroup);
+  const syncDevice = () => {
+    deviceGroup.querySelectorAll<HTMLButtonElement>('button').forEach((control) => {
+      control.setAttribute('aria-pressed', String(control.dataset.device === device.value));
+    });
+  };
+  for (const [value, title, icon] of [
+    ['desktop', 'Компьютер', 'desktop'],
+    ['tablet', 'Планшет', 'tablet'],
+    ['mobile', 'Телефон', 'mobile'],
+  ] as const) {
+    const control = el('button', 'af-btn af-btn--secondary af-btn--sm editor-device-button');
+    control.type = 'button';
+    control.dataset.device = value;
+    control.append(actionIcon(icon), document.createTextNode(title));
+    control.addEventListener(
+      'click',
+      () => {
+        device.value = value;
+        device.dispatchEvent(new Event('change', { bubbles: true }));
+        syncDevice();
+      },
+      { signal },
+    );
+    deviceGroup.append(control);
+  }
+  device.addEventListener('change', syncDevice, { signal });
+  const deviceObserver = new MutationObserver(syncDevice);
+  deviceObserver.observe(root.querySelector('#canvas') ?? root, {
+    attributes: true,
+    attributeFilter: ['data-device'],
+  });
+  syncDevice();
+  signal.addEventListener('abort', () => deviceObserver.disconnect(), { once: true });
   mobile.setAttribute('aria-label', 'Инструменты редактора');
   root.append(mobile);
   section.prepend(root.querySelector('.outline-toggle')!);

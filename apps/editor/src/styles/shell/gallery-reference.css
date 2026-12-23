@@ -1,0 +1,652 @@
+/* Project catalogue reference: Alabuga_Constructor_Projects.html, supplied by the user.
+   These domain styles are confined to the product shell and its dialogs. */
+.product-shell,
+.project-dialog-frame {
+  --constructor-gallery-font: 'Segoe UI', Arial, sans-serif;
+  font: 14px/1.45 var(--constructor-gallery-font);
+  color: var(--af-text-primary);
+}
+.product-shell .project-control,
+.project-dialog-frame .project-control {
+  min-height: 42px;
+  padding: 0 15px;
+  gap: var(--af-space-8);
+  border-radius: 10px;
+  font: 600 14px/1.45 var(--constructor-gallery-font);
+  white-space: nowrap;
+}
+.project-control > .af-btn__icon {
+  width: 16px;
+  height: 16px;
+}
+.product-shell .product-header-action {
+  color: var(--af-text-tertiary);
+  background: transparent;
+  border-color: transparent;
+}
+.product-shell .product-header-action:hover {
+  color: var(--af-text-link);
+  background: var(--af-bg-subtle);
+}
+.product-shell .product-header {
+  height: 76px;
+  min-height: 76px;
+  padding-block: 0;
+}
+.product-shell .product-brand {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+.project-gallery {
+  padding-top: 34px;
+}
+.project-gallery .product-eyebrow {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  letter-spacing: 1.55px;
+}
+.project-gallery .project-intro h1 {
+  margin: 0 0 8px;
+  font: 750 34px/1.15 var(--constructor-gallery-font);
+  letter-spacing: -1.4px;
+}
+.project-gallery .project-create-trigger {
+  height: 46px;
+  padding-inline: 21px;
+}
+.project-primary:hover {
+  background: var(--af-text-link);
+  border-color: var(--af-text-link);
+}
+.project-gallery .project-filters {
+  gap: 22px;
+}
+.project-gallery .project-filter-tab {
+  min-height: 0;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--af-text-tertiary);
+}
+.project-gallery .project-filter-tab[aria-selected='true'] {
+  color: var(--af-text-link);
+  border-bottom-color: var(--af-color-brand-blue);
+}
+.project-tab-count {
+  font-weight: 650;
+}
+.project-trash-count[hidden] {
+  display: none;
+}
+.project-gallery .project-search > input {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px 0 38px;
+  text-indent: 0;
+  border-radius: 10px;
+  border-color: var(--af-border-default);
+  font: 400 14px/1.45 var(--constructor-gallery-font);
+}
+.project-toolbar .library-tools > .af-select-box {
+  width: 225px;
+  max-width: 225px;
+}
+.project-toolbar .library-tools .project-sort-control {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  gap: 6px;
+  border-color: var(--af-border-default);
+  border-radius: 10px;
+  font: 400 14px/1.45 var(--constructor-gallery-font);
+}
+.project-sort-control > .af-select__arrow {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+}
+.project-gallery .project-grid > article {
+  border-radius: 14px;
+  transition:
+    border-color 0.14s,
+    box-shadow 0.14s;
+}
+.project-gallery .project-grid > article:hover {
+  border-color: color-mix(in srgb, var(--af-color-brand-blue) 20%, var(--af-border-default));
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--af-color-brand-deep) 4.5%, transparent);
+}
+.project-gallery .project-thumbnail-frame {
+  border-radius: 9px;
+  aspect-ratio: 16 / 9;
+}
+.project-thumbnail-frame > .project-thumbnail {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.product-shell .project-thumbnail.project-control,
+.product-shell .project-thumbnail.project-control:hover,
+.product-shell .project-thumbnail.project-control:active,
+.product-shell .project-thumbnail.project-control:focus {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--af-bg-surface);
+  box-shadow: none;
+}
+.product-shell .project-thumbnail.project-control:focus:not(:focus-visible) {
+  outline: none;
+}
+.project-thumbnail-inner {
+  width: var(--constructor-thumbnail-width, 1600px);
+  transform: scale(calc(100cqw / var(--constructor-thumbnail-width, 1600px)));
+}
+.project-thumbnail-inner .af-page {
+  min-height: var(--constructor-thumbnail-height, 900px);
+}
+.project-gallery .project-type {
+  line-height: 18px;
+  gap: 5px;
+}
+.project-gallery .project-card-title {
+  min-height: 44px;
+  font: 700 16px/1.32 var(--constructor-gallery-font);
+  letter-spacing: -0.2px;
+}
+.project-gallery .project-card-info {
+  gap: 8px;
+}
+.project-card-info > .project-card-title,
+.project-card-info > .project-meta {
+  margin: 0;
+}
+.project-gallery .project-card-actions {
+  margin-top: 6px;
+}
+.project-gallery > .project-local-note {
+  margin: 24px 0 0;
+}
+.project-gallery .project-card-actions > .project-control {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.project-gallery .card-menu > .project-control {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+}
+.project-gallery .project-card-menu-items {
+  width: 184px;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--af-color-brand-deep) 9%, transparent);
+}
+.project-gallery .project-card-menu-items > .project-control {
+  min-height: 36px;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--af-text-primary);
+  font-weight: 400;
+  font-size: 13px;
+}
+.project-gallery .project-card-menu-items > .project-control:hover {
+  background: var(--af-bg-subtle);
+  color: var(--af-text-link);
+}
+.project-gallery .project-card-menu-items > .project-menu-danger {
+  color: var(--af-feedback-danger-text);
+}
+.project-empty {
+  grid-column: 1 / -1;
+  padding: 65px 20px;
+  border: 1px dashed var(--af-color-neutral-300);
+  border-radius: 14px;
+  background: var(--af-bg-surface);
+  color: var(--af-text-tertiary);
+  text-align: center;
+}
+.project-empty > .af-btn__icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 14px;
+  color: var(--af-color-brand-blue);
+}
+.project-empty h2 {
+  margin: 0 0 6px;
+  color: var(--af-text-primary);
+  font-size: 19px;
+}
+.project-empty p {
+  margin: 0;
+}
+.project-empty > .project-control {
+  margin-top: 18px;
+}
+.project-blank {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--af-text-tertiary);
+  font-size: 12px;
+  pointer-events: none;
+}
+.project-blank[hidden] {
+  display: none;
+}
+.project-blank > .af-btn__icon {
+  width: 28px;
+  height: 28px;
+  color: var(--af-color-neutral-400);
+}
+.project-dialog-frame[open] {
+  width: min(550px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--af-border-default);
+  border-radius: 16px;
+  background: var(--af-bg-surface);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--af-color-brand-deep) 22%, transparent);
+}
+.project-dialog-frame.af-dialog[open] {
+  gap: 0;
+  max-height: calc(100dvh - 40px);
+}
+.project-dialog-frame::backdrop {
+  background: color-mix(in srgb, var(--af-color-brand-deep) 37%, transparent);
+}
+.project-dialog-frame > header {
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--af-border-default);
+  align-items: flex-start;
+}
+.project-dialog-frame[open] > .af-dialog__header {
+  align-items: flex-start;
+}
+.project-dialog-heading > h2,
+.project-dialog-frame > header > h2 {
+  margin: 0;
+  font: 700 22px/1.2 var(--constructor-gallery-font);
+  letter-spacing: -0.5px;
+}
+.project-dialog-heading > .project-dialog-subtitle {
+  margin: 6px 0 0;
+  color: var(--af-text-tertiary);
+  font-size: 13px;
+}
+.project-dialog-frame form {
+  gap: 16px;
+}
+.project-method-options > .project-choice {
+  align-items: flex-start;
+}
+.project-creation-form .project-form-caption {
+  color: var(--af-text-primary);
+  font: 600 14px/1.45 var(--constructor-gallery-font);
+}
+.project-dialog-frame > header > .project-control {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--af-text-tertiary);
+}
+.project-dialog-frame > .library-dialog-body {
+  padding: 20px 24px;
+  gap: 16px;
+}
+.project-dialog-frame > .af-dialog__actions {
+  padding: 16px 24px;
+  border-top: 1px solid var(--af-border-default);
+  gap: 10px;
+}
+.project-dialog-frame .project-dialog-actions > .project-control {
+  flex: none;
+}
+.project-dialog-frame .project-control {
+  max-width: 100%;
+  white-space: normal;
+}
+.project-dialog-frame .af-dialog__actions > .project-control {
+  min-width: 0;
+}
+.project-trash-row > .project-trash-purge {
+  width: 34px;
+  padding: 0;
+  color: var(--af-feedback-danger-text);
+}
+.project-danger-control {
+  border-color: var(--af-feedback-danger-text);
+  color: var(--af-feedback-danger-text);
+}
+.project-choice-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.project-choice-fieldset > legend {
+  margin: 0 0 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.project-kind-options,
+.project-method-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.project-method-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.project-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  min-width: 0;
+  min-height: 76px;
+  padding: 12px;
+  gap: 6px;
+  border: 1px solid var(--af-border-default);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.project-choice:has(:checked) {
+  border-color: var(--af-color-brand-blue);
+  background: color-mix(in srgb, var(--af-bg-subtle) 40%, var(--af-bg-surface));
+}
+.project-choice:has(:focus-visible) {
+  outline: 3px solid var(--af-border-focus);
+  outline-offset: 2px;
+}
+.project-choice > input {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+}
+.project-choice > .af-btn__icon {
+  width: 16px;
+  height: 16px;
+  color: var(--af-color-brand-blue);
+}
+.project-choice > strong {
+  padding-right: 12px;
+  font-size: 13px;
+}
+.project-choice > small {
+  color: var(--af-text-tertiary);
+  font-size: 12px;
+}
+.project-dialog-frame .project-form-input {
+  min-height: 44px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font: 400 14px/1.45 var(--constructor-gallery-font);
+}
+.project-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+.project-dialog-frame.project-dialog-wide[open] {
+  width: min(780px, calc(100vw - 28px));
+}
+.project-sample-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.project-sample-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--af-border-default);
+  border-radius: 10px;
+}
+.project-sample-row > .project-sample-preview {
+  flex: 0 0 96px;
+  width: 96px;
+  height: 54px;
+  padding: 0;
+  border: 1px solid var(--af-border-default);
+  border-radius: 6px;
+  background: var(--af-bg-surface);
+}
+.project-sample-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.project-sample-info small {
+  display: block;
+  color: var(--af-text-tertiary);
+}
+.project-sample-row > .project-control {
+  flex: none;
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.project-help-item h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.project-help-item p {
+  margin: 0;
+  color: var(--af-text-tertiary);
+  font-size: 13px;
+}
+.project-import-drop {
+  display: block;
+  padding: 26px 16px;
+  gap: 12px;
+  border: 1px dashed var(--af-border-strong);
+  border-radius: 10px;
+  background: var(--af-color-neutral-50);
+  text-align: center;
+}
+.project-import-drop > .af-btn__icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.project-file-input {
+  width: 100%;
+}
+.project-import-drop > .project-file-input {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: 13px/1.45 var(--constructor-gallery-font);
+}
+.project-file-input::file-selector-button {
+  margin-right: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--af-color-neutral-300);
+  border-radius: 7px;
+  background: var(--af-bg-surface);
+  color: var(--af-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.project-neutral {
+  color: var(--af-text-primary);
+  font-weight: 400;
+}
+.product-toast.project-notice {
+  left: auto;
+  right: 24px;
+  bottom: 24px;
+  transform: none;
+  max-width: calc(100vw - 48px);
+  border: 0;
+  border-radius: 10px;
+  background: var(--af-color-brand-deep);
+  color: var(--af-text-inverse);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--af-color-brand-deep) 9%, transparent);
+  font:
+    14px/1.45 'Segoe UI',
+    Arial,
+    sans-serif;
+}
+.project-notice > .project-control {
+  border: 0;
+  background: transparent;
+  color: var(--af-text-inverse);
+  text-decoration: underline;
+}
+.project-dialog-note {
+  margin: 0;
+  color: var(--af-text-tertiary);
+  font-size: 13px;
+}
+@media (min-width: 1650px) {
+  .product-shell .project-main {
+    max-width: 1680px;
+  }
+  .product-shell .product-header {
+    padding-inline: max(40px, calc((100vw - 1600px) / 2));
+  }
+  .project-gallery .project-grid {
+    gap: 22px;
+  }
+}
+@media (max-width: 1180px) {
+  .product-shell .product-header,
+  .product-shell .project-main {
+    padding-inline: 26px;
+  }
+  .product-shell .product-header-action {
+    padding-inline: 12px;
+  }
+  .project-gallery .project-filters {
+    gap: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .product-shell .product-header {
+    height: 64px;
+    min-height: 64px;
+  }
+  .product-shell .product-header,
+  .product-shell .project-main {
+    padding-inline: 20px;
+  }
+  .project-gallery {
+    padding-top: 24px;
+  }
+  .product-shell .product-brand {
+    font-size: 17px;
+  }
+  .project-gallery .project-intro h1 {
+    font-size: 30px;
+  }
+  .project-gallery .project-filters {
+    gap: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .product-shell .product-header,
+  .product-shell .project-main {
+    padding-inline: 14px;
+  }
+  .product-shell .product-brand {
+    font-size: 14px;
+  }
+  .product-shell .product-header-action {
+    width: 30px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+  }
+  .project-gallery .project-hero-actions > .project-import {
+    flex: 0 0 auto;
+  }
+  .project-gallery .project-create-trigger {
+    flex: 1;
+    height: 46px;
+    padding-inline: 12px;
+  }
+  .project-gallery .project-filters {
+    gap: 6px;
+  }
+  .project-gallery .project-filter-tab {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .project-toolbar .library-tools > .af-select-box {
+    width: 100%;
+    max-width: none;
+  }
+  .project-gallery .project-card-title {
+    min-height: 0;
+    font-size: 17px;
+  }
+  .project-dialog-frame[open] > .af-dialog__header,
+  .project-dialog-frame > .library-dialog-body,
+  .project-dialog-frame > .af-dialog__actions {
+    padding-inline: 16px;
+  }
+  .project-method-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-method-options > .project-choice {
+    min-height: 60px;
+  }
+  .project-sample-row {
+    flex-wrap: wrap;
+  }
+  .project-sample-row > .project-sample-preview {
+    display: none;
+  }
+  .project-sample-info {
+    flex-basis: 60%;
+  }
+}
+@media (max-width: 360px) {
+  .product-shell .product-brand img {
+    width: 80px;
+  }
+  .product-shell .product-brand {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .product-shell .product-brand > span {
+    padding-left: 6px;
+  }
+  .product-shell .product-header-action {
+    width: 26px;
+  }
+  .project-gallery .project-hero-actions {
+    flex-wrap: wrap;
+  }
+  .project-gallery .project-hero-actions > .project-control {
+    flex: 1 0 100%;
+  }
+}

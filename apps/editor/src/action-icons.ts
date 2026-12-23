@@ -34,8 +34,22 @@ export type ActionIcon =
   | 'column-add'
   | 'swap'
   | 'calendar'
+  | 'desktop'
+  | 'tablet'
+  | 'mobile'
+  | 'presentation'
+  | 'database'
+  | 'help'
+  | 'download'
+  | 'shield'
+  | 'spark'
   | 'grip'
   | 'reset'
+  | 'left'
+  | 'right'
+  | 'check'
+  | 'circle-check'
+  | 'warning'
   | 'align-left'
   | 'align-center'
   | 'align-right'
@@ -49,6 +63,14 @@ export function actionIcon(name: ActionIcon) {
     return icon;
   }
   const paths = {
+    left: ['M15 6l-6 6 6 6'],
+    right: ['M9 6l6 6-6 6'],
+    check: ['M5 12l4 4L19 6'],
+    'circle-check': ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M8 12l3 3 5-6'],
+    warning: [
+      'M10.4 4.5L3 18a2 2 0 0 0 1.8 3h14.4a2 2 0 0 0 1.8-3L13.6 4.5a1.8 1.8 0 0 0-3.2 0',
+      'M12 10v4m0 3h.01',
+    ],
     components: [
       'M7 2l4 4-4 4-4-4z',
       'M17 2l4 4-4 4-4-4z',
@@ -79,6 +101,25 @@ export function actionIcon(name: ActionIcon) {
     'column-add': ['M3 3h10v18H3z', 'M8 3v18', 'M16 12h6', 'M19 9v6'],
     swap: ['M3 7h17', 'M16 3l4 4-4 4', 'M21 17H4', 'M8 13l-4 4 4 4'],
     calendar: ['M3 5h18v16H3z', 'M7 3v4', 'M17 3v4', 'M3 10h18', 'M7 14h2', 'M15 17h2'],
+    desktop: ['M3 4h18v13H3z', 'M8 21h8', 'M12 17v4', 'M8 10h8'],
+    tablet: ['M6 2h12v20H6z', 'M11 18h2'],
+    mobile: ['M8 2h8v20H8z', 'M11 18h2'],
+    presentation: [
+      'M4 3h16a1 1 0 0 1 1 1v12H3V4a1 1 0 0 1 1-1',
+      'M12 16v5',
+      'M8 21h8',
+      'M7 7h10',
+      'M7 11h6',
+    ],
+    database: [
+      'M21 5c0 2-4 3-9 3S3 7 3 5s4-3 9-3 9 1 9 3',
+      'M3 5v14c0 2 4 3 9 3s9-1 9-3V5',
+      'M3 12c0 2 4 3 9 3s9-1 9-3',
+    ],
+    help: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', 'M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4', 'M12 17h.01'],
+    download: ['M12 3v13', 'M7 11l5 5 5-5', 'M4 17v4h16v-4'],
+    shield: ['M12 2l8 3v6c0 6-8 11-8 11S4 17 4 11V5z', 'M8 11l3 3 5-6'],
+    spark: ['M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'],
     grip: ['M8 4h.01M16 4h.01M8 12h.01M16 12h.01M8 20h.01M16 20h.01'],
     add: ['M12 5v14', 'M5 12h14'],
     reset: ['M3 10a9 9 0 1 1 2 8', 'M3 3v7h7'],
