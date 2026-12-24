@@ -34,6 +34,37 @@ async function open(page: Page, kind: 'page' | 'presentation', legacy = false) {
   await expect(page.locator('#project-name')).toHaveValue(doc.title);
 }
 
+test('quick settings initialize when a slide toolbar becomes visible', async ({ page }) => {
+  await open(page, 'presentation');
+  const tools = page.locator('.widget-tools[data-controls-for="object-1"]');
+  await expect(tools.locator('select')).toHaveCount(1);
+  await expect(tools.locator('.af-select--enhanced')).toHaveCount(0);
+  await page.locator('.outline-select').nth(1).click();
+  await page.locator('#canvas [data-widget-id="object-1"]').hover();
+  await expect(tools.locator('[role="combobox"]')).toBeVisible();
+});
+
+test('hidden slide content becomes editable after navigation and keeps the edit after reload', async ({
+  page,
+}) => {
+  await open(page, 'presentation');
+  await page.locator('.outline-select').nth(1).click();
+  const field = page.locator('#canvas [data-widget-id="object-1"] [contenteditable]').first();
+  await field.focus();
+  await field.press('End');
+  await field.pressSequentially(' Проверка ввода');
+  await expect(field).toBeFocused();
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[1].widgets[0].content[0].text)
+    .toContain('Проверка ввода');
+  await page.locator('.outline-select').nth(0).click();
+  await page.locator('.outline-select').nth(1).click();
+  await expect(field).toContainText('Проверка ввода');
+  await page.reload();
+  await page.locator('.outline-select').nth(1).click();
+  await expect(field).toContainText('Проверка ввода');
+});
+
 async function grid(page: Page) {
   return page.locator('#canvas [data-section-id=grid-0]').evaluate((shell) => {
     const panel = shell.querySelector<HTMLElement>('.af-panel')!,

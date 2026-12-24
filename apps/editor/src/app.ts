@@ -1334,18 +1334,22 @@ async function view(id: string, fromEditor: boolean) {
   scroll.append(host);
   workspace.append(toolbar, scroll);
   main.append(projectBar, workspace, status);
-  scroll.scrollTop = state.scroll;
-  scroll.addEventListener(
-    'scroll',
-    () => {
-      state.scroll = scroll.scrollTop;
-      writeViewState(id, state);
-    },
-    { passive: true },
-  );
   void surface.ready
     .then(async () => {
       if (!stopped) {
+        // The iframe only has its final height after the surface is ready.
+        // Never persist an intermediate frame of smooth scrolling on return.
+        scroll.scrollTo({ top: state.scroll, behavior: 'instant' });
+        let previous = scroll.scrollTop;
+        scroll.addEventListener(
+          'scroll',
+          () => {
+            if (stopped || scroll.scrollTop === previous) return;
+            previous = state.scroll = scroll.scrollTop;
+            writeViewState(id, state);
+          },
+          { passive: true },
+        );
         await recordTutorialPreview(id).catch(() => {
           notice('Не удалось сохранить прогресс знакомства. Повторите предпросмотр.');
         });
@@ -1379,7 +1383,7 @@ async function show(path: string, previousRoute = '') {
         await storage.hydrate(p.document),
         go,
         (id) => {
-          if (!routing && location.hash.slice(1) === route) {
+          if (!routing && location.hash.slice(1) === route && route !== '/edit/' + id) {
             route = '/edit/' + id;
             history.replaceState(null, '', '#' + route);
           }

@@ -11,6 +11,7 @@ import { compactToolbar } from './toolbar';
 import { editorNavigation } from './editor-navigation';
 import { loadSectionNames } from './section-labels';
 import type { LayerNode } from './layer-tree';
+import { reorderLayer } from './layer-order';
 import { storageDialog } from './storage-dialog';
 import { mountControls, disposeControls } from './component-lifecycle';
 import { frameworkDom as dom } from './framework-adapter';
@@ -199,7 +200,7 @@ export async function mountEditor(
   function flushDocumentChanges() {
     if (!inspectorView.flushPendingForms()) return false;
     const title = get<HTMLInputElement>('project-name').value;
-    if (title !== session.document.title && !commit((d) => (d.title = title.trim()))) return false;
+    if (title !== session.title && !commit((d) => (d.title = title.trim()))) return false;
     return inspectorView.flushSectionSettings();
   }
   const message = (text: string, error = false) => {
@@ -220,17 +221,24 @@ export async function mountEditor(
     const saved =
       inspectorView.state === 'valid' &&
       lastSaveStatus === 'Сохранено' &&
-      get<HTMLInputElement>('project-name').value === session.document.title;
+      get<HTMLInputElement>('project-name').value === session.title;
     const icon = saved ? savedIcon : pendingIcon;
     if (state.firstElementChild !== icon) state.replaceChildren(icon, saveLabel);
-    saveLabel.textContent = saved ? 'Сохранено' : 'Есть несохранённые изменения';
+    const label = saved
+      ? 'Сохранено'
+      : session.saveError
+        ? 'Не сохранено'
+        : 'Есть несохранённые изменения';
+    if (saveLabel.textContent !== label) saveLabel.textContent = label;
     state.dataset.saveState = saved ? 'saved' : 'unsaved';
     state.title =
       inspectorView.state === 'invalid'
         ? 'Изменения не применены — проверьте настройки'
         : inspectorView.state === 'pending'
           ? 'Проверяем изменения…'
-          : lastSaveStatus;
+          : !saved && lastSaveStatus === 'Сохранено'
+            ? label
+            : lastSaveStatus;
   };
   function showFirstBackupTip() {
     if (session.signal.aborted || backupTipShown) return;
@@ -295,10 +303,13 @@ export async function mountEditor(
     const restoreFocus = captureFocus(drawer);
     try {
       session.change(edit, group);
-      canvasView.preserveViewport(() => {
-        draw(keepProperties);
-        if (!keepProperties) restoreFocus();
-      }, !group);
+      canvasView.preserveViewport(
+        () => {
+          draw(keepProperties);
+          if (!keepProperties) restoreFocus();
+        },
+        group ? 'keyboard' : 'scroll',
+      );
       message(
         success.replace('Сохранено.', 'Изменения применены.').replace('сохранены.', 'применены.'),
       );
@@ -308,14 +319,29 @@ export async function mountEditor(
       return false;
     }
   }
+  // Keep the model and save queue synchronous. Rebuild secondary views once
+  // after a burst of typing, or immediately when leaving the edited field.
+  let inlineTimer = 0;
+  const cancelInlineRefresh = () => {
+    clearTimeout(inlineTimer);
+    inlineTimer = 0;
+  };
+  const refreshInlineViews = () => {
+    if (!inlineTimer) return;
+    cancelInlineRefresh();
+    updateLayers(session.document, pageIndex, selected, preview);
+    inspectorView.refresh();
+  };
+  session.signal.addEventListener('abort', cancelInlineRefresh, { once: true });
+  canvas.addEventListener('focusout', refreshInlineViews, { signal: session.signal });
   const inlineCommit: InlineCommit = (edit, group) => {
     if (session.signal.aborted) return false;
     try {
       session.change(edit, group);
       canvasView.synchronize(session.document);
-      updateLayers(session.document, pageIndex, selected, preview);
+      cancelInlineRefresh();
+      inlineTimer = window.setTimeout(refreshInlineViews, 250);
       historyButtons();
-      inspectorView.refresh();
       learningMode?.update();
       return true;
     } catch (error) {
@@ -330,9 +356,9 @@ export async function mountEditor(
     documentMode = false;
     get<HTMLSelectElement>('pages').value = String(index);
     canvasView.select(id);
-    updateLayers(session.document, pageIndex, selected, preview);
+    const doc = session.document;
+    updateLayers(doc, pageIndex, selected, preview);
     if (changed && !drawer.hidden) {
-      const doc = session.document;
       inspectorView.render(doc, doc.pages[index]);
       drawer.querySelector('.inspector-body')!.scrollTop = 0;
     }
@@ -495,6 +521,7 @@ export async function mountEditor(
   const commands = editorCommands(root, session.signal, (text) => message(text, true));
   const run = commands.bind;
   function draw(keepProperties = false) {
+    cancelInlineRefresh();
     const doc = session.document;
     pageIndex = Math.max(0, Math.min(pageIndex, doc.pages.length - 1));
     const active = doc.pages[pageIndex];
@@ -532,7 +559,7 @@ export async function mountEditor(
     inspectorView.flushForHistory();
     inspectorView.discard();
     if (session.undo()) {
-      draw();
+      canvasView.preserveViewport(() => draw(), 'scroll');
       message('Действие отменено.');
     }
   }
@@ -541,7 +568,7 @@ export async function mountEditor(
     inspectorView.flushForHistory();
     inspectorView.discard();
     if (session.redo()) {
-      draw();
+      canvasView.preserveViewport(() => draw(), 'scroll');
       message('Действие повторено.');
     }
   }
@@ -572,7 +599,7 @@ export async function mountEditor(
   get<HTMLInputElement>('project-name').addEventListener('change', (e) => {
     const value = (e.target as HTMLInputElement).value;
     if (!flush() || !commit((d) => (d.title = value.trim())))
-      get<HTMLInputElement>('project-name').value = session.document.title;
+      get<HTMLInputElement>('project-name').value = session.title;
   });
   get<HTMLSelectElement>('pages').addEventListener('change', (e) => {
     const next = Number((e.target as HTMLSelectElement).value);
@@ -730,17 +757,23 @@ export async function mountEditor(
   const updateLayers = objectLayers(root.querySelector<HTMLElement>('.editor-outline')!, canvas, {
     signal: session.signal,
     sectionAction,
-    reorder: (from, to) => {
+    reorder: (from, to, after) => {
       if (!flush()) return;
+      const next = session.document;
+      const sectionId = next.pages[from.section]?.id;
+      const id = reorderLayer(next, from, to, after);
+      if (!id) return;
+      pageIndex = next.pages.findIndex((page) => page.id === sectionId);
+      selected = from.widget ?? '';
+      documentMode = false;
       if (
-        !commit((d) => {
-          const [section] = d.pages.splice(from, 1);
-          d.pages.splice(to, 0, section);
-        })
+        commit((d) => {
+          d.pages = next.pages;
+          const names = templateInfo(next)?.layerNames;
+          if (names) editTemplateInfo(d).layerNames = names;
+        }, 'Порядок слоёв изменён.')
       )
-        return;
-      pageIndex = to;
-      draw();
+        return id;
     },
     document: (trigger) => {
       if (!flush()) return false;
@@ -802,10 +835,7 @@ export async function mountEditor(
     if (!preview) updateOutline(doc, pageIndex);
   }
 
-  const zoomControls = createZoomControls(
-    canvas,
-    root.querySelector<HTMLElement>('.editor-status')!,
-  );
+  const zoomControls = createZoomControls(canvas);
   root.querySelector('.canvas-toolbar')!.append(
     zoomControls.bar,
     button(
@@ -941,6 +971,7 @@ export async function mountEditor(
   );
   canvas.dataset.device = readViewState(session.projectId)?.device ?? 'desktop';
   get<HTMLSelectElement>('device').value = canvas.dataset.device;
+  drawer.hidden = false;
   draw();
   message('');
   root.querySelector('.section-toolbar')!.append(
@@ -1178,7 +1209,7 @@ export async function mountEditor(
         session.saveError ||
         lastSaveStatus !== 'Сохранено' ||
         inspectorView.state !== 'valid' ||
-        get<HTMLInputElement>('project-name').value !== session.document.title
+        get<HTMLInputElement>('project-name').value !== session.title
       ) {
         e.preventDefault();
         e.returnValue = '';

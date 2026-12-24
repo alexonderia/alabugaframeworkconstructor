@@ -127,23 +127,38 @@ export function guideControls(
   };
   drafts.set(details, state);
   body.classList.add('guide-settings-body');
-  const context = documentScope
-    ? 'Документ · все наследующие разделы'
-    : local
-      ? document.kind === 'page'
-        ? 'Только эта секция'
-        : 'Только этот слайд'
-      : 'Общая сетка документа';
-  body.append(el('p', 'guide-context', context));
   const inherit = button(
     'Применить сетку как во всём документе',
-    () => {
-      commit((doc) => setSectionGrid(doc, section.id, false), false);
-    },
+    () => commit((doc) => setSectionGrid(doc, section.id, false), false),
     'af-btn af-btn--secondary af-btn--sm',
   );
-  inherit.hidden = !local;
+  const context = el('p', 'guide-context');
+  const updateScope = (own: boolean) => {
+    inherit.hidden = !own;
+    context.textContent = documentScope
+      ? 'Документ · все наследующие разделы'
+      : own
+        ? document.kind === 'page'
+          ? 'Только эта секция'
+          : 'Только этот слайд'
+        : 'Общая сетка документа';
+  };
+  updateScope(local);
+  body.append(context);
   if (!documentScope) body.append(inherit);
+  const scope = documentScope
+    ? undefined
+    : checkboxField(
+        host,
+        document.kind === 'page' ? 'Своя сетка для этой секции' : 'Своя сетка для этого слайда',
+        local,
+        (own) => {
+          if (commit((doc) => setSectionGrid(doc, section.id, own), own)) updateScope(own);
+          else if (scope) scope.checked = !own;
+        },
+      );
+  if (scope) scope.dataset.guideSettings = '';
+
   const feedback = el('p', 'af-help guide-feedback');
   feedback.setAttribute('aria-live', 'polite');
   const list = el('div', 'guide-layer-list');
@@ -235,7 +250,10 @@ export function guideControls(
       state.dirty = false;
       pendingSource = undefined;
       feedback.textContent = '';
-      if (!documentScope) inherit.hidden = false;
+      if (scope) {
+        scope.checked = true;
+        updateScope(true);
+      }
       renderList();
     } else feedback.textContent = 'Изменение не применено. Проверьте параметры слоя.';
   }

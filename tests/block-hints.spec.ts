@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { openEditor } from './open-editor';
-import { chooseOption } from './choose-option';
 
 test('block hints explain the current layout without clearing selection', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -15,7 +14,9 @@ test('block hints explain the current layout without clearing selection', async 
     ['tablet', '↔ ↕', 'Планшет'],
     ['mobile', '↔ ↕', 'Телефон'],
   ]) {
-    await chooseOption(page.getByLabel('Размер экрана', { exact: true }), device);
+    const button = page.locator(`.editor-device-button[data-device="${device}"]`);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(hint).toContainText(badge);
     await hint.focus();
     await expect(page.locator('.control-hint:popover-open')).toContainText(explanation);

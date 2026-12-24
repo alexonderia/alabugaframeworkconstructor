@@ -159,22 +159,24 @@ export function bindWidgetHandle(
     } else {
       const doc = options.document(),
         page = doc.pages[index],
+        widget = page.widgets.find((item) => item.id === id)!,
+        guides = sectionGuideSettings(doc, page.id),
         step = options.step();
+      // Integer grid positions must not depend on fractional CSS zoom or frame margins.
       if (
         step.mode === 'strict' &&
-        !current().position.free &&
-        !page.grid.frame &&
-        sectionGuideSettings(doc, page.id).source === 'framework' &&
-        sectionGuideSettings(doc, page.id).layers.every((guide) => guide.snap)
+        !widget.position.free &&
+        guides.source === 'framework' &&
+        guides.layers.every((guide) => guide.snap)
       ) {
-        const position = { ...current().position },
+        const position = { ...widget.position },
           x = delta[0] * step.x * multiplier,
           y = delta[1] * step.y * multiplier;
         if (keyboardResize)
           update(
             resizePosition(
               position,
-              current().type,
+              widget.type,
               page.grid,
               options.direction,
               x,
@@ -206,8 +208,8 @@ export function bindWidgetHandle(
         bounds = panel.getBoundingClientRect(),
         rect = box.getBoundingClientRect(),
         scale = bounds.width / panel.offsetWidth;
-      const initial = current().position.free
-        ? positionBounds(page.grid, current().position, panel.clientWidth)
+      const initial = widget.position.free
+        ? positionBounds(page.grid, widget.position, panel.clientWidth)
         : {
             x: (rect.left - bounds.left) / scale,
             y: (rect.top - bounds.top) / scale,
@@ -221,8 +223,8 @@ export function bindWidgetHandle(
         keyboardResize && options.direction.includes('e') ? initial.x + initial.width : initial.x;
       const edgeY =
         keyboardResize && options.direction.includes('s') ? initial.y + initial.height : initial.y;
-      const minimum = widgetRegistry[current().type];
-      const nativeStrict = strict && sectionGuideSettings(doc, page.id).source === 'framework';
+      const minimum = widgetRegistry[widget.type];
+      const nativeStrict = strict && guides.source === 'framework';
       const result = manipulateRect(
         initial,
         strict
@@ -280,7 +282,7 @@ export function bindWidgetHandle(
           result.rect,
           page.grid,
           panel.clientWidth,
-          !nativeStrict || !!current().position.free,
+          !nativeStrict || !!widget.position.free,
         ),
         keyboardResize,
       );
@@ -349,15 +351,17 @@ export function bindWidgetHandle(
       }
       const doc = options.document(),
         page = doc.pages[index],
-        initial = { ...current().position },
+        widget = page.widgets.find((item) => item.id === id)!,
+        initial = { ...widget.position },
         g = page.grid,
+        panelWidth = panel.clientWidth,
         bounds = panel.getBoundingClientRect(),
         scale = bounds.width / panel.offsetWidth,
         start = { x: event.clientX, y: event.clientY },
         rect = box.getBoundingClientRect(),
         snap = options.step(),
         direction = options.direction;
-      const stepX = (panel.clientWidth + g.gap) / g.columns,
+      const stepX = (panelWidth + g.gap) / g.columns,
         stepY = g.rowHeight + g.gap;
       const tracks = getComputedStyle(panel)
         .gridTemplateRows.split(' ')
@@ -365,7 +369,7 @@ export function bindWidgetHandle(
         .filter(Number.isFinite);
       const lines = sectionSnapLines(doc, index, panel, snap);
       const initialRect: Rect = initial.free
-          ? positionBounds(g, initial, panel.clientWidth)
+          ? positionBounds(g, initial, panelWidth)
           : {
               x: (rect.left - bounds.left) / scale,
               y: (rect.top - bounds.top) / scale,
@@ -376,10 +380,10 @@ export function bindWidgetHandle(
       const canvasBounds = {
         x: -frame.left,
         y: -frame.top,
-        width: panel.clientWidth + frame.left + frame.right,
+        width: panelWidth + frame.left + frame.right,
         height: doc.kind === 'presentation' ? frame.height : 1000 * stepY,
       };
-      const min = widgetRegistry[current().type],
+      const min = widgetRegistry[widget.type],
         minimum =
           snap.mode === 'strict' && sectionGuideSettings(doc, page.id).source === 'framework'
             ? {
@@ -393,11 +397,7 @@ export function bindWidgetHandle(
         position = { ...initial },
         moved = false,
         gestureStarted = false;
-      const initialSize = responsiveSize(
-          current(),
-          mode,
-          options.document().pages[index].grid.columns,
-        ),
+      const initialSize = responsiveSize(widget, mode, g.columns),
         size = { ...initialSize },
         device = responsiveKey(mode);
       const properties = [
@@ -434,7 +434,15 @@ export function bindWidgetHandle(
       const releaseCursor = holdBlockCursor(cursor);
       const onExit = () => finish(false);
       options.signal.addEventListener('abort', onExit, { once: true });
+      // The gesture owns this snapshot. The final update still validates the live document.
+      let validationFrame = 0;
+      const validatePreview = () => {
+        validationFrame = 0;
+        widget.position = position;
+        box.classList.toggle('invalid-position', !validateDocument(frameworkDocument(doc)).success);
+      };
       const finish = (save: boolean) => {
+        cancelAnimationFrame(validationFrame);
         if (abort.signal.aborted) return;
         abort.abort();
         releaseCursor();
@@ -540,7 +548,7 @@ export function bindWidgetHandle(
           position = positionFromRect(
             result.rect,
             g,
-            panel.clientWidth,
+            panelWidth,
             sectionGuideSettings(doc, page.id).source === 'custom' ||
               snap.mode !== 'strict' ||
               !!initial.free ||
@@ -568,12 +576,7 @@ export function bindWidgetHandle(
           if (doc.kind === 'page')
             panel.style.minHeight =
               Math.max(bounds.height / scale, result.rect.y + result.rect.height) + 'px';
-          const candidate = options.document();
-          candidate.pages[index].widgets.find((widget) => widget.id === id)!.position = position;
-          box.classList.toggle(
-            'invalid-position',
-            !validateDocument(frameworkDocument(candidate)).success,
-          );
+          if (!validationFrame) validationFrame = requestAnimationFrame(validatePreview);
         },
         { signal: abort.signal },
       );

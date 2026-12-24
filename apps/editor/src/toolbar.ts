@@ -29,10 +29,15 @@ export function compactToolbar(root: HTMLElement, signal: AbortSignal) {
     ['tablet', 'Планшет', 'tablet'],
     ['mobile', 'Телефон', 'mobile'],
   ] as const) {
-    const control = el('button', 'af-btn af-btn--secondary af-btn--sm editor-device-button');
+    const control = el(
+      'button',
+      'af-btn af-btn--secondary af-btn--sm af-btn--icon editor-device-button',
+    );
     control.type = 'button';
     control.dataset.device = value;
-    control.append(actionIcon(icon), document.createTextNode(title));
+    control.setAttribute('aria-label', title);
+    control.title = title;
+    control.append(actionIcon(icon));
     control.addEventListener(
       'click',
       () => {

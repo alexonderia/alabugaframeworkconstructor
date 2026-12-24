@@ -82,6 +82,16 @@ export function gridFrameFields(
   }
 }
 
-export function standardGridButton(apply: () => void) {
+export function gridActionButtons(discard: () => void, reset: () => void) {
+  const submit = el('button', 'af-btn', 'Применить сетку');
+  submit.type = 'submit';
+  return [
+    submit,
+    button('Отменить изменения сетки', discard, 'af-btn af-btn--ghost af-btn--sm'),
+    standardGridButton(reset),
+  ];
+}
+
+function standardGridButton(apply: () => void) {
   return button('Применить стандартную сетку', apply, 'af-btn af-btn--secondary af-btn--sm');
 }

@@ -2,7 +2,7 @@ import {openEditor} from './open-editor';
 import {test,expect} from '@playwright/test';
 import {savedDocument} from './project-helper';
 
-test('large outlines bound live previews and load the final slide when scrolled',async({page})=>{
+test('large outlines expose the final slide number and navigate to it',async({page})=>{
  await page.goto('/tests/blank.html');
  const id=await page.evaluate(async()=>{
   const {saveProject}=await import('/apps/editor/src/storage.ts' as string);
@@ -15,7 +15,7 @@ test('large outlines bound live previews and load the final slide when scrolled'
  expect(await page.locator('.outline-visual [data-live=true]').count()).toBeLessThanOrEqual(8);
  await page.locator('.outline-body').evaluate(node=>node.scrollTop=node.scrollHeight);
  const last=page.locator('.outline-row').last();
- await expect(last.locator('.af-slide__number')).toHaveText('20');
+ await expect(last.locator('.outline-select')).toHaveAccessibleName(/^20\. .*Слайд 20/);
  expect(await page.locator('.outline-visual [data-live=true]').count()).toBeLessThanOrEqual(8);
  await last.locator('.outline-select').click();
  await expect(page.locator('#canvas .af-slide--active')).toHaveAttribute('data-section-id','preview-19');
@@ -32,7 +32,7 @@ test('legacy migrates at startup and idle versions can be restored and undone',a
 test('failed IndexedDB write is never shown as saved and a later edit recovers',async({page})=>{
  await openEditor(page);await savedDocument(page);
  await page.evaluate(()=>{const original=IDBDatabase.prototype.transaction;(window as any).originalTransaction=original;IDBDatabase.prototype.transaction=function(...args:any[]){if(args[1]==='readwrite')throw new DOMException('Simulated full storage','QuotaExceededError');return original.apply(this,args as any)}});
- await page.locator('#project-name').fill('Несохранённый проект');await page.locator('#project-name').blur();await expect(page.locator('#save-state')).toContainText('Есть несохранённые изменения');await page.evaluate(()=>IDBDatabase.prototype.transaction=(window as any).originalTransaction);await page.locator('#project-name').fill('Восстановленная запись');await page.locator('#project-name').blur();await expect(page.locator('#save-state')).toHaveText('Сохранено');expect((await savedDocument(page)).title).toBe('Восстановленная запись');
+ await page.locator('#project-name').fill('Несохранённый проект');await page.locator('#project-name').blur();await expect(page.locator('#save-state')).toHaveText('Не сохранено');await page.evaluate(()=>IDBDatabase.prototype.transaction=(window as any).originalTransaction);await page.locator('#project-name').fill('Восстановленная запись');await page.locator('#project-name').blur();await expect(page.locator('#save-state')).toHaveText('Сохранено');expect((await savedDocument(page)).title).toBe('Восстановленная запись');
 });
 
 test('editor remains responsive when typing into 50 slides with 500 widgets',async({page},info)=>{

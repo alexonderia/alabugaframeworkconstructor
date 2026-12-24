@@ -51,11 +51,13 @@ test('backup commands travel with HTML and a downloaded project opens in a clean
   await expect(hint).toContainText('в другом браузере');
 
   const desktopActions = page.locator('.editor-file-actions');
-  await expect(desktopActions.locator('#save + #export')).toBeVisible();
+  await expect(desktopActions.locator('#export')).toBeVisible();
+  await page.locator('.project-menu summary').click();
   await expect(
     page.getByRole('button', { name: 'Скачать копию (.json)', exact: true }),
   ).toBeVisible();
   await page.screenshot({ path: info.outputPath('backup-desktop.png') });
+  await page.keyboard.press('Escape');
   await hint.getByRole('button', { name: 'Понятно' }).click();
   await expect(hint).toBeHidden();
   await page.reload();

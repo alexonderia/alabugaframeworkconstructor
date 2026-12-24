@@ -159,6 +159,7 @@ test('canvas selection reveals its layer and the tree remains usable on a narrow
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
+  await page.locator('#close-inspector').click();
   await page.locator('.mobile-editor-actions .outline-toggle').click();
   const search = page.getByRole('searchbox', { name: 'Поиск по слоям' });
   await expect(search).toBeVisible();

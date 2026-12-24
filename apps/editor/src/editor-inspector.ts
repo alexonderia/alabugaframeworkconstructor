@@ -26,9 +26,9 @@ import {
   applyStandardGrid,
   gridFrameFields,
   gridScopeControl,
-  standardGridButton,
+  gridActionButtons,
 } from './grid-settings';
-import { applyInheritedGrid, setSectionGrid } from './document-grid';
+import { applyInheritedGrid } from './document-grid';
 import {
   applyGuideDraft,
   hasGuideDraft,
@@ -158,8 +158,6 @@ export class EditorInspector {
     settings.dataset.gridDraft = 'true';
     this.gridFeedback.setAttribute('role', 'status');
     this.gridFeedback.setAttribute('aria-live', 'polite');
-    const applyGrid = el('button', 'af-btn', 'Применить сетку');
-    applyGrid.type = 'submit';
     const advancedTitle = el('summary', 'af-btn af-btn--clear');
     const chevron = el('span', 'af-icon af-icon--expand');
     chevron.setAttribute('aria-hidden', 'true');
@@ -173,13 +171,23 @@ export class EditorInspector {
     this.gridPanel.append(this.gridExtras);
     settings.append(this.gridPanel);
     gridActions.append(
-      standardGridButton(() => {
-        if (!this.flush()) return;
-        this.actions.change(
-          (d) => applyStandardGrid(d, this.actions.context().section),
-          'Стандартная сетка применена. Можно отменить действие.',
-        );
-      }),
+      ...gridActionButtons(
+        () => {
+          clearTimeout(this.gridTimer);
+          const doc = this.actions.document();
+          this.loadGridDraft(doc.pages[this.actions.context().section], doc.kind);
+          this.gridFeedback.textContent = '';
+          this.gridFeedback.classList.remove('af-error');
+        },
+        () => {
+          clearTimeout(this.gridTimer);
+          if (!this.flush()) return;
+          this.actions.change(
+            (d) => applyStandardGrid(d, this.actions.context().section),
+            'Стандартная сетка применена. Можно отменить действие.',
+          );
+        },
+      ),
     );
     this.gridPanel.append(gridActions, this.gridFeedback);
     settings.addEventListener(
@@ -302,6 +310,8 @@ export class EditorInspector {
       this.actions.document().kind === 'page' ? '.advanced-grid' : '.slide-grid',
     );
     if (grid) {
+      const basics = grid.querySelector<HTMLElement>('.settings-grid');
+      if (basics) basics.hidden = false;
       grid.open = true;
       grid.scrollIntoView({ block: 'nearest' });
       grid.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
@@ -438,6 +448,7 @@ export class EditorInspector {
           signal: this.lifetime.signal,
           warning: (message) => this.actions.status(message, true),
           notice: (message) => this.actions.status(message),
+          discardGrid: () => this.actions.redraw(),
           gridScope: (edit, local) =>
             this.actions.change(edit, 'Настройка наследования сетки применена.', local),
           saveComposition: () => {
@@ -719,18 +730,16 @@ export class EditorInspector {
     clearTimeout(this.titleTimer);
     const pageIndex = this.actions.context().section;
     const title = this.get<HTMLInputElement>('page-title').value,
-      previousTitle = this.actions.document().pages[pageIndex].title,
-      { columns, rowHeight, gap } = this.actions.document().pages[pageIndex].grid;
+      previousTitle = this.actions.document().pages[pageIndex].title;
     const applied = this.actions.change(
       (d) => {
         if (title !== headingFieldValue(previousTitle)) d.pages[pageIndex].title = title;
         if (includeGrid) {
-          setSectionGrid(d, d.pages[pageIndex].id, true);
           applyInheritedGrid(d, pageIndex, {
             ...structuredClone(this.gridDraft ?? d.pages[pageIndex].grid),
-            columns,
-            rowHeight,
-            gap,
+            columns: this.get<HTMLInputElement>('columns').valueAsNumber,
+            rowHeight: this.get<HTMLInputElement>('row-height').valueAsNumber,
+            gap: this.get<HTMLInputElement>('gap').valueAsNumber,
           });
           applyGuideDraft(d, pageIndex, this.gridExtras);
         }
@@ -789,6 +798,9 @@ export class EditorInspector {
       const p = this.actions.document().pages[pageIndex];
       if (
         this.get<HTMLInputElement>('page-title').value !== headingFieldValue(p.title) ||
+        this.get<HTMLInputElement>('columns').valueAsNumber !== p.grid.columns ||
+        this.get<HTMLInputElement>('row-height').valueAsNumber !== p.grid.rowHeight ||
+        this.get<HTMLInputElement>('gap').valueAsNumber !== p.grid.gap ||
         JSON.stringify(this.gridDraft?.frame) !== JSON.stringify(p.grid.frame) ||
         JSON.stringify(this.gridDraft?.responsive) !== JSON.stringify(p.grid.responsive) ||
         hasGuideDraft(this.gridExtras)

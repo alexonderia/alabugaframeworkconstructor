@@ -59,6 +59,11 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
   const result = (text: string, error = false) => {
     feedback.textContent = text;
     feedback.classList.toggle('af-error', error);
+    feedback.classList.toggle('af-sr-only', !error);
+    if (error) {
+      const operations = form.querySelector<HTMLDetailsElement>('.block-operations');
+      if (operations) operations.open = true;
+    }
   };
   let timer: ReturnType<typeof setTimeout>;
   form.noValidate = true;
@@ -133,7 +138,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       return false;
     }
   };
-  const schedule = () => {
+  const schedule = (event?: Event) => {
     for (const n of form.querySelectorAll<HTMLInputElement>('[aria-invalid=true]'))
       if (n.validity.valid) {
         n.removeAttribute('aria-invalid');
@@ -147,9 +152,17 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       return;
     }
     actions.pending();
-    timer = setTimeout(() => {
-      if (form.isConnected) apply(false);
-    }, 220);
+    const field = event?.target;
+    const typing =
+      field instanceof HTMLTextAreaElement ||
+      (field instanceof HTMLInputElement &&
+        ['text', 'url', 'email', 'search', 'tel'].includes(field.type));
+    timer = setTimeout(
+      () => {
+        if (form.isConnected) apply(false);
+      },
+      typing ? 80 : 220,
+    );
   };
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -177,13 +190,13 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
       },
       { capture: true },
     );
-  form.addEventListener('input', () => {
+  form.addEventListener('input', (event) => {
     const slider = form.querySelector<HTMLInputElement>('[data-horizontal-position]');
     if (slider) {
       slider.max = String(Math.max(1, actions.columns - draft.position.width + 1));
       slider.value = String(draft.position.col);
     }
-    schedule();
+    schedule(event);
   });
   form.addEventListener('change', schedule);
   const small = (title: string, action: () => void, icon?: ActionIcon) => {
@@ -397,32 +410,93 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         box.setAttribute('aria-labelledby', title.id);
         header.append(title);
         box.append(header);
-        if ('text' in block) area(box, 'Текст', block.text, (v) => (block.text = v));
+        const contentInput =
+          'text' in block ? area(box, 'Текст', block.text, (v) => (block.text = v)) : undefined;
         if (block.type === 'heading') {
-          block.highlights?.forEach((mark, i) => {
-            field(box, `Выделенный фрагмент ${i + 1}`, mark.text, (v) => (mark.text = v));
-            const color = field(
-              box,
-              `Цвет фрагмента ${i + 1}`,
-              mark.color,
-              (v) => (mark.color = v),
-            );
-            color.pattern = '#[0-9a-fA-F]{6}';
-          });
-          box.append(
-            small('Добавить цветной фрагмент', () => {
-              block.highlights ??= [];
-              block.highlights.push({ text: block.text, color: '#0c6ff1' });
-              draw();
-            }),
-          );
+          const highlights = el('div', 'text-highlights');
+          highlights.setAttribute('role', 'group');
+          highlights.setAttribute('aria-label', 'Выделение цветом');
+          const heading = el('div', 'text-highlights-header');
+          heading.append(el('span', 'af-label', 'Выделение цветом'));
           if (block.highlights?.length)
-            box.append(
-              small('Убрать выделение', () => {
-                delete block.highlights;
-                draw();
-              }),
+            heading.append(
+              iconButton(
+                'Убрать выделение',
+                () => {
+                  delete block.highlights;
+                  draw();
+                },
+                'reset',
+                'af-btn af-btn--clear af-btn--sm content-action',
+              ),
             );
+          highlights.append(heading);
+          block.highlights?.forEach((mark, i) => {
+            const row = el('div', 'text-highlight-row');
+            const feedback = el(
+              'small',
+              'af-error text-highlight-feedback',
+              'Фрагмент не найден в заголовке',
+            );
+            feedback.id = 'highlight-feedback-' + crypto.randomUUID();
+            feedback.setAttribute('role', 'status');
+            const checkMatch = () => {
+              feedback.hidden = !mark.text || block.text.includes(mark.text);
+            };
+            const text = el('input', 'af-input af-input--sm');
+            text.type = 'text';
+            text.value = mark.text;
+            text.placeholder = 'Фрагмент текста';
+            text.maxLength = 1000;
+            text.setAttribute('aria-label', `Выделенный фрагмент ${i + 1}`);
+            text.setAttribute('aria-describedby', feedback.id);
+            text.addEventListener('input', () => {
+              mark.text = text.value;
+              checkMatch();
+            });
+            contentInput?.addEventListener('input', checkMatch);
+            checkMatch();
+            const color = el('input', 'af-input af-input--sm text-highlight-color');
+            color.type = 'color';
+            color.value = mark.color;
+            color.setAttribute('aria-label', `Цвет фрагмента ${i + 1}`);
+            color.dataset.hint = mark.color.toUpperCase();
+            color.addEventListener('input', () => {
+              mark.color = color.value;
+              color.dataset.hint = color.value.toUpperCase();
+            });
+            const remove = iconButton(
+              `Удалить выделение ${i + 1}`,
+              () => {
+                block.highlights!.splice(i, 1);
+                if (!block.highlights!.length) delete block.highlights;
+                draw();
+              },
+              'close',
+              'af-btn af-btn--clear af-btn--sm content-action',
+            );
+            row.append(text, color, remove, feedback);
+            highlights.append(row);
+          });
+          highlights.append(
+            button(
+              'Добавить фрагмент',
+              () => {
+                const selection = contentInput?.value.slice(
+                  contentInput.selectionStart,
+                  contentInput.selectionEnd,
+                );
+                block.highlights ??= [];
+                block.highlights.push({
+                  text: (selection || block.text).slice(0, 1000),
+                  color: '#0c6ff1',
+                });
+                draw();
+              },
+              'af-btn af-btn--ghost af-btn--sm content-action text-highlight-add',
+            ),
+          );
+          box.append(highlights);
         }
         if (block.type === 'paragraph') {
           const { group, body } = settingsGroup('Параметры абзаца', 'paragraph-settings');
@@ -863,6 +937,7 @@ export function properties(host: HTMLElement, original: Widget, actions: Callbac
         clearTimeout(timer);
         for (const key of Object.keys(draft)) Reflect.deleteProperty(draft, key);
         Object.assign(draft, JSON.parse(saved));
+        result('Изменения сброшены.');
         draw();
         actions.settled(true);
       }),

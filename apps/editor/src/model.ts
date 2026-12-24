@@ -73,6 +73,9 @@ export class EditorModel {
     this.value = checked(input);
     this.serialized = JSON.stringify(this.value);
   }
+  get title() {
+    return this.value.title;
+  }
   get document() {
     return structuredClone(this.value);
   }

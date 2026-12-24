@@ -3,6 +3,12 @@ import { sectionDisplayName } from './section-name';
 import { templateInfo } from './template-metadata';
 
 export interface LayerNode {
+  order?: {
+    kind: 'sections' | 'widgets' | 'content' | 'cards' | 'gallery' | 'list';
+    parent: string;
+    index: number;
+    block?: number;
+  };
   id: string;
   label: string;
   type: 'document' | 'section' | 'background' | 'text' | 'image' | 'table' | 'container' | 'button';
@@ -19,7 +25,7 @@ export function documentLayers(
   name: (id: string) => string | undefined = () => undefined,
 ): LayerNode {
   const sections = doc.pages.map((page, section): LayerNode => {
-    const widgets = page.widgets.map((widget): LayerNode => {
+    const widgets = page.widgets.map((widget, widgetIndex): LayerNode => {
       const field = (
         suffix: string,
         label: string,
@@ -38,6 +44,7 @@ export function documentLayers(
       const children: LayerNode[] = [];
       if (widget.type === 'text')
         widget.content.forEach((block, index) => {
+          const count = children.length;
           const selector = `.af-prose > :nth-child(${index + 1})`;
           if (block.type === 'list') {
             children.push({
@@ -64,6 +71,14 @@ export function documentLayers(
                 block.text,
               ),
             );
+          if (children.length > count) {
+            const child = children[children.length - 1];
+            child.order = { kind: 'content', parent: widget.id, index };
+            if (block.type === 'list')
+              child.children.forEach((entry, item) => {
+                entry.order = { kind: 'list', parent: widget.id, block: index, index: item };
+              });
+          }
         });
       if (widget.type === 'cards')
         widget.items.forEach((item, index) => {
@@ -180,6 +195,14 @@ export function documentLayers(
               });
           });
       }
+      if (widget.type === 'cards' || widget.type === 'gallery')
+        children.forEach((child, index) => {
+          child.order = {
+            kind: widget.type === 'cards' ? 'cards' : 'gallery',
+            parent: widget.id,
+            index,
+          };
+        });
       const titles: Record<Widget['type'], string> = {
         text: 'Текст',
         image: 'Изображение',
@@ -198,6 +221,7 @@ export function documentLayers(
         !children[0].children.length;
       return {
         id: `widget:${widget.id}`,
+        order: { kind: 'widgets', parent: page.id, index: widgetIndex },
         label:
           widget.title && widget.title !== titles[widget.type]
             ? `${titles[widget.type]} — ${widget.title}`
@@ -228,6 +252,7 @@ export function documentLayers(
     });
     return {
       id: `section:${page.id}`,
+      order: { kind: 'sections', parent: 'document', index: section },
       label: `${doc.kind === 'presentation' ? 'Слайд' : 'Секция'} — ${name(page.id) || sectionDisplayName(page, doc.kind, section)}`,
       description: name(page.id) || sectionDisplayName(page, doc.kind, section),
       type: 'section',

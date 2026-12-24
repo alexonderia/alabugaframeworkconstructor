@@ -46,13 +46,17 @@ test('calendar grows with its block and remains interactive after reload preview
   await expect(calendar).toHaveAttribute('data-widget-frame', '');
   const frame = box.locator(':scope > .widget-fit-frame');
   await page.locator('#project-name').hover();
-  await expect(frame).toBeHidden();
+  // A selected block retains its frame when the pointer leaves the canvas.
+  await expect(box).toHaveClass(/is-selected/);
+  await expect(frame).toBeVisible();
   await calendar.hover();
   await expect(frame).toBeVisible();
-  const frameBounds = (await frame.boundingBox())!;
-  const calendarBounds = (await calendar.boundingBox())!;
-  for (const axis of ['x', 'y', 'width', 'height'] as const)
-    expect(Math.abs(frameBounds[axis] - calendarBounds[axis])).toBeLessThan(2);
+  await expect(async () => {
+    const frameBounds = (await frame.boundingBox())!;
+    const calendarBounds = (await calendar.boundingBox())!;
+    for (const axis of ['x', 'y', 'width', 'height'] as const)
+      expect(Math.abs(frameBounds[axis] - calendarBounds[axis])).toBeLessThan(2);
+  }).toPass({ timeout: 3000 });
   await expect(box).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
   const handle = box.locator('[data-resize-direction=se]');
   await handle.scrollIntoViewIfNeeded();

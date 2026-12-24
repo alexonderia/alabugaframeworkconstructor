@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { savedDocument } from './project-helper';
-import { chooseOption } from './choose-option';
+import { openGeometry } from './property-helper';
 
 async function settledScroll(page: Page) {
   await expect(page.locator('#builder')).not.toHaveAttribute('aria-busy');
@@ -37,6 +37,48 @@ async function open(page: Page, kind = 'page') {
   return new URL(page.url()).hash.slice('#/edit/'.length);
 }
 
+test('inspector edits, save notifications and moving a block keep the canvas stationary', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 840 });
+  await open(page);
+  const block = page.locator('#canvas [data-widget-id="audit-text-a-4"]');
+  await block.press('Enter');
+  await settledScroll(page);
+  await block.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await settledScroll(page);
+  const samples = await page.evaluateHandle(() => {
+    const canvas = document.querySelector('#canvas')!;
+    const positions: number[] = [];
+    let frame = 0;
+    const sample = () => {
+      positions.push(canvas.getBoundingClientRect().top);
+      frame = requestAnimationFrame(sample);
+    };
+    sample();
+    return () => {
+      cancelAnimationFrame(frame);
+      return Math.max(...positions) - Math.min(...positions);
+    };
+  });
+  const text = page
+    .locator('#inspector')
+    .getByRole('textbox', { name: 'Текст', exact: true })
+    .first();
+  await text.fill('Первая правка');
+  await expect(page.locator('#backup-tip')).toBeVisible();
+  await page.locator('#dismiss-backup-tip').click();
+  await text.fill('Повторная правка');
+  await expect(block).toContainText('Повторная правка');
+  await openGeometry(page);
+  await page.locator('#inspector').getByLabel('Строка', { exact: true }).fill('2');
+  await expect
+    .poll(async () => (await savedDocument(page)).pages[4].widgets[0].position.row)
+    .toBe(2);
+  await settledScroll(page);
+  expect(await samples.evaluate((stop) => stop())).toBeLessThanOrEqual(1);
+});
+
 for (const width of [1440, 390]) {
   test(`opening a project starts at the top; only returning from its preview restores work at ${width}px`, async ({
     page,
@@ -44,7 +86,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const id = await open(page),
       before = await savedDocument(page);
-    if (width === 1440) await chooseOption(page.locator('#device'), 'tablet');
+    if (width === 1440) await page.locator('.editor-device-button[data-device="tablet"]').click();
     if (width === 390) await page.getByRole('button', { name: 'Структура', exact: true }).click();
     await page.locator('.outline-select').nth(4).click();
     await expect(page.locator('#pages')).toHaveValue('4');
@@ -55,7 +97,9 @@ for (const width of [1440, 390]) {
       page.frameLocator('.project-preview iframe').locator('.af-document'),
     ).toBeVisible();
     await expect(page.getByText('Загружаем предпросмотр…', { exact: true })).toHaveCount(0);
-    expect(await settledScroll(page)).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.locator('.preview-scroll').evaluate((node) => node.scrollTop))
+      .toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Редактировать', exact: true }).click();
     await expect(page.locator('#pages')).toHaveValue('4');
     expect(await settledScroll(page)).toBe(700);

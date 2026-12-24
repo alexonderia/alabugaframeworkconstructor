@@ -67,7 +67,7 @@
   > .widget-fit-frame {
   display: block;
 }
-.editor-canvas .is-selected > .widget-fit-frame {
+.editor-canvas .is-selected[data-fitted-frame] > .widget-fit-frame {
   display: block;
   border: 2px solid var(--af-color-brand-blue);
 }

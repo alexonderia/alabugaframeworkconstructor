@@ -270,6 +270,7 @@ export class EditorCanvas {
             }
           }
           const bar = el('div', 'widget-tools');
+          bar.hidden = true;
           bar.style.left = w.position.col > page.grid.columns / 2 ? 'auto' : '0';
           bar.style.right = w.position.col > page.grid.columns / 2 ? '0' : 'auto';
           const commitAction: Parameters<typeof quickActions>[2] = (edit, label) => {
@@ -532,7 +533,7 @@ export class EditorCanvas {
       }),
     );
   }
-  preserveViewport(work: () => void, anchorWidget = true) {
+  preserveViewport(work: () => void, mode: 'widget' | 'scroll' | 'keyboard' = 'widget') {
     if (this.lifetime.signal.aborted) return;
     cancelAnimationFrame(this.viewportFrame);
     const id = this.actions.selected(),
@@ -547,14 +548,15 @@ export class EditorCanvas {
       };
     const visible = rect && rect.bottom > 0 && rect.top < innerHeight;
     work();
-    if (visible || !anchorWidget) {
+    if (visible || mode !== 'widget') {
       const restore = () => {
         const current = this.elements.canvas.querySelector<HTMLElement>(dom.widgetById(id));
-        if (!anchorWidget) {
+        if (mode !== 'widget') {
           window.scrollTo({ left: scroll.x, top: scroll.y, behavior: 'instant' });
           viewport.scrollLeft = scroll.left;
           viewport.scrollTop = scroll.top;
-          current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          if (mode === 'keyboard')
+            current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
           return;
         }
         if (current)

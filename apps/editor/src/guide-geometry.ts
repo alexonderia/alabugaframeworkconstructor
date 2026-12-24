@@ -1,3 +1,4 @@
+import { frameworkDom } from './framework-adapter';
 import type { AFDocument } from '@alabuga/framework/schema';
 import {
   guideTracks,
@@ -149,8 +150,10 @@ export function keyboardGuideDelta(
         ),
     ),
   ].sort((a, b) => a - b);
+  // Fractional zoom rounds grid tracks and DOM bounds independently.
+  // A subpixel difference must not count as another keyboard step.
   const candidates = targets.filter((line) =>
-    direction > 0 ? line > value + 0.01 : line < value - 0.01,
+    direction > 0 ? line > value + 0.5 : line < value - 0.5,
   );
   if (direction < 0) candidates.reverse();
   return (candidates[Math.min(count, candidates.length) - 1] ?? value + direction) - value;
@@ -167,6 +170,7 @@ export function mountGuideOverlay(
   host.setAttribute('aria-hidden', 'true');
   shell.append(host);
   const paint = () => {
+    if (document.kind === 'presentation' && !shell.matches(frameworkDom.activeSlide)) return;
     const scale = shell.getBoundingClientRect().width / shell.offsetWidth || 1;
     const bounds = panel.getBoundingClientRect(),
       outer = shell.getBoundingClientRect();
@@ -235,8 +239,11 @@ export function mountGuideOverlay(
   };
   const observer = new ResizeObserver(paint);
   observer.observe(panel);
-  paint();
+  // Slide changes affect visibility without resizing the panel.
+  const visibility = document.kind === 'presentation' ? new MutationObserver(paint) : undefined;
+  visibility?.observe(shell, { attributes: true, attributeFilter: ['class'] });
   return () => {
+    visibility?.disconnect();
     observer.disconnect();
     host.remove();
   };

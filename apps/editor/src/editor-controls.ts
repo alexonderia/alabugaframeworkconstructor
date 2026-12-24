@@ -1,5 +1,5 @@
 import { el, button, iconButton } from './ui';
-export function createZoomControls(canvas: HTMLElement, status: HTMLElement) {
+export function createZoomControls(canvas: HTMLElement) {
   const viewport = canvas.parentElement!;
   let zoom = 1,
     baseWidth = 0,
@@ -26,11 +26,16 @@ export function createZoomControls(canvas: HTMLElement, status: HTMLElement) {
   };
   const fit = () => {
     fitting = true;
-    canvas.style.zoom = '1';
-    canvas.style.width = '';
-    canvas.style.maxWidth = '';
-    baseWidth = canvas.offsetWidth;
     const slide = canvas.querySelector<HTMLElement>('.af-slide--active');
+    const logicalWidth = parseFloat(canvas.style.getPropertyValue('--constructor-document-width'));
+    const fixed =
+      slide || (canvas.dataset.device === 'desktop' && canvas.offsetWidth === logicalWidth);
+    if (!fixed) {
+      canvas.style.zoom = '1';
+      canvas.style.width = '';
+      canvas.style.maxWidth = '';
+    }
+    baseWidth = canvas.offsetWidth;
     // Slide decorations and editing controls must not enlarge the slide frame.
     const width = slide
         ? parseFloat(canvas.style.getPropertyValue('--constructor-document-width')) ||
@@ -43,7 +48,7 @@ export function createZoomControls(canvas: HTMLElement, status: HTMLElement) {
         160,
         window.innerHeight - viewport.getBoundingClientRect().top - 32,
       );
-      scale = Math.min(scale, availableHeight / Math.max(1, slide.getBoundingClientRect().height));
+      scale = Math.min(scale, availableHeight / Math.max(1, slide.offsetHeight));
     }
     baseWidth = width;
     zoom = Math.min(1, Math.max(0.1, scale));
@@ -72,9 +77,14 @@ export function createZoomControls(canvas: HTMLElement, status: HTMLElement) {
       if (fitting) fit();
     });
   };
-  const observer = new ResizeObserver(resized);
-  observer.observe(viewport);
-  observer.observe(status);
+  let viewportWidth = 0;
+  const viewportResize = new ResizeObserver(() => {
+    const width = viewport.clientWidth;
+    if (width === viewportWidth) return;
+    viewportWidth = width;
+    resized();
+  });
+  viewportResize.observe(viewport);
   window.addEventListener('resize', resized);
   return {
     bar,
@@ -83,8 +93,7 @@ export function createZoomControls(canvas: HTMLElement, status: HTMLElement) {
     change,
     sync() {
       const fixedCanvas =
-        !!canvas.querySelector('.af-document--presentation') ||
-        (canvas.hasAttribute('data-standard-grid') && canvas.dataset.device === 'desktop');
+        !!canvas.querySelector('.af-document--presentation') || canvas.dataset.device === 'desktop';
       const current = `${fixedCanvas}:${canvas.dataset.device}:${canvas.style.getPropertyValue('--constructor-document-width')}:${canvas.style.getPropertyValue('--constructor-document-height')}`;
       if (current === screen) return;
       const previousFixedCanvas = screen.startsWith('true:');
@@ -94,7 +103,7 @@ export function createZoomControls(canvas: HTMLElement, status: HTMLElement) {
     },
     destroy() {
       cancelAnimationFrame(resizeFrame);
-      observer.disconnect();
+      viewportResize.disconnect();
       window.removeEventListener('resize', resized);
     },
   };

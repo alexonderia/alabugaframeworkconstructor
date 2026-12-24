@@ -248,6 +248,52 @@
   border-radius: 0;
   background: transparent;
 }
+.text-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.text-highlights-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.text-highlights-header > .af-label {
+  margin: 0;
+}
+.text-highlight-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px 32px;
+  align-items: center;
+  gap: 8px;
+}
+.text-highlight-row > input {
+  min-width: 0;
+  width: 100%;
+}
+.text-highlight-feedback {
+  grid-column: 1 / -1;
+}
+.text-highlight-color {
+  height: 32px;
+  padding: 4px;
+  cursor: pointer;
+}
+.text-highlight-row > .content-action,
+.text-highlights-header > .content-action {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+}
+.inspector-body .property-form .text-highlight-add {
+  align-self: flex-start;
+  width: auto;
+  height: 32px;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
 .inspector-body .property-form .block-fragment-add {
   padding-block: 8px;
   gap: 8px;

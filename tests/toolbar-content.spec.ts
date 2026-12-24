@@ -68,7 +68,7 @@ test('save status follows unsent input, completed writes and storage failure rec
   await title.fill('Несохранённая версия');
   await title.blur();
   await expect(page.locator('#builder')).toHaveClass(/save-failed/);
-  await expect(state).toHaveText('Есть несохранённые изменения');
+  await expect(state).toHaveText('Не сохранено');
   await page.evaluate(() => (window as any).restoreSaveTransaction());
   await page.getByRole('button', { name: 'Повторить сохранение', exact: true }).click();
   await expect(state).toHaveText('Сохранено');

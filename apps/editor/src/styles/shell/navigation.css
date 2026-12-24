@@ -289,6 +289,19 @@
 .layer-tree-row:hover {
   background: var(--af-color-neutral-50);
 }
+.layer-tree-row[draggable='true'] {
+  cursor: grab;
+}
+.layer-tree-row.is-dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+.layer-tree-row[data-layer-drop='before'] {
+  box-shadow: inset 0 2px var(--af-color-brand-blue);
+}
+.layer-tree-row[data-layer-drop='after'] {
+  box-shadow: inset 0 -2px var(--af-color-brand-blue);
+}
 .layer-tree-item[aria-selected='true'] > .layer-tree-row {
   background: var(--af-state-selected-bg);
   color: var(--af-text-link);
@@ -639,7 +652,7 @@ dialog.version-preview-dialog {
     max-width: 300px;
   }
   #builder .header-save-state {
-    flex: 0 1 112px;
+    flex: 0 0 220px;
     min-height: 32px;
   }
   #builder:not(.is-preview) > .editor-outline.has-layer-tree,
@@ -679,9 +692,6 @@ dialog.version-preview-dialog {
   }
   #builder .canvas-toolbar .editor-more {
     flex-basis: auto;
-  }
-  #builder .section-toolbar > .page-picker {
-    --constructor-section-picker-width: 160px;
   }
   #builder .canvas-toolbar .af-btn {
     min-height: 32px;

@@ -45,6 +45,13 @@
   font-size: 14px;
   color: var(--af-text-tertiary);
   max-width: 220px;
+  min-width: 0;
+}
+.header-save-state .save-state-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .header-save-state > .save-state-icon {
   flex: none;
@@ -59,12 +66,21 @@
   margin-left: auto;
   gap: var(--af-space-8);
 }
-#builder .editor-status {
-  grid-column: 1/-1;
-  position: relative;
-  top: auto;
+#builder > .editor-status {
+  position: fixed;
+  z-index: var(--constructor-z-header);
+  inset: auto 0 88px;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 32px));
+  border-radius: var(--af-space-8);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
+  pointer-events: none;
   padding: var(--af-space-8) var(--af-space-20);
   background: var(--af-bg-surface);
+}
+#builder .editor-status :is(button, a) {
+  pointer-events: auto;
 }
 #builder .editor-status:not(:has(.status-error, .backup-tip:not([hidden]))),
 #builder .editor-status:has(.backup-tip:not([hidden])) > #status:not(.status-error) {

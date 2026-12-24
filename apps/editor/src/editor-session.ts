@@ -45,6 +45,9 @@ export class EditorSession {
   get version() {
     return this.storedVersion;
   }
+  get title() {
+    return this.model.title;
+  }
   get document() {
     return this.model.document;
   }

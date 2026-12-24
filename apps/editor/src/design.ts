@@ -29,7 +29,7 @@ import {
   applyStandardGrid,
   gridFrameFields,
   gridScopeControl,
-  standardGridButton,
+  gridActionButtons,
 } from './grid-settings';
 import { applyInheritedGrid } from './document-grid';
 import { applyGuideDraft } from './guide-controls';
@@ -363,6 +363,7 @@ type SlideTools = {
   unplaced: (host: HTMLElement) => void;
   warning: (message: string) => void;
   notice?: (message: string) => void;
+  discardGrid: () => void;
   gridScope?: (edit: (doc: AFDocument) => void, local: boolean) => boolean;
   signal: AbortSignal;
 };
@@ -869,9 +870,16 @@ function slideDesign(
     }
   });
   gridActions.append(
-    standardGridButton(() => {
-      commit((d) => applyStandardGrid(d, index));
-    }),
+    ...gridActionButtons(
+      () => {
+        clearTimeout(gridTimer);
+        tools.discardGrid();
+      },
+      () => {
+        clearTimeout(gridTimer);
+        commit((d) => applyStandardGrid(d, index));
+      },
+    ),
   );
   form.append(gridActions, feedback);
   gridBody.append(form);

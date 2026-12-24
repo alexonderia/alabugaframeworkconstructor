@@ -1,3 +1,4 @@
+import { frameworkDom } from './framework-adapter';
 import { widgetLayout, layoutNote } from './widget-layout';
 import { controlHints } from './control-hints';
 import { adaptiveDevice } from './adaptive-layout';
@@ -130,16 +131,19 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
       (focused && canvas.contains(focused) ? focused : active?.isConnected ? active : undefined);
     // Read geometry before changing tool visibility. Reading again after every
     // hidden slide's toolbar is removed forces layout hundreds of times.
-    const rectangles = new Map(boxes.map((box) => [box, box.getBoundingClientRect()]));
+    // Inactive slides use visibility:hidden, so their boxes still have geometry.
+    const slide = canvas.querySelector(frameworkDom.activeSlide);
+    const visible = slide ? boxes.filter((box) => slide.contains(box)) : boxes;
+    const rectangles = new Map(visible.map((box) => [box, box.getBoundingClientRect()]));
     for (const box of boxes) {
       box.toggleAttribute('data-controls-active', box === owner);
-      const rect = rectangles.get(box)!;
-      if (box.querySelector(':scope > .widget-fit-frame')) fitBlockFrame(box, rect);
-      if (!rect.width || !rect.height) {
+      const rect = rectangles.get(box);
+      if (!rect || !rect.width || !rect.height) {
         const hidden = bars.get(box);
-        if (hidden) hidden.hidden = true;
+        if (hidden && !hidden.hidden) hidden.hidden = true;
         continue;
       }
+      if (box.querySelector(':scope > .widget-fit-frame')) fitBlockFrame(box, rect);
       const mode = widgetLayout(box),
         resizeControl = box.querySelector<HTMLButtonElement>(':scope>.resize-handle');
       box.dataset.editorLayout = mode;
@@ -191,7 +195,8 @@ export function canvasAffordances(canvas: HTMLElement, signal: AbortSignal) {
             : mode === 'auto'
               ? layoutNote(mode)
               : `${device}: перетащите блок вверх или вниз, чтобы изменить порядок. Правый край меняет ширину, нижний — высоту. Двойное нажатие открывает настройки.`;
-        bar.hidden = box !== owner || clipped;
+        const hide = box !== owner || clipped;
+        if (bar.hidden !== hide) bar.hidden = hide;
         for (const control of bar.querySelectorAll<HTMLButtonElement>('button'))
           control.tabIndex = bar.hidden ? -1 : 0;
       }

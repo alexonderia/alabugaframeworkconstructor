@@ -5,6 +5,7 @@ import { actionIcon, type ActionIcon } from './action-icons';
 import { documentLayers, filterLayers, type LayerNode } from './layer-tree';
 import { layerSectionMenu, type SectionAction } from './layer-section-menu';
 import { renameLayer } from './layer-labels';
+import { canReorderLayers } from './layer-order';
 
 export function objectLayers(
   host: HTMLElement,
@@ -18,7 +19,7 @@ export function objectLayers(
     currentName: (node: LayerNode) => string;
     document: (trigger: HTMLElement) => boolean;
     sectionAction: (action: Exclude<SectionAction, 'rename'>, index: number) => void;
-    reorder: (from: number, to: number) => void;
+    reorder: (from: LayerNode, to: LayerNode, after: boolean) => string | undefined;
     signal: AbortSignal;
   },
 ) {
@@ -42,8 +43,20 @@ export function objectLayers(
   host.querySelector('.outline-header')!.after(panel);
   const expanded = new Map<string, boolean>([['document', true]]);
   const elements = new Map<string, HTMLElement>();
-  let clickTimer: ReturnType<typeof setTimeout> | undefined;
-  actions.signal.addEventListener('abort', () => clearTimeout(clickTimer), { once: true });
+  let dragging: LayerNode | undefined;
+  const clearDrop = () =>
+    list
+      .querySelectorAll('[data-layer-drop]')
+      .forEach((row) => row.removeAttribute('data-layer-drop'));
+  actions.signal.addEventListener(
+    'abort',
+    () => {
+      dragging = undefined;
+      clearDrop();
+    },
+    { once: true },
+  );
+  let renameFirstClick: (() => void) | undefined;
   let model: LayerNode | undefined,
     selectedWidget = '',
     selectedNode = '',
@@ -174,6 +187,7 @@ export function objectLayers(
     const scroll = list.scrollTop;
     const filtered = filterLayers([model], search.value);
     list.replaceChildren();
+    renameFirstClick = undefined;
     elements.clear();
     const append = (node: LayerNode, parent: HTMLElement, depth: number) => {
       const item = el('li', 'layer-tree-item');
@@ -190,6 +204,53 @@ export function objectLayers(
       item.tabIndex = -1;
       const row = el('div', 'layer-tree-row');
       row.style.setProperty('--layer-depth', String(depth));
+      if (node.order) {
+        row.draggable = true;
+        row.addEventListener('dragstart', (event) => {
+          if ((event.target as Element).closest('input,textarea,.layer-rename,.layer-disclosure')) {
+            event.preventDefault();
+            return;
+          }
+          dragging = node;
+          renameFirstClick = undefined;
+          row.classList.add('is-dragging');
+          event.dataTransfer!.effectAllowed = 'move';
+          event.dataTransfer!.setData('application/x-constructor-layer', node.id);
+        });
+        row.addEventListener('dragover', (event) => {
+          if (!dragging || !canReorderLayers(dragging, node)) return;
+          event.preventDefault();
+          event.dataTransfer!.dropEffect = 'move';
+          clearDrop();
+          const bounds = row.getBoundingClientRect();
+          row.dataset.layerDrop =
+            event.clientY > bounds.top + bounds.height / 2 ? 'after' : 'before';
+        });
+        row.addEventListener('dragleave', (event) => {
+          if (!(event.relatedTarget instanceof Node) || !row.contains(event.relatedTarget))
+            row.removeAttribute('data-layer-drop');
+        });
+        row.addEventListener('drop', (event) => {
+          if (!dragging || !canReorderLayers(dragging, node)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const from = dragging;
+          const after = row.dataset.layerDrop === 'after';
+          dragging = undefined;
+          clearDrop();
+          const id = actions.reorder(from, node, after);
+          if (id) {
+            selectedNode = id;
+            syncSelection();
+            focusRow(elements.get(id));
+          }
+        });
+        row.addEventListener('dragend', () => {
+          dragging = undefined;
+          row.classList.remove('is-dragging');
+          clearDrop();
+        });
+      }
       const children = el('ul', 'layer-tree-group');
       children.setAttribute('role', 'group');
       const toggle = (open: boolean) => {
@@ -228,26 +289,9 @@ export function objectLayers(
         label.dataset.outlineIndex = String(node.section);
         label.setAttribute('aria-label', `${node.section + 1}. ${node.description || node.label}`);
         label.tabIndex = -1;
-        label.draggable = true;
-        label.addEventListener('dragstart', (event) => {
-          event.dataTransfer?.setData('application/x-constructor-section', String(node.section));
-        });
-        row.addEventListener('dragover', (event) => {
-          if (event.dataTransfer?.types.includes('application/x-constructor-section'))
-            event.preventDefault();
-        });
-        row.addEventListener('drop', (event) => {
-          const value = event.dataTransfer?.getData('application/x-constructor-section');
-          if (!value) return;
-          event.preventDefault();
-          const from = Number(value);
-          if (Number.isInteger(from) && from >= 0 && from < sectionCount && from !== node.section)
-            actions.reorder(from, node.section);
-        });
       }
       label.title = node.description || node.label;
       const beginRename = () => {
-        clearTimeout(clickTimer);
         renameLayer(
           label,
           actions.currentName(node),
@@ -264,37 +308,42 @@ export function objectLayers(
       }
       row.addEventListener('click', (event) => {
         event.stopPropagation();
-        clearTimeout(clickTimer);
         if (
           !(event.target as Element).closest('.layer-disclosure,.layer-rename,.layer-name-input')
         ) {
-          clearTimeout(clickTimer);
-          // Selecting a section can scroll the tree. Let a double click start
-          // editing before a single click changes the target's position.
-          if (event.detail < 2)
-            clickTimer = setTimeout(() => {
-              if (item.isConnected) activate(node, true);
-            }, 350);
-        }
+          // Activating a section can scroll a different row under the pointer.
+          if (event.detail < 2) {
+            renameFirstClick = beginRename;
+            activate(node, true);
+          }
+        } else renameFirstClick = undefined;
       });
       row.addEventListener('dblclick', (event) => {
         event.preventDefault();
         event.stopPropagation();
         if (!(event.target as Element).closest('.layer-disclosure,.layer-rename,.layer-name-input'))
-          beginRename();
+          (renameFirstClick ?? beginRename)();
+        renameFirstClick = undefined;
       });
       item.addEventListener('keydown', (event) => {
-        clearTimeout(clickTimer);
         if (
-          node.type === 'section' &&
+          node.order &&
+          event.target === item &&
           event.altKey &&
           ['ArrowUp', 'ArrowDown'].includes(event.key)
         ) {
           event.preventDefault();
           event.stopPropagation();
-          const next = node.section + (event.key === 'ArrowUp' ? -1 : 1);
-          if (next >= 0 && next < sectionCount)
-            actions.sectionAction(event.key === 'ArrowUp' ? 'up' : 'down', node.section);
+          const branch = model && findPath(model, node.id);
+          const siblings = branch?.at(-2)?.children.filter((sibling) => sibling.order);
+          const index = siblings?.findIndex((sibling) => sibling.id === node.id) ?? -1;
+          const next = siblings?.[index + (event.key === 'ArrowUp' ? -1 : 1)];
+          const id = next && actions.reorder(node, next, event.key === 'ArrowDown');
+          if (id) {
+            selectedNode = id;
+            syncSelection();
+            focusRow(elements.get(id));
+          }
           return;
         }
         if (event.target !== item || event.ctrlKey || event.metaKey || event.altKey) return;

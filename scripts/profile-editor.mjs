@@ -8,6 +8,10 @@ import { createHash } from 'node:crypto';
 const out = process.env.AF_PROFILE_DIR || 'artifacts/performance';
 await mkdir(out, { recursive: true });
 const sourceHashes = Object.fromEntries(await Promise.all([
+  'apps/editor/src/styles/canvas/controls.css', 'apps/editor/src/editor-controls.ts',
+  'apps/editor/src/main.ts', 'apps/editor/src/editor-canvas.ts', 'apps/editor/src/editor-inspector.ts',
+  'apps/editor/src/component-lifecycle.ts', 'apps/editor/src/guide-geometry.ts', 'apps/editor/src/widget-handles.ts',
+  'apps/editor/src/object-layers.ts', 'apps/editor/src/framework-adapter.ts',
   'scripts/profile-editor.mjs', 'apps/editor/src/inline.ts', 'apps/editor/src/outline.ts',
   'apps/editor/src/canvas-affordances.ts', 'apps/editor/src/storage/assets.ts', 'apps/editor/src/model.ts',
 ].map(async file => [file, createHash('sha256').update(await readFile(file)).digest('hex')])));
@@ -76,6 +80,7 @@ try {
   ui.metrics = (await client.send('Performance.getMetrics')).metrics.filter(m => ['LayoutDuration', 'RecalcStyleDuration', 'ScriptDuration', 'TaskDuration', 'LayoutCount'].includes(m.name));
   console.log('Document opened in '+ui.open500Ms+' ms');
   ui.renderedWidgets = await page.locator('#canvas [data-widget-id]').count();
+  ui.initializedQuickSelects = await page.locator('.widget-tools .af-select--enhanced').count();
   const field = page.locator('#canvas [data-widget-id=large-0-0] [contenteditable]').first();
   await field.dblclick();
   console.log('Typing into the selected field');
@@ -83,6 +88,11 @@ try {
   await field.pressSequentially(' продолжается', { delay: 15 });
   ui.typingMs = performance.now() - start;
   ui.typingDelayPerCharacterMs = 15;
+  if (!(await field.innerText()).includes('продолжается')) throw new Error('Typed text was lost');
+  await field.blur();
+  await page.locator('#save-state[data-save-state=saved]').waitFor();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  ui.typingThroughBlurAndSaveMs = performance.now() - start;
   const report = { started: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), sourceHashes, browser: await browser.version(), note: 'Browser model edits, immutable snapshots and awaited IndexedDB commits; 5 warmups + 30 samples. Separate clone timing is a reference, not total allocation. Fresh isolated context; no user projects.', ui, ...cases };
   await writeFile(`${out}/editor.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

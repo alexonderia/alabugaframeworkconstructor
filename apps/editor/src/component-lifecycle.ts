@@ -59,7 +59,11 @@ export function mountControls(root: HTMLElement) {
     for (const control of root.querySelectorAll<HTMLElement>(
       'select.af-select,input.af-datepicker[type=date],.af-field input[type=file]',
     )) {
-      if (controls.has(control) || control.closest('.af-document--page,.af-document--presentation'))
+      if (
+        controls.has(control) ||
+        control.closest('.widget-tools[hidden]') ||
+        control.closest('.af-document--page,.af-document--presentation')
+      )
         continue;
       // Framework observes option/value changes itself, including dynamic lists.
       const dispose =
@@ -79,8 +83,19 @@ export function mountControls(root: HTMLElement) {
       });
     }
   };
-  const observer = new MutationObserver(sync);
-  observer.observe(root, { childList: true, subtree: true });
+  const observer = new MutationObserver((records) => {
+    if (
+      records.some(({ type, target, addedNodes, removedNodes }) => {
+        if (!(target instanceof Element)) return false;
+        if (target.closest('.af-document--page,.af-document--presentation')) return false;
+        if (type === 'attributes') return target.matches('.widget-tools:not([hidden])');
+        // Text changes never introduce editor controls.
+        return [...addedNodes, ...removedNodes].some((node) => node instanceof Element);
+      })
+    )
+      sync();
+  });
+  observer.observe(root, { childList: true, subtree: true, attributeFilter: ['hidden'] });
   sync();
   const cleanup = () => {
     observer.disconnect();

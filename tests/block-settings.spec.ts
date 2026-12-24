@@ -18,7 +18,9 @@ for (const width of [1440, 390]) {
     const panel = page.locator('#inspector'),
       form = panel.locator('.property-form');
     await expect(panel).toHaveAttribute('data-inspector-view', 'block');
-    await expect(form.locator('.block-settings-type')).toHaveText('Текст');
+    await expect(form.locator('.block-settings-type')).toHaveText(
+      width === 390 ? 'ТекстТелефон' : 'Текст',
+    );
     const content = form.locator(':scope > details[data-setting=content]');
     await expect(content).toBeVisible();
     for (const setting of ['style', 'geometry', 'behavior'])

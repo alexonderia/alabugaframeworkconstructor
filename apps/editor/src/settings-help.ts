@@ -189,9 +189,10 @@ export function settingExplanation(name: string): string | undefined {
 
 /** Enrich only mounted inspector controls; original labels and handlers stay intact. */
 export function inspectorHelp(drawer: HTMLElement, signal: AbortSignal) {
-  let frame = 0;
+  let pending = false;
   const enhance = () => {
-    frame = 0;
+    pending = false;
+    if (signal.aborted) return;
     const restoreFocus = captureFocus(drawer);
     for (const label of drawer.querySelectorAll<HTMLElement>(
       '.inspector-body .af-field, .inspector-body label.af-check',
@@ -243,7 +244,11 @@ export function inspectorHelp(drawer: HTMLElement, signal: AbortSignal) {
     restoreFocus();
   };
   const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(enhance);
+    if (pending || signal.aborted) return;
+    pending = true;
+    // Rebuilt fields must receive their help before the next paint.
+    // Waiting for another animation frame exposes the undecorated layout.
+    queueMicrotask(enhance);
   };
   const observer = new MutationObserver(schedule);
   observer.observe(drawer, { childList: true, subtree: true });
@@ -251,7 +256,6 @@ export function inspectorHelp(drawer: HTMLElement, signal: AbortSignal) {
     'abort',
     () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
     },
     { once: true },
   );

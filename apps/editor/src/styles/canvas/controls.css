@@ -219,10 +219,21 @@ html[data-block-cursor] * {
   max-width: 1920px;
   padding: 0;
 }
+/* Preserve slide shells while skipping layout of their hidden editing fields. */
+#canvas .af-slide:not(.af-slide--active) {
+  content-visibility: hidden;
+}
+/* Opening the inspector must not switch legacy desktop pages to tablet editing. */
 #canvas[data-standard-grid][data-device='desktop']:has(.af-document--page),
 #canvas:has(.af-document--presentation) {
   width: var(--constructor-document-width);
   max-width: none;
+}
+@media (min-width: 1200px) {
+  #canvas[data-device='desktop']:has(.af-document--page) {
+    width: var(--constructor-document-width);
+    max-width: none;
+  }
 }
 #builder .canvas-scroll:has(.af-document--presentation) {
   border-radius: 0;

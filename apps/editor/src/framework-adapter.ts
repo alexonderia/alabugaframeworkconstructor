@@ -70,7 +70,7 @@ export const renderDocument: typeof render = (container, input, options = {}) =>
   });
   const disposePageSizing = fitPresentationPages(container);
   const applyTheme = () => {
-    container.querySelector('[data-section-theme]')?.remove();
+    const previous = container.querySelector('[data-section-theme]');
     const scope = `[data-section-theme-host="${themeId}"]`;
     const css =
       sectionThemeCSS(document, scope) +
@@ -78,6 +78,8 @@ export const renderDocument: typeof render = (container, input, options = {}) =>
       adaptiveLayoutCSS(document, scope) +
       '\n' +
       presentationPageVariables(document);
+    if (previous?.textContent === css) return;
+    previous?.remove();
     if (css) {
       const style = container.ownerDocument.createElement('style');
       style.dataset.sectionTheme = '';

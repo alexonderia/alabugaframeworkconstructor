@@ -11,8 +11,9 @@
 .editor-device-button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding-inline: 12px;
+  width: 32px;
+  min-width: 32px;
+  padding-inline: 0;
   border-color: transparent;
   background: var(--af-bg-surface);
   color: var(--af-text-tertiary);
